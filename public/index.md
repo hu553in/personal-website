@@ -120,6 +120,13 @@ summaries.
 [telegram](https://t.me/hu553in_telekilogram_bot) ·
 [github](https://github.com/hu553in/telekilogram)
 
+### NoSleep (macOS app)
+
+A macOS menu bar alarm written in Rust. A few minutes after I stop it, it asks if I’m awake and
+rings again if I don’t answer.
+
+[github](https://github.com/hu553in/no-sleep)
+
 ### SPA crawler (CLI tool)
 
 A CLI built with Playwright and Crawlee for mirroring single-page applications as static files.

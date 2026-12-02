@@ -222,6 +222,19 @@ const projects = [
   },
   {
     description: [
+      "A macOS menu bar alarm written in Rust. A few minutes after I stop it, it asks if I’m awake and rings again if I don’t answer.",
+    ],
+    links: [
+      {
+        href: "https://github.com/hu553in/no-sleep",
+        label: "github",
+      },
+    ],
+    name: "NoSleep",
+    role: "macOS app",
+  },
+  {
+    description: [
       "A CLI built with Playwright and Crawlee for mirroring single-page applications as static files.",
     ],
     links: [
