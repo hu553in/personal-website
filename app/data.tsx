@@ -235,6 +235,19 @@ const projects = [
   },
   {
     description: [
+      "A macOS menu bar app written in Rust that streams live usage limits from a local T3 Code server without separate provider credentials or setup.",
+    ],
+    links: [
+      {
+        href: "https://github.com/hu553in/t3-usage",
+        label: "github",
+      },
+    ],
+    name: "T3Usage",
+    role: "macOS app",
+  },
+  {
+    description: [
       "A CLI built with Playwright and Crawlee for mirroring single-page applications as static files.",
     ],
     links: [

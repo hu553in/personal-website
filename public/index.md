@@ -127,6 +127,13 @@ rings again if I don’t answer.
 
 [github](https://github.com/hu553in/no-sleep)
 
+### T3Usage (macOS app)
+
+A macOS menu bar app written in Rust that streams live usage limits from a local T3 Code server
+without separate provider credentials or setup.
+
+[github](https://github.com/hu553in/t3-usage)
+
 ### SPA crawler (CLI tool)
 
 A CLI built with Playwright and Crawlee for mirroring single-page applications as static files.
