@@ -28,7 +28,7 @@ const resume = {
   filename: "Ruslan_Khasanshin_Senior_Software_Engineer.pdf",
   href: "/resume.pdf",
   label: "pdf",
-  title: "resume",
+  title: "résumé",
 } as const;
 
 const socialImage = {

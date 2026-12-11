@@ -7,7 +7,13 @@ type TextRun =
 
 type RichText = readonly TextRun[];
 
-type ConnectKind = "email" | "github" | "linkedin" | "telegram";
+type ConnectKind =
+  | "email"
+  | "github"
+  | "instagram"
+  | "linkedin"
+  | "telegram"
+  | "x";
 
 const homeSections = {
   about: { id: "about", title: "about" },
@@ -34,14 +40,14 @@ const homeNavigationItems = [
 ] as const;
 
 const about = [
-  "I’m a backend-heavy software engineer with 9+ years of experience, working with Go, Java/Kotlin, and TypeScript. I build services, product interfaces, and tools for other developers.",
-  "At work, that has meant launching insurance and travel backends and building shared observability tools. I like working through unclear requirements and staying with a product after it ships.",
+  "I’m a backend-heavy software engineer with 9+ years of experience. I build services, product interfaces, and developer tools in Go, Java, Kotlin, and TypeScript.",
+  "I like talking to users while we’re figuring out what to build. After launch, I stick around to see how people use the product and fix what gets in their way.",
 ] as const;
 
 const work = [
   {
     description: [
-      "I helped take QIC’s Go motor-insurance backend through a phased production launch and co-owned the backend launch of QIC Travel. I developed observability tooling for 25 Go services and used it to diagnose failed document deliveries and external policy registrations after payment, helping the support team complete affected operations. I added outbox integration, retries, and alerts. Across 25 repositories, I introduced Renovate and vulnerability checks to replace months of dependency drift with regular updates and fixes.",
+      "I helped roll out the Go backend for motor insurance and co-owned the QIC Travel backend launch. I built observability tools for 25 services and traced cases where someone paid but didn’t get their documents.",
     ] satisfies RichText,
     period: "since 2025",
     role: "senior backend engineer",
@@ -50,7 +56,7 @@ const work = [
   },
   {
     description: [
-      "I built and operated 5 Java/Kotlin microservices for a cloud contact-center CRM, with on-call responsibility, and spent 18 months as a hands-on tech lead in a 5-engineer team. I co-designed and built a Go worker that synchronized access rules across service databases. I reduced a frequently called API’s response time from about 800 ms to 150 ms by removing N+1 queries, fetching less data from the database, and adding indexes. I also added 800–1,000 automated tests and independently migrated legacy services to Spring Boot 3.",
+      "I built and ran Java and Kotlin services for a cloud contact-center CRM, with on-call shifts. For 18 months I was tech lead on a 5-engineer team. Tuning queries took a busy API’s latency from about 800 ms to 150 ms.",
     ] satisfies RichText,
     period: "2021–2025",
     role: "senior Java developer",
@@ -59,12 +65,12 @@ const work = [
   },
   {
     description: [
-      "I developed Java/Kotlin/Spring backends and React/TypeScript interfaces for a ",
+      "I built content filters and analytics for a ",
       {
         href: "https://7bits.it/portfolio/saas-security-solution",
         label: "multi-tenant cybersecurity SaaS",
       },
-      ", including content filtering, analytics, domain-list synchronization, and improvements to its existing DNS-processing pipeline. For an extended period I was the project’s sole developer, working directly with the US client on requirements, priorities, and releases. I also taught a two-semester Spring and React course to 20–30 students, with lectures, workshops, code reviews, and a final full-stack project.",
+      " and for a while planned releases with the US client as the only developer. Outside client work, I taught Spring and React to 20–30 students.",
     ] satisfies RichText,
     period: "2017–2021",
     role: "full-stack software engineer",
@@ -76,9 +82,8 @@ const work = [
 const volunteer = [
   {
     description: [
-      "I lead engineering for a nonprofit platform with about 117K monthly unique users, helping people facing serious health challenges find support. I own its Django/DRF backend, deployment, and observability, and work directly with users and a non-technical volunteer team.",
-      "I built Next.js calendar and location-search features, timezone-aware scheduling, hierarchy-aware delegated access, and multilingual search across TypeScript, Python, and PostgreSQL. Removing N+1 queries and optimizing SQL and geospatial lookups reduced a key API’s p99 latency from about 15 seconds to 500 ms.",
-      "I also replaced an old regional website by migrating its data into the platform and preserving old links through redirects. I help new volunteers learn the architecture, review their code, and work through their first tasks.",
+      "I lead engineering for a nonprofit platform that helps people facing serious health challenges find support. It has about 117K unique users a month, and I own its Django backend and deployments.",
+      "I built calendar and location search in Next.js and cut a key API’s p99 latency from about 15 seconds to 500 ms. I work directly with users and non-technical volunteers, and I help new contributors get started.",
     ],
     period: "since 2024",
     role: "volunteer lead software engineer",
@@ -169,8 +174,8 @@ const skills = [
 const projects = [
   {
     description: [
-      "A pre-launch bilingual creator platform for video, subscriptions, paid access, discovery, community, and moderation.",
-      "I’m the sole engineer, responsible for the domain model, architecture, frontend, backend, testing, CI, and operations. My wife leads product vision, design, and user workflows; we make product decisions together.",
+      "My wife and I are building a bilingual creator platform for video, subscriptions, paid access, discovery, community, and moderation. We haven’t launched yet.",
+      "I’m the only engineer. I handle the domain model and architecture, and I build, test, and run the whole stack. She leads product vision, design, and user flows, and we make product decisions together.",
     ],
     links: [
       {
@@ -399,7 +404,7 @@ const interests = [
   },
   {
     content: [
-      "Vibe coding sharp little utilities — most die young, and that’s fine.",
+      "Vibe coding sharp little utilities\u00A0— most die young, and that’s fine.",
     ] satisfies RichText,
     id: "vibe-coding",
   },
@@ -423,12 +428,14 @@ const interests = [
     id: "yaris",
   },
   {
-    content: ["Fashion — deeply loved, lazily practiced."] satisfies RichText,
+    content: [
+      "Fashion\u00A0— deeply loved, lazily practiced.",
+    ] satisfies RichText,
     id: "fashion",
   },
   {
     content: [
-      "An unreasonable amount of time watching movies, series, and obscure Twitch streams — ",
+      "An unreasonable amount of time watching movies, series, and obscure Twitch streams\u00A0— ",
       { emphasis: "with my wife, always" },
       ".",
     ] satisfies RichText,
@@ -439,8 +446,10 @@ const interests = [
 const connectLabels: Readonly<Record<ConnectKind, string>> = {
   email: "email",
   github: "GitHub",
+  instagram: "Instagram",
   linkedin: "LinkedIn",
   telegram: "Telegram",
+  x: "X",
 };
 
 const connectLinks = [
@@ -458,6 +467,16 @@ const connectLinks = [
     href: "https://t.me/rkhasanshin",
     kind: "telegram",
     label: "rkhasanshin",
+  },
+  {
+    href: "https://www.instagram.com/hu553in___",
+    kind: "instagram",
+    label: "hu553in___",
+  },
+  {
+    href: "https://x.com/hu553in___",
+    kind: "x",
+    label: "hu553in___",
   },
   {
     href: "mailto:r.m.khasanshin@gmail.com",

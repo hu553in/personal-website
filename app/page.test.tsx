@@ -21,7 +21,7 @@ const renderHome = () => {
 describe("home page", () => {
   it("short links identify their destination without changing visible labels", () => {
     const { page } = renderHome();
-    const resume = page.getByRole("link", { name: "resume pdf" });
+    const resume = page.getByRole("link", { name: "résumé pdf" });
     expect(resume.textContent).toBe("pdf");
     expect(resume.getAttribute("href")).toBe("/resume.pdf");
 

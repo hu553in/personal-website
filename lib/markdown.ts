@@ -186,7 +186,7 @@ const renderLlmsIndex = () =>
       `- [${codeRegistry.title}](${toAbsoluteUrl(markdownRoutes.registry.markdownPath)}): Component documentation and install commands`,
       `- [Design rules](${toAbsoluteUrl("/DESIGN.md")}): Casing, typography, color, layout, motion, and sound rules behind this site`,
       `- [Complete site text](${toAbsoluteUrl("/llms-full.txt")}): Full Markdown text of the profile, ${codeRegistry.title}, and design rules`,
-      `- [Resume](${toAbsoluteUrl(resume.href)}): PDF resume`,
+      `- [Résumé](${toAbsoluteUrl(resume.href)}): PDF`,
     ].join("\n"),
     "## Optional",
     [

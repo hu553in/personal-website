@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import type { IconType } from "react-icons";
-import { FaEnvelope, FaGithub, FaLinkedin, FaTelegram } from "react-icons/fa6";
+import {
+  FaEnvelope,
+  FaGithub,
+  FaInstagram,
+  FaLinkedin,
+  FaTelegram,
+  FaXTwitter,
+} from "react-icons/fa6";
 
 import { cn } from "@/lib/utils";
 
@@ -50,8 +57,10 @@ const [currentPosition] = work;
 const connectIcons: Readonly<Record<ConnectKind, IconType>> = {
   email: FaEnvelope,
   github: FaGithub,
+  instagram: FaInstagram,
   linkedin: FaLinkedin,
   telegram: FaTelegram,
+  x: FaXTwitter,
 };
 
 const personJsonLd = {

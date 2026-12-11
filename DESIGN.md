@@ -29,16 +29,16 @@ Source strings hold the lowercase form; CSS may transform them for display. Sect
 label, and the generated Markdown routes.
 
 External surfaces keep conventional Title Case: the document title, Open Graph and Twitter titles,
-JSON-LD `jobTitle`, the resume filename, and the LinkedIn cover image defaults. They render inside
+JSON-LD `jobTitle`, the résumé filename, and the LinkedIn cover image defaults. They render inside
 other products, where lowercase reads as an error rather than a style. The site's own Open Graph
 image text follows the label rule.
 
 ## Punctuation
 
-Typographic apostrophes (`’`), en dashes for ranges (`2021–2025`), spaced em dashes for asides, `·`
-between meta items, `×` between dimensions. Link labels name the destination (`github`, `website`,
-`telegram`, `pdf`, `page`), not the action; the accessible name adds the entry title in front
-(`voomy github`).
+Typographic apostrophes (`’`), en dashes for ranges (`2021–2025`), spaced em dashes for asides with
+a non-breaking space before the dash so it never wraps to the start of a line, `·` between meta
+items, `×` between dimensions. Link labels name the destination (`github`, `website`, `telegram`,
+`pdf`, `page`), not the action; the accessible name adds the entry title in front (`voomy github`).
 
 ## Typography
 
