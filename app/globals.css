@@ -19,26 +19,31 @@
 
 @font-face {
   font-family: Exposure;
-  src: url("/fonts/Exposure-205TF-VAR.woff2") format("woff2");
+  src: url("/fonts/Exposure-205TF-EXPO-10.woff2") format("woff2");
   font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
 }
 
 @font-face {
   font-family: OpenRunde;
   src: url("/fonts/OpenRunde-Regular.woff2") format("woff2");
   font-weight: 400;
+  font-display: swap;
 }
 
 @font-face {
   font-family: OpenRunde;
   src: url("/fonts/OpenRunde-Medium.woff2") format("woff2");
   font-weight: 500;
+  font-display: swap;
 }
 
 @font-face {
   font-family: "JetBrains Mono";
   src: url("/fonts/JetBrainsMono-Variable.woff2") format("woff2");
   font-weight: 100 800;
+  font-display: swap;
 }
 
 :root {
@@ -167,7 +172,6 @@
   }
 
   h1 {
-    font-variation-settings: "EXPO" -10;
     text-wrap: pretty;
     font-family: Exposure, OpenRunde, sans-serif;
     font-weight: 500;

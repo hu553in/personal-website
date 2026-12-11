@@ -35,12 +35,22 @@ describe(HeroMedia, () => {
     vi.restoreAllMocks();
   });
 
-  it("server-renders a static poster without video", () => {
+  it("server-renders a static poster without video or responsive srcset", () => {
     const html = renderToString(<HeroMedia />);
     const document = new DOMParser().parseFromString(html, "text/html");
     const poster = document.querySelector("img");
     expect(poster?.getAttribute("alt")).toBe("");
+    expect(poster?.getAttribute("src")).toBeTruthy();
+    expect(poster?.getAttribute("srcset")).toBeNull();
     expect(document.querySelector("video")).toBeNull();
+  });
+
+  it("reuses the exact poster asset URL for both img and video", () => {
+    const { container } = render(<HeroMedia />);
+    const posterSrc = container.querySelector("img")?.getAttribute("src");
+    const video = container.querySelector("video");
+    expect(posterSrc).toBeTruthy();
+    expect(video?.getAttribute("poster")).toBe(posterSrc);
   });
 
   it("does not mount video for reduced motion and follows preference changes", () => {

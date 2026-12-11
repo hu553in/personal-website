@@ -1,27 +1,16 @@
-# shadcn registry
-
-A shadcn registry for sharing reusable code across projects.
-
-[license (MIT)](https://github.com/hu553in/personal-website/blob/main/registry/LICENSE) ·
-[github](https://github.com/hu553in/personal-website/tree/main/registry)
-
-## Comet progress
-
-An accessible grid progress bar with a fading, randomized comet tail.
-
-Override `--comet-progress-active` and `--comet-progress-empty` from CSS. The defaults derive from
-`--primary`, `--muted`, and `--muted-foreground`.
-
-### install
-
-```bash
-npx shadcn@latest add https://hu553in.dev/r/comet-progress.json
-```
-
-### use
-
-```tsx
-import { CometProgress } from '@/components/ui/comet-progress';
+const cometProgressDocumentation = {
+  description:
+    "An accessible grid progress bar with a fading, randomized comet tail.",
+  id: "comet-progress",
+  installCommand:
+    "npx shadcn@latest add https://hu553in.dev/r/comet-progress.json",
+  theming: {
+    active: "--comet-progress-active",
+    empty: "--comet-progress-empty",
+    fallbacks: ["--primary", "--muted", "--muted-foreground"],
+  },
+  title: "Comet progress",
+  usage: `import { CometProgress } from '@/components/ui/comet-progress';
 
 <CometProgress
   /* Required accessible name. aria-labelledby also works. */
@@ -46,5 +35,7 @@ import { CometProgress } from '@/components/ui/comet-progress';
   className="max-w-xl"
   /* Forwards other div props to the root. */
   id="progress"
-/>;
-```
+/>;`,
+} as const;
+
+export { cometProgressDocumentation };

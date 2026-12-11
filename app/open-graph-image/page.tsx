@@ -6,6 +6,7 @@ import {
   Divider,
   HomeLink,
   Page,
+  PageFooter,
   PageHeader,
   PageTitle,
 } from "../primitives";
@@ -17,7 +18,6 @@ const title = `${openGraphImage.title} · ${identity.name}`;
 export const metadata: Metadata = {
   alternates: {
     canonical: openGraphImage.href,
-    types: { "text/markdown": `${openGraphImage.href}.md` },
   },
   description: openGraphImage.description,
   ...createSocialMetadata({
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 const OpenGraphImagePage = () => (
-  <Page>
+  <Page footer={<PageFooter />}>
     <PageHeader>
       <HomeLink />
       <PageTitle>{openGraphImage.title}</PageTitle>

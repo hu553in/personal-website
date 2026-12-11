@@ -3,16 +3,24 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import Home from "./page";
+import {
+  connectLabels,
+  connectLinks,
+  interests,
+  projects,
+  skills,
+} from "./profile-data";
+import { identity, site } from "./site-data";
 
 const renderHome = () => {
   const container = document.createElement("div");
   container.innerHTML = renderToStaticMarkup(<Home />);
-  return within(container);
+  return { container, page: within(container) };
 };
 
-describe("home page links", () => {
+describe("home page", () => {
   it("short links identify their destination without changing visible labels", () => {
-    const page = renderHome();
+    const { page } = renderHome();
     const resume = page.getByRole("link", { name: "resume pdf" });
     expect(resume.textContent).toBe("pdf");
     expect(resume.getAttribute("href")).toBe("/resume.pdf");
@@ -29,7 +37,7 @@ describe("home page links", () => {
   });
 
   it("publication links identify the work and preserve the language label", () => {
-    const page = renderHome();
+    const { page } = renderHome();
     const article = page.getByRole("link", {
       name: "How we’re reducing divergence across Go services medium en",
     });
@@ -41,6 +49,109 @@ describe("home page links", () => {
     expect(talk.textContent).toBe("youtube ru");
     expect(talk.getAttribute("href")).toBe(
       "https://www.youtube.com/watch?v=Xkidzosg02E"
+    );
+  });
+
+  it("uses semantic landmarks, headings, accessible lists, unique project keys, and scoped Person JSON-LD", () => {
+    const { container, page } = renderHome();
+
+    expect(new Set(projects.map((project) => project.name)).size).toBe(
+      projects.length
+    );
+
+    const projectSection = container.querySelector("#projects");
+    expect(
+      [...(projectSection?.querySelectorAll("h3") ?? [])].map(
+        (heading) => heading.textContent
+      )
+    ).toStrictEqual(projects.map((project) => project.name));
+    for (const project of projects) {
+      for (const paragraph of project.description) {
+        expect(projectSection?.textContent).toContain(paragraph);
+      }
+      for (const link of project.links) {
+        expect(
+          page
+            .getByRole("link", { name: `${project.name} ${link.label}` })
+            .getAttribute("href")
+        ).toBe(link.href);
+      }
+    }
+
+    for (const sectionId of [
+      "work",
+      "volunteer",
+      "projects",
+      "writing-and-speaking",
+      "miscellany",
+    ]) {
+      expect(
+        container.querySelectorAll(`#${sectionId} h3`).length
+      ).toBeGreaterThan(0);
+    }
+
+    const skillsList = container.querySelector("#skills dl");
+    expect(skillsList?.querySelectorAll("dt")).toHaveLength(skills.length);
+    expect(skillsList?.querySelectorAll('dd ul[role="list"] li')).toHaveLength(
+      skills.reduce((total, group) => total + group.items.length, 0)
+    );
+
+    const interestsList = container.querySelector('#interests ol[role="list"]');
+    expect(interestsList?.querySelectorAll("li")).toHaveLength(
+      interests.length
+    );
+    expect(
+      interestsList?.querySelector("li > span")?.getAttribute("aria-hidden")
+    ).toBe("true");
+
+    const connectList = container.querySelector('#connect ul[role="list"]');
+    expect(connectList?.querySelectorAll("li")).toHaveLength(
+      connectLinks.length
+    );
+    for (const link of connectLinks) {
+      expect(
+        page
+          .getByRole("link", {
+            name: `${connectLabels[link.kind]} ${link.label}`,
+          })
+          .getAttribute("href")
+      ).toBe(link.href);
+    }
+
+    const footer = page.getByRole("contentinfo");
+    expect(footer.closest("main")).toBeNull();
+    expect(
+      within(footer)
+        .getByRole("link", { name: "DESIGN.md" })
+        .getAttribute("href")
+    ).toBe("/DESIGN.md");
+    expect(
+      within(footer)
+        .getByRole("link", { name: "index.md" })
+        .getAttribute("href")
+    ).toBe("/index.md");
+    expect(
+      within(footer)
+        .getByRole("link", { name: "llms.txt" })
+        .getAttribute("href")
+    ).toBe("/llms.txt");
+
+    const jsonLdScript = container.querySelector(
+      'script[type="application/ld+json"]'
+    );
+    expect(jsonLdScript).not.toBeNull();
+    const jsonLd = JSON.parse(jsonLdScript?.textContent ?? "{}") as Record<
+      string,
+      unknown
+    >;
+    expect(jsonLd).toStrictEqual(
+      expect.objectContaining({
+        "@type": "Person",
+        alternateName: identity.handle,
+        description: site.description,
+        name: identity.name,
+        url: site.url,
+      })
     );
   });
 });

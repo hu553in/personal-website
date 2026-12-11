@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
 
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import heroPoster from "@/public/hero.webp";
+
+import heroPoster from "./hero.webp";
 
 const HeroVideo = ({ onError }: { onError: () => void }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -55,7 +56,7 @@ const HeroVideo = ({ onError }: { onError: () => void }) => {
         onPause={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
         playsInline
-        poster="/hero.webp"
+        poster={heroPoster.src}
         preload="metadata"
         tabIndex={-1}
         width={832}
@@ -86,9 +87,9 @@ const HeroMedia = () => {
         className="h-auto w-full"
         height={464}
         loading="eager"
-        sizes="(max-width: 640px) calc(100vw - 48px), 592px"
         placeholder="blur"
         src={heroPoster}
+        unoptimized
         width={832}
       />
       {!reducedMotion && !failed && (

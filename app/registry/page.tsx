@@ -9,14 +9,13 @@ import {
   HomeLink,
   MetaLine,
   Page,
+  PageFooter,
   PageHeader,
   PageTitle,
 } from "../primitives";
 import { codeRegistry, identity, registrySocialImage } from "../site-data";
-import {
-  CometProgressDemo,
-  cometProgressDocumentation,
-} from "./comet-progress-demo";
+import { CometProgressDemo } from "./comet-progress-demo";
+import { cometProgressDocumentation } from "./comet-progress-documentation";
 
 const registryLinks = [
   {
@@ -56,7 +55,7 @@ export const metadata: Metadata = {
 };
 
 const RegistryPage = () => (
-  <Page>
+  <Page footer={<PageFooter markdownHref={`${codeRegistry.href}.md`} />}>
     <PageHeader>
       <HomeLink />
       <PageTitle>{codeRegistry.title}</PageTitle>

@@ -1,7 +1,37 @@
-import { FaEnvelope, FaGithub, FaLinkedin, FaTelegram } from "react-icons/fa6";
+import { codeRegistry, linkedInCoverImage, openGraphImage } from "./site-data";
 
-import { Link } from "./primitives";
-import { codeRegistry } from "./site-data";
+type TextRun =
+  | string
+  | Readonly<{ href: string; label: string }>
+  | Readonly<{ emphasis: string }>;
+
+type RichText = readonly TextRun[];
+
+type ConnectKind = "email" | "github" | "linkedin" | "telegram";
+
+const homeSections = {
+  about: { id: "about", title: "about" },
+  connect: { id: "connect", title: "connect" },
+  interests: { id: "interests", title: "interests" },
+  miscellany: { id: "miscellany", title: "miscellany" },
+  projects: { id: "projects", title: "projects" },
+  skills: { id: "skills", title: "skills" },
+  volunteer: { id: "volunteer", title: "volunteer" },
+  work: { id: "work", title: "work" },
+  writing: { id: "writing-and-speaking", title: "writing & speaking" },
+} as const;
+
+const homeNavigationItems = [
+  homeSections.about,
+  homeSections.work,
+  homeSections.volunteer,
+  homeSections.skills,
+  homeSections.projects,
+  homeSections.writing,
+  homeSections.interests,
+  homeSections.connect,
+  homeSections.miscellany,
+] as const;
 
 const about = [
   "I’m a backend-heavy software engineer with 9+ years of experience, working with Go, Java/Kotlin, and TypeScript. I build services, product interfaces, and tools for other developers.",
@@ -10,37 +40,32 @@ const about = [
 
 const work = [
   {
-    description:
+    description: [
       "I helped take QIC’s Go motor-insurance backend through a phased production launch and co-owned the backend launch of QIC Travel. I developed observability tooling for 25 Go services and used it to diagnose failed document deliveries and external policy registrations after payment, helping the support team complete affected operations. I added outbox integration, retries, and alerts. Across 25 repositories, I introduced Renovate and vulnerability checks to replace months of dependency drift with regular updates and fixes.",
+    ] satisfies RichText,
     period: "since 2025",
     role: "senior backend engineer",
     site: { href: "https://qic.digital", label: "qic.digital" },
     title: "QIC digital hub",
   },
   {
-    description:
+    description: [
       "I built and operated 5 Java/Kotlin microservices for a cloud contact-center CRM, with on-call responsibility, and spent 18 months as a hands-on tech lead in a 5-engineer team. I co-designed and built a Go worker that synchronized access rules across service databases. I reduced a frequently called API’s response time from about 800 ms to 150 ms by removing N+1 queries, fetching less data from the database, and adding indexes. I also added 800–1,000 automated tests and independently migrated legacy services to Spring Boot 3.",
+    ] satisfies RichText,
     period: "2021–2025",
     role: "senior Java developer",
     site: { href: "https://diabolocom.com", label: "diabolocom.com" },
     title: "Diabolocom",
   },
   {
-    description: (
-      <>
-        I developed Java/Kotlin/Spring backends and React/TypeScript interfaces
-        for a{" "}
-        <Link href="https://7bits.it/portfolio/saas-security-solution">
-          multi-tenant cybersecurity SaaS
-        </Link>
-        , including content filtering, analytics, domain-list synchronization,
-        and improvements to its existing DNS-processing pipeline. For an
-        extended period I was the project’s sole developer, working directly
-        with the US client on requirements, priorities, and releases. I also
-        taught a two-semester Spring and React course to 20–30 students, with
-        lectures, workshops, code reviews, and a final full-stack project.
-      </>
-    ),
+    description: [
+      "I developed Java/Kotlin/Spring backends and React/TypeScript interfaces for a ",
+      {
+        href: "https://7bits.it/portfolio/saas-security-solution",
+        label: "multi-tenant cybersecurity SaaS",
+      },
+      ", including content filtering, analytics, domain-list synchronization, and improvements to its existing DNS-processing pipeline. For an extended period I was the project’s sole developer, working directly with the US client on requirements, priorities, and releases. I also taught a two-semester Spring and React course to 20–30 students, with lectures, workshops, code reviews, and a final full-stack project.",
+    ] satisfies RichText,
     period: "2017–2021",
     role: "full-stack software engineer",
     site: { href: "https://7bits.it", label: "7bits.it" },
@@ -139,7 +164,7 @@ const skills = [
     ],
     label: "delivery",
   },
-];
+] as const;
 
 const projects = [
   {
@@ -342,7 +367,6 @@ const projects = [
     description: [codeRegistry.description],
     links: [
       {
-        ariaLabel: `${codeRegistry.title} page`,
         href: codeRegistry.href,
         label: "page",
       },
@@ -358,85 +382,108 @@ const projects = [
 
 const interests = [
   {
-    content: "AI launches watched live, like season finales.",
+    content: [
+      "AI launches watched live, like season finales.",
+    ] satisfies RichText,
     id: "ai",
   },
   {
-    content: "Open source that changes how I work.",
+    content: ["Open source that changes how I work."] satisfies RichText,
     id: "open-source",
   },
   {
-    content: "Self-hosting, VPNs, and the hobbyist end of hacking.",
+    content: [
+      "Self-hosting, VPNs, and the hobbyist end of hacking.",
+    ] satisfies RichText,
     id: "self-hosting",
   },
   {
-    content:
+    content: [
       "Vibe coding sharp little utilities — most die young, and that’s fine.",
+    ] satisfies RichText,
     id: "vibe-coding",
   },
   {
-    content:
+    content: [
       "Product design, especially the tiny details nobody asked me to polish.",
+    ] satisfies RichText,
     id: "product-design",
   },
   {
-    content: (
-      <>
-        <Link href="/borya.jpg">Borya the Welsh Corgi</Link>, voomy’s third
-        founder.
-      </>
-    ),
+    content: [
+      { href: "/borya.jpg", label: "Borya the Welsh Corgi" },
+      ", voomy’s third founder.",
+    ] satisfies RichText,
     id: "borya",
   },
   {
-    content: "An all-black Toyota Yaris and any excuse for a long drive.",
+    content: [
+      "An all-black Toyota Yaris and any excuse for a long drive.",
+    ] satisfies RichText,
     id: "yaris",
   },
   {
-    content: "Fashion — deeply loved, lazily practiced.",
+    content: ["Fashion — deeply loved, lazily practiced."] satisfies RichText,
     id: "fashion",
   },
   {
-    content: (
-      <>
-        An unreasonable amount of time watching movies, series, and obscure
-        Twitch streams — <i>with my wife, always</i>.
-      </>
-    ),
+    content: [
+      "An unreasonable amount of time watching movies, series, and obscure Twitch streams — ",
+      { emphasis: "with my wife, always" },
+      ".",
+    ] satisfies RichText,
     id: "screens",
   },
-];
+] as const;
+
+const connectLabels: Readonly<Record<ConnectKind, string>> = {
+  email: "email",
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  telegram: "Telegram",
+};
 
 const connectLinks = [
   {
     href: "https://github.com/hu553in",
-    icon: FaGithub,
+    kind: "github",
     label: "hu553in",
   },
   {
     href: "https://www.linkedin.com/in/ruslan-khasanshin",
-    icon: FaLinkedin,
+    kind: "linkedin",
     label: "ruslan-khasanshin",
   },
   {
     href: "https://t.me/rkhasanshin",
-    icon: FaTelegram,
+    kind: "telegram",
     label: "rkhasanshin",
   },
   {
     href: "mailto:r.m.khasanshin@gmail.com",
-    icon: FaEnvelope,
+    kind: "email",
     label: "r.m.khasanshin@gmail.com",
   },
-];
+] as const satisfies readonly Readonly<{
+  href: string;
+  kind: ConnectKind;
+  label: string;
+}>[];
+
+const miscellany = [linkedInCoverImage, openGraphImage] as const;
 
 export {
   about,
+  connectLabels,
   connectLinks,
+  homeNavigationItems,
+  homeSections,
   interests,
+  miscellany,
   projects,
   skills,
   volunteer,
   work,
   writing,
 };
+export type { ConnectKind, RichText, TextRun };

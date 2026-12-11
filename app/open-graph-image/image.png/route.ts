@@ -24,7 +24,10 @@ export const GET = (request: Request) => {
     description,
     title,
   });
-  response.headers.set("Cache-Control", "no-store");
+  response.headers.set(
+    "Cache-Control",
+    "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+  );
   if (params.has("download")) {
     response.headers.set(
       "Content-Disposition",

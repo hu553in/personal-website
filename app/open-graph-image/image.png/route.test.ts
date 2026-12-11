@@ -28,6 +28,9 @@ describe("Open Graph editor export", () => {
     expect(dimensions.getUint32(16)).toBe(1200);
     expect(dimensions.getUint32(20)).toBe(630);
     expect(response.headers.get("content-type")).toBe("image/png");
+    expect(response.headers.get("cache-control")).toBe(
+      "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+    );
   });
 
   it("rejects unbounded text", () => {

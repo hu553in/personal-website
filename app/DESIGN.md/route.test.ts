@@ -24,8 +24,7 @@ describe("DESIGN.md", () => {
     expect(body).toBe(read("DESIGN.md"));
   });
 
-  it("is discoverable from the public text surfaces", () => {
-    expect(read("public/llms.txt")).toContain(`${site.url}/DESIGN.md`);
+  it("stays linked from README.md", () => {
     expect(read("README.md")).toContain(`${site.url}/DESIGN.md`);
   });
 });

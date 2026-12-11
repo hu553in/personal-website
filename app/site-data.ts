@@ -3,8 +3,6 @@ const site = {
     "Senior software engineer with 9+ years of experience in backend and full-stack development. Go, Java/Kotlin, TypeScript, and React.",
   openGraphDescription:
     "Backend and full-stack development with Go, Java/Kotlin, TypeScript, and React.",
-  openGraphTitle:
-    "Ruslan Khasanshin\nSenior Software Engineer · Backend & Full-Stack",
   repository: "https://github.com/hu553in/personal-website",
   themeColor: {
     dark: "#0e0e11",

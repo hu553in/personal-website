@@ -19,14 +19,8 @@ run_fonttools() {
 }
 
 run_fonttools fonttools ttLib.woff2 decompress \
-  "$source_dir/Exposure-205TF-VAR.woff2" \
-  --output-file "$work_dir/exposure-variable.ttf"
-# Match the Exposure heading instance in app/globals.css.
-run_fonttools fonttools varLib.instancer \
-  "$work_dir/exposure-variable.ttf" \
-  EXPO=-10 \
-  --no-recalc-timestamp \
-  --output "$work_dir/exposure.ttf"
+  "$source_dir/Exposure-205TF-EXPO-10.woff2" \
+  --output-file "$work_dir/exposure.ttf"
 
 run_fonttools fonttools ttLib.woff2 decompress \
   "$source_dir/OpenRunde-Medium.woff2" \

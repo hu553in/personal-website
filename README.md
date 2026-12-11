@@ -14,12 +14,14 @@ Live at [hu553in.dev](https://hu553in.dev).
 - Includes an editable LinkedIn cover image with 1× and 2× PNG downloads
 - Includes an Open Graph image editor using the site's OG template, with 1200 × 630 PNG downloads
 - Offers optional interaction sounds, off by default, with a saved preference
-- Keeps rendered content in shared data and mirrors public pages in Markdown
+- Keeps rendered content in shared data and generates Markdown twins for content pages
 - Serves the design rules as-is at `/DESIGN.md`
 - Supports light and dark themes with a system default, a manual toggle, a `d` shortcut, and a
   GIF-masked View Transitions animation on switch
-- Ships SEO and AEO surfaces: Open Graph banner, JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`,
-  an `llms-full.txt` redirect, and Markdown twins advertised through HTML and HTTP alternate links
+- Ships SEO and agent-readiness surfaces: Open Graph banner, profile-scoped JSON-LD, `robots.txt`
+  with `Content-Signal`, `sitemap.xml`, generated `/llms.txt` and `/llms-full.txt`, generated
+  `/index.md` and `/registry.md` routes, and RFC 9110 `Accept: text/markdown` content negotiation in
+  `proxy.ts`
 
 Page navigation highlights the current section and reveals "back to top" after the header. Short
 trailing sections remain selectable in both scroll directions. URL fragments change only on explicit
@@ -41,8 +43,10 @@ bun dev
 
 ## Configuration
 
-Shared site identity and metadata live in `app/site-data.ts`; page content lives in `app/data.tsx`;
-component docs live with their demos. Styles and CSS theme tokens live in `app/globals.css`.
+Shared site identity and metadata live in `app/site-data.ts`; profile content lives in
+`app/profile-data.ts`; component docs live in `app/registry/comet-progress-documentation.ts`;
+Markdown renderers live in `lib/markdown.ts`; content negotiation lives in
+`lib/content-negotiation.ts` and `proxy.ts`. Styles and CSS theme tokens live in `app/globals.css`.
 
 ## Development
 
@@ -56,9 +60,9 @@ bun check:all       # Full local gate
 bun check:fix       # Full local gate with automatic fixes
 ```
 
-`bun check:e2e` installs Chromium, builds the production app, and checks navigation and the registry
-on an isolated server at port 3028. It is included in the full gate. Failure screenshots and traces
-are saved in `test-results/` and uploaded by CI.
+`bun check:e2e` installs Chromium, builds the production app, and checks navigation, the registry,
+and agent visibility on an isolated server at port 3028. It is included in the full gate. Failure
+screenshots and traces are saved in `test-results/` and uploaded by CI.
 
 To test an existing production build, run `bun playwright test --project chromium`. For all three
 browsers, run `bun playwright install firefox webkit` after `bun playwright:install`, then
@@ -90,7 +94,7 @@ For a manual deployment from an authenticated checkout, run `bun ci` and then `b
 - [shadcn registry Markdown version](https://hu553in.dev/registry.md)
 - [shadcn registry MIT license](registry/LICENSE)
 - [LinkedIn cover image](https://hu553in.dev/linkedin-cover-image)
-- [LinkedIn cover image Markdown version](https://hu553in.dev/linkedin-cover-image.md)
 - [Open Graph image](https://hu553in.dev/open-graph-image)
-- [Open Graph image Markdown version](https://hu553in.dev/open-graph-image.md)
+- [LLMs index](https://hu553in.dev/llms.txt)
+- [Full site text](https://hu553in.dev/llms-full.txt)
 - [Design rules](https://hu553in.dev/DESIGN.md)

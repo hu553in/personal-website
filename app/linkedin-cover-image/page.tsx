@@ -6,6 +6,7 @@ import {
   Divider,
   HomeLink,
   Page,
+  PageFooter,
   PageHeader,
   PageTitle,
 } from "../primitives";
@@ -17,9 +18,6 @@ const metadataTitle = `${linkedInCoverImage.title} · ${identity.name}`;
 export const metadata: Metadata = {
   alternates: {
     canonical: linkedInCoverImage.href,
-    types: {
-      "text/markdown": `${linkedInCoverImage.href}.md`,
-    },
   },
   description: linkedInCoverImage.description,
   ...createSocialMetadata({
@@ -32,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 const LinkedInCoverImagePage = () => (
-  <Page>
+  <Page footer={<PageFooter />}>
     <PageHeader>
       <HomeLink />
       <PageTitle>{linkedInCoverImage.title}</PageTitle>

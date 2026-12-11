@@ -26,7 +26,7 @@ Punctuation.
 
 Source strings hold the lowercase form; CSS may transform them for display. Section headings use
 `uppercase` in `app/primitives.tsx`, and the same strings feed the sidebar, the mobile section
-label, and the Markdown twins in `public/`.
+label, and the generated Markdown routes.
 
 External surfaces keep conventional Title Case: the document title, Open Graph and Twitter titles,
 JSON-LD `jobTitle`, the resume filename, and the LinkedIn cover image defaults. They render inside
@@ -44,11 +44,13 @@ between meta items, `×` between dimensions. Link labels name the destination (`
 
 Three faces, each with one job (`app/globals.css`):
 
-- Exposure, variable, `EXPO -10`, weight 500: the page title, the Open Graph title line, and the
-  LinkedIn cover headings.
+- Exposure, static instance at `EXPO -10`, weight 400–500: the page title, the Open Graph title
+  line, and the LinkedIn cover headings.
 - OpenRunde, 400 and 500: body text and all other headings.
 - JetBrains Mono: the metadata register. Navigation, roles, periods, link labels, form labels,
   status output, and code all use `monoMetaClassName` or `font-mono`.
+
+All four `@font-face` declarations use `font-display: swap`.
 
 Sizes form a fixed scale: page title `text-2xl sm:text-3xl`, entry titles and body text 15px, mono
 metadata and navigation 13px, section headings 13px uppercase with `tracking-wider`, inline code
@@ -72,9 +74,12 @@ manual switches (`app/theme-toggle.tsx`).
 
 ## Layout
 
-One column, `max-w-160`, `px-6`, `py-24` growing to `py-32` on `sm`. Sections are `py-10` with a
-hairline `<hr>` between them, never cards or backgrounds. Inside a section, items stack with `gap-4`
-and each item is title row plus description with `gap-1.5`.
+One column, `max-w-160`, `px-6`, top padding `pt-24` growing to `pt-32` on `sm`. Each regular page
+renders a top-level `<footer>` outside `<main>` with the matching bottom padding (`pb-24 sm:pb-32`)
+and quiet links to the page's text documents (`DESIGN.md`, its Markdown twin when one exists, and
+`llms.txt`). Sections are `py-10` with a hairline `<hr>` between them, never cards or backgrounds.
+Inside a section, items stack with `gap-4` and each item is title row plus description with
+`gap-1.5`.
 
 The title row is one line on `sm` and up: entry title, then mono metadata separated by `·`. Below
 `sm` the metadata drops to its own line and the separator hides. Section headings are small muted
@@ -133,9 +138,10 @@ one `toggle` as confirmation.
 
 ## Theme
 
-System theme by default. The toggle flips between light and dark and returns to `system` when the
-chosen theme matches the OS, so the site keeps following the OS afterwards. The `d` hotkey always
-sets an explicit theme.
+System theme by default. The toggle and the `d` hotkey both flip between light and dark and return
+to `system` when the chosen theme matches the OS, so the site keeps following the OS afterwards.
+Hovering or focusing the toggle preloads `/theme-toggle.gif` once when View Transitions and motion
+are supported, retrying on load failure.
 
 ## Media
 
@@ -151,10 +157,15 @@ depend on the browser font size. Exports at 1x and 2x.
 
 ## Text surfaces
 
-Every HTML page has a Markdown twin in `public/` advertised through `<link rel="alternate">` and
-HTTP `Link` headers (`next.config.ts`). `llms.txt` indexes them; `/llms-full.txt` redirects to the
-profile. `/DESIGN.md` serves this file. Content lives in `app/data.tsx` and `app/site-data.ts`;
-content tests keep the twins aligned with the rendered pages.
+Content pages (`/` and `/registry`) have generated Markdown twins (`/index.md` and `/registry.md`)
+built from shared data in `app/profile-data.ts`, `app/site-data.ts`, and
+`app/registry/comet-progress-documentation.ts` through `lib/markdown.ts`. Interactive design tools
+(`/linkedin-cover-image` and `/open-graph-image`) are HTML-only. `proxy.ts` and
+`lib/content-negotiation.ts` negotiate `Accept: text/markdown` per RFC 9110, emit `Vary: Accept` and
+single `Link` alternate headers on negotiated HTML responses, return `406` for unacceptable `Accept`
+headers, and serve Markdown 404 responses for unknown `.md` paths and Markdown-preferring requests.
+`/llms.txt` indexes all content and tool URLs, `/llms-full.txt` combines the profile, registry, and
+design rules into one text document, and `/DESIGN.md` serves this file.
 
 Code samples use Shiki with the GitHub high-contrast themes and a copy button that announces the
 result to assistive technology.

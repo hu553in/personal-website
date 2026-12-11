@@ -51,8 +51,8 @@ const fields: readonly {
 const fonts = [
   {
     family: "Exposure",
-    url: "/fonts/Exposure-205TF-VAR.woff2",
-    weight: "100 900",
+    url: "/fonts/Exposure-205TF-EXPO-10.woff2",
+    weight: "400 500",
   },
   {
     family: "OpenRunde",
@@ -236,11 +236,11 @@ const LinkedInCoverImageEditor = () => {
                       coverHeadingGapClassName
                     )}
                   >
-                    <p className="max-w-full font-[Exposure,'Arial_Narrow',Arial,sans-serif] text-[70px] leading-[0.96] font-medium tracking-[-0.028em] text-balance whitespace-nowrap [font-optical-sizing:auto] [font-variation-settings:'EXPO'_-10]">
+                    <p className="max-w-full font-[Exposure,'Arial_Narrow',Arial,sans-serif] text-[70px] leading-[0.96] font-medium tracking-[-0.028em] text-balance whitespace-nowrap [font-optical-sizing:auto]">
                       {copy.role}
                     </p>
 
-                    <p className="max-w-full font-[Exposure,'Arial_Narrow',Arial,sans-serif] text-[59px] leading-[0.98] font-medium tracking-[-0.026em] text-balance whitespace-nowrap [font-optical-sizing:auto] [font-variation-settings:'EXPO'_-10]">
+                    <p className="max-w-full font-[Exposure,'Arial_Narrow',Arial,sans-serif] text-[59px] leading-[0.98] font-medium tracking-[-0.026em] text-balance whitespace-nowrap [font-optical-sizing:auto]">
                       {copy.specialty}
                     </p>
                   </div>

@@ -10,6 +10,31 @@ import { play } from "@/lib/sounds";
 import { iconButtonClassName } from "./primitives";
 import { site } from "./site-data";
 
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+let maskPreloaded = false;
+
+const preloadThemeTransitionMask = () => {
+  if (
+    maskPreloaded ||
+    typeof document.startViewTransition !== "function" ||
+    window.matchMedia(reducedMotionQuery).matches
+  ) {
+    return;
+  }
+
+  maskPreloaded = true;
+  const image = new Image();
+  image.addEventListener(
+    "error",
+    () => {
+      maskPreloaded = false;
+    },
+    { once: true }
+  );
+  image.src = "/theme-toggle.gif";
+};
+
 const ThemeToggle = () => {
   const { resolvedTheme, setTheme, systemTheme } = useThemeTransition();
 
@@ -44,11 +69,7 @@ const ThemeToggle = () => {
     "d",
     () => {
       play("toggle");
-      setTheme((currentTheme) => {
-        const activeTheme = getActiveTheme(currentTheme);
-
-        return activeTheme === "dark" ? "light" : "dark";
-      });
+      toggle();
     },
     {
       ignoreEventWhen: (event) =>
@@ -66,6 +87,8 @@ const ThemeToggle = () => {
       data-cuelume-toggle="toggle"
       type="button"
       onClick={toggle}
+      onFocus={preloadThemeTransitionMask}
+      onPointerEnter={preloadThemeTransitionMask}
       className={iconButtonClassName}
     >
       <FaMoon aria-hidden="true" className="size-4 shrink-0 dark:hidden" />

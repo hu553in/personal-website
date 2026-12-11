@@ -98,7 +98,12 @@ const MetaLineValue = ({ item }: Readonly<{ item: MetaLineItem }>) => {
 };
 
 const MetaLine = ({ items }: Readonly<{ items: readonly MetaLineItem[] }>) => (
-  <span className={cn("flex items-baseline gap-2", monoMetaClassName)}>
+  <span
+    className={cn(
+      "flex flex-wrap items-baseline gap-x-2 gap-y-1",
+      monoMetaClassName
+    )}
+  >
     {items.map((item, index) => (
       <span key={item.label} className="flex items-baseline gap-2">
         {index > 0 ? <span aria-hidden="true">·</span> : null}
@@ -108,15 +113,42 @@ const MetaLine = ({ items }: Readonly<{ items: readonly MetaLineItem[] }>) => (
   </span>
 );
 
-const Page = ({ className, ...props }: React.ComponentProps<"main">) => (
-  <main
-    {...props}
-    className={cn(
-      "relative mx-auto flex w-full max-w-160 flex-col px-6 py-24 sm:py-32",
-      className
-    )}
-  />
+const Page = ({
+  className,
+  footer,
+  ...props
+}: React.ComponentProps<"main"> & Readonly<{ footer?: React.ReactNode }>) => (
+  <div className="relative mx-auto flex w-full max-w-160 flex-col px-6">
+    <main
+      {...props}
+      className={cn("flex flex-col pt-24 sm:pt-32", className)}
+    />
+    {footer}
+  </div>
 );
+
+const PageFooter = ({
+  markdownHref,
+}: Readonly<{
+  markdownHref?: string;
+}>) => {
+  const items: MetaLineItem[] = [
+    { href: "/DESIGN.md", label: "DESIGN.md" },
+    ...(markdownHref
+      ? [{ href: markdownHref, label: markdownHref.slice(1) }]
+      : []),
+    { href: "/llms.txt", label: "llms.txt" },
+  ];
+
+  return (
+    <footer className="pb-24 sm:pb-32">
+      <Divider />
+      <div className="pt-10">
+        <MetaLine items={items} />
+      </div>
+    </footer>
+  );
+};
 
 const PageHeader = ({
   className,
@@ -202,6 +234,7 @@ export {
   MetaLine,
   monoMetaClassName,
   Page,
+  PageFooter,
   PageHeader,
   PageTitle,
   Section,
