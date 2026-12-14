@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
 
+import { BodyText } from "@/components/body-text";
+import { MetaLine } from "@/components/meta-line";
+import { Page } from "@/components/page";
+import { PageFooter } from "@/components/page-footer";
+import { PageHeader } from "@/components/page-header";
+import { Separator } from "@/components/ui/separator";
+
 import { createSocialMetadata } from "../metadata";
 import { PageNavigation } from "../page-navigation";
-import {
-  BodyText,
-  Divider,
-  HomeLink,
-  MetaLine,
-  Page,
-  PageFooter,
-  PageHeader,
-  PageTitle,
-} from "../primitives";
 import { codeRegistry, identity, registrySocialImage } from "../site-data";
 import { CometProgressDemo } from "./comet-progress-demo";
 import { cometProgressDocumentation } from "./comet-progress-documentation";
@@ -56,9 +53,7 @@ export const metadata: Metadata = {
 
 const RegistryPage = () => (
   <Page footer={<PageFooter markdownHref={`${codeRegistry.href}.md`} />}>
-    <PageHeader>
-      <HomeLink />
-      <PageTitle>{codeRegistry.title}</PageTitle>
+    <PageHeader title={codeRegistry.title}>
       <BodyText>{codeRegistry.description}</BodyText>
       <MetaLine items={registryLinks} />
     </PageHeader>
@@ -68,11 +63,11 @@ const RegistryPage = () => (
       titlePosition="after-home-link"
     />
 
-    <Divider />
+    <Separator />
 
     {registryItems.map((item, index) => (
       <Fragment key={item.id}>
-        {index > 0 ? <Divider /> : null}
+        {index > 0 ? <Separator /> : null}
         {item.content}
       </Fragment>
     ))}

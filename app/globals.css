@@ -1,6 +1,17 @@
+@layer ui-sdk;
+
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark {
+  &:is([data-color-scheme="dark"], [data-color-scheme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:is([data-color-scheme="system"], [data-color-scheme="system"] *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --font-sans: OpenRunde, system-ui, sans-serif;
@@ -15,6 +26,10 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
+}
+
+@utility mono-meta {
+  @apply text-muted-foreground font-mono text-[13px];
 }
 
 @font-face {
@@ -75,18 +90,18 @@
     0.8316 97.34%,
     1 100%
   );
-}
 
-.dark {
-  color-scheme: dark;
+  @variant dark {
+    color-scheme: dark;
 
-  --background: #0e0e11;
-  --foreground: #f5f5f5;
-  --primary: #f5f5f5;
-  --muted: #252529;
-  --muted-foreground: #9a9a9a;
-  --border: #ffffff29;
-  --ring: oklch(0.708 0 0);
+    --background: #0e0e11;
+    --foreground: #f5f5f5;
+    --primary: #f5f5f5;
+    --muted: #252529;
+    --muted-foreground: #9a9a9a;
+    --border: #ffffff29;
+    --ring: oklch(0.708 0 0);
+  }
 }
 
 .shiki {
@@ -103,9 +118,11 @@
   background: transparent !important;
 }
 
-.dark .shiki,
-.dark .shiki span {
-  color: var(--shiki-dark) !important;
+.shiki,
+.shiki span {
+  @variant dark {
+    color: var(--shiki-dark) !important;
+  }
 }
 
 ::view-transition-group(root) {
@@ -118,8 +135,7 @@
   animation-fill-mode: both;
 }
 
-::view-transition-old(root),
-.dark::view-transition-old(root) {
+::view-transition-old(root) {
   animation: scale 3s;
   animation-fill-mode: both;
 }

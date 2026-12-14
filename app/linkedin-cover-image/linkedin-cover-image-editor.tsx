@@ -2,14 +2,13 @@
 
 import { useRef, useState } from "react";
 
+import { ImageDownloadLinks } from "@/components/image-download-links";
+import { Section } from "@/components/section";
+import { Field, FieldSet } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 import { play } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
-
-import {
-  ImageDownloadLinks,
-  imageEditorInputClassName,
-} from "../image-editor-primitives";
-import { Divider, monoMetaClassName, Section } from "../primitives";
 
 const coverImageSize = {
   height: 396,
@@ -36,17 +35,7 @@ const initialCopy = {
 
 type CoverImageCopy = Record<keyof typeof initialCopy, string>;
 
-const fields: readonly {
-  inputMode?: React.ComponentProps<"input">["inputMode"];
-  key: keyof CoverImageCopy;
-  label: string;
-}[] = [
-  { key: "role", label: "role" },
-  { key: "specialty", label: "specialty" },
-  { key: "expertise", label: "expertise" },
-  { key: "stack", label: "stack" },
-  { inputMode: "url", key: "website", label: "website" },
-];
+const fields = ["role", "specialty", "expertise", "stack", "website"] as const;
 
 const fonts = [
   {
@@ -139,9 +128,7 @@ const downloadDataUrl = (dataUrl: string, scale: ExportScale) => {
 const LinkedInCoverImageEditor = () => {
   const [copy, setCopy] = useState<CoverImageCopy>(initialCopy);
   const [exportStatus, setExportStatus] = useState("");
-  const [renderingScale, setRenderingScale] = useState<ExportScale | null>(
-    null
-  );
+  const [rendering, setRendering] = useState(false);
   const coverImageRef = useRef<HTMLDivElement>(null);
 
   const updateCopy = (key: keyof CoverImageCopy, value: string) => {
@@ -152,11 +139,11 @@ const LinkedInCoverImageEditor = () => {
   const downloadPng = async (scale: ExportScale) => {
     const coverImage = coverImageRef.current;
 
-    if (!coverImage || renderingScale !== null) {
+    if (!coverImage || rendering) {
       return;
     }
 
-    setRenderingScale(scale);
+    setRendering(true);
     setExportStatus(`Preparing ${String(scale)}x PNG…`);
 
     try {
@@ -187,7 +174,7 @@ const LinkedInCoverImageEditor = () => {
       setExportStatus("Unable to download PNG. Try again.");
     }
 
-    setRenderingScale(null);
+    setRendering(false);
   };
 
   return (
@@ -272,7 +259,7 @@ const LinkedInCoverImageEditor = () => {
           width={coverImageSize.width}
           height={coverImageSize.height}
           items={exportScales.map((scale) => ({
-            disabled: renderingScale !== null,
+            disabled: rendering,
             label: `download ${String(scale)}x`,
             onClick: () => downloadPng(scale),
           }))}
@@ -280,39 +267,28 @@ const LinkedInCoverImageEditor = () => {
 
         <output
           aria-live="polite"
-          className={cn(
-            monoMetaClassName,
-            exportStatus ? undefined : "sr-only"
-          )}
+          className={cn("mono-meta", exportStatus ? undefined : "sr-only")}
         >
           {exportStatus}
         </output>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section title="text">
-        <fieldset className="flex min-w-0 flex-col gap-4">
-          <legend className="sr-only">LinkedIn cover image text</legend>
+        <FieldSet legend="LinkedIn cover image text">
           {fields.map((field) => (
-            <div key={field.key} className="flex flex-col gap-1.5">
-              <label className={monoMetaClassName} htmlFor={field.key}>
-                {field.label}
-              </label>
-              <input
-                autoComplete="off"
-                className={imageEditorInputClassName}
-                disabled={renderingScale !== null}
-                id={field.key}
-                inputMode={field.inputMode}
-                name={field.key}
-                onChange={(event) => updateCopy(field.key, event.target.value)}
-                type="text"
-                value={copy[field.key]}
+            <Field key={field} label={field}>
+              <Input
+                disabled={rendering}
+                inputMode={field === "website" ? "url" : "text"}
+                name={field}
+                onValueChange={(value) => updateCopy(field, value)}
+                value={copy[field]}
               />
-            </div>
+            </Field>
           ))}
-        </fieldset>
+        </FieldSet>
       </Section>
     </>
   );

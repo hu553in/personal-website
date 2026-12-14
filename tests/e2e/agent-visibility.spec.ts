@@ -286,6 +286,19 @@ for (const toolPath of ["/linkedin-cover-image", "/open-graph-image"]) {
 test.describe("initial HTML without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
+  for (const [path, label] of [
+    ["/open-graph-image", "title"],
+    ["/linkedin-cover-image", "role"],
+  ] as const) {
+    test(`labels focus their inputs on ${path} before hydration`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.getByText(label, { exact: true }).click();
+      await expect(page.getByRole("textbox", { name: label })).toBeFocused();
+    });
+  }
+
   test("scopes Person JSON-LD, exposes HTML Markdown alternates, and renders main content and top-level footers", async ({
     page,
   }) => {

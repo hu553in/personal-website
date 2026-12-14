@@ -358,65 +358,42 @@ describe(CometProgress, () => {
     expect(addedCells.every((cell) => cell.opacity === 1)).toBeTruthy();
   });
 
-  it("redraws a reduced-motion frame when inherited styles change", () => {
-    mediaQueries.setReducedMotion(true);
-    vi.spyOn(Math, "random").mockReturnValue(0);
-    mockCanvasWidth(40);
-    const observe = vi.fn();
-    const disconnect = vi.fn();
-    let notifyStyleChange: (() => void) | undefined;
-    /* oxlint-disable promise/prefer-await-to-callbacks -- MutationObserver exposes a callback-only browser API. */
-    vi.spyOn(globalThis, "MutationObserver").mockImplementation(
-      class implements MutationObserver {
-        readonly records: MutationRecord[] = [];
+  it.each(["class", "data-color-scheme", "data-theme", "style"])(
+    "redraws a reduced-motion frame when an ancestor's %s changes",
+    async (attribute) => {
+      mediaQueries.setReducedMotion(true);
+      vi.spyOn(Math, "random").mockReturnValue(0);
+      mockCanvasWidth(40);
+      let computedColor = "rgb(10, 20, 30)";
 
-        constructor(callback: MutationCallback) {
-          notifyStyleChange = () => {
-            callback([], this);
-          };
-        }
+      vi.spyOn(globalThis, "getComputedStyle").mockImplementation(
+        () => ({ color: computedColor, width: "40px" }) as CSSStyleDeclaration
+      );
+      let paintedColor: CanvasRenderingContext2D["fillStyle"] | undefined;
+      mockCanvas2DContext(() => ({
+        fill() {
+          paintedColor = this.fillStyle;
+        },
+        roundRect: vi.fn(),
+      }));
 
-        disconnect = disconnect;
-        observe = observe;
-        takeRecords = () => this.records;
+      render(<CometProgress aria-label="Comet progress" value={100} />);
+
+      expect(paintedColor).toBe("rgb(10, 20, 30)");
+
+      computedColor = "rgb(220, 210, 240)";
+      const root = document.documentElement;
+      root.setAttribute(
+        attribute,
+        attribute === "style" ? "color: white" : "dark"
+      );
+      try {
+        await vi.waitFor(() => expect(paintedColor).toBe("rgb(220, 210, 240)"));
+      } finally {
+        root.removeAttribute(attribute);
       }
-    );
-    /* oxlint-enable promise/prefer-await-to-callbacks */
-    let computedColor = "rgb(10, 20, 30)";
-
-    vi.spyOn(globalThis, "getComputedStyle").mockImplementation(
-      () => ({ color: computedColor, width: "40px" }) as CSSStyleDeclaration
-    );
-    const paintedColors: string[] = [];
-    const roundRect = vi.fn();
-    mockCanvas2DContext(() => ({
-      get fillStyle() {
-        return paintedColors.at(-1) ?? "";
-      },
-      set fillStyle(value: string | CanvasGradient | CanvasPattern) {
-        if (typeof value === "string") {
-          paintedColors.push(value);
-        }
-      },
-      roundRect,
-    }));
-
-    render(<CometProgress aria-label="Comet progress" value={100} />);
-
-    expect(paintedColors).toContain("rgb(10, 20, 30)");
-    expect(observe).toHaveBeenCalledWith(document.documentElement, {
-      attributeFilter: ["class", "data-theme", "style"],
-      attributes: true,
-    });
-
-    computedColor = "rgb(220, 210, 240)";
-    paintedColors.length = 0;
-    roundRect.mockClear();
-    notifyStyleChange?.();
-
-    expect(paintedColors).toContain("rgb(220, 210, 240)");
-    expect(roundRect).toHaveBeenCalledTimes(10 * 5);
-  });
+    }
+  );
 
   it("does not recompute inherited color for value-only updates", async () => {
     mediaQueries.setReducedMotion(true);

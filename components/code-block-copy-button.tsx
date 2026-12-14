@@ -3,16 +3,10 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { play } from "@/lib/sounds";
-import { cn } from "@/lib/utils";
 
-// Keep success visible long enough to register without delaying the next action.
 const copiedStateDurationMs = 2000;
-
-interface CodeBlockCopyButtonProperties {
-  className?: string;
-  code: string;
-}
 
 type CopyState = "copied" | "error" | "idle";
 
@@ -22,13 +16,10 @@ const copyFeedback = {
   idle: { announcement: "", label: "copy code" },
 } as const satisfies Record<CopyState, { announcement: string; label: string }>;
 
-const CodeBlockCopyButton = ({
-  className,
-  code,
-}: CodeBlockCopyButtonProperties) => {
+const CodeBlockCopyButton = ({ code }: { code: string }) => {
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const copyAttempt = useRef(0);
-  const copiedTimeout = useRef<number | null>(null);
+  const copiedTimeout = useRef<number | undefined>(undefined);
   const copied = copyState === "copied";
   const { announcement, label } = copyFeedback[copyState];
 
@@ -36,25 +27,15 @@ const CodeBlockCopyButton = ({
     () => () => {
       copyAttempt.current += 1;
 
-      if (copiedTimeout.current !== null) {
-        clearTimeout(copiedTimeout.current);
-      }
+      window.clearTimeout(copiedTimeout.current);
     },
     []
   );
 
-  const clearFeedbackTimeout = () => {
-    if (copiedTimeout.current !== null) {
-      clearTimeout(copiedTimeout.current);
-      copiedTimeout.current = null;
-    }
-  };
-
   const copy = async () => {
-    const attempt = copyAttempt.current + 1;
-
-    copyAttempt.current = attempt;
-    clearFeedbackTimeout();
+    copyAttempt.current += 1;
+    const attempt = copyAttempt.current;
+    window.clearTimeout(copiedTimeout.current);
 
     try {
       await navigator.clipboard.writeText(code);
@@ -66,11 +47,7 @@ const CodeBlockCopyButton = ({
       setCopyState("copied");
       play("success");
       copiedTimeout.current = window.setTimeout(() => {
-        copiedTimeout.current = null;
-
-        if (copyAttempt.current === attempt) {
-          setCopyState("idle");
-        }
+        setCopyState("idle");
       }, copiedStateDurationMs);
     } catch {
       if (copyAttempt.current !== attempt) {
@@ -83,15 +60,13 @@ const CodeBlockCopyButton = ({
 
   return (
     <>
-      <button
+      <Button
         aria-label={label}
-        className={cn(
-          "bg-muted text-muted-foreground hover:text-foreground focus-visible:outline-ring flex size-6 items-center justify-center rounded-md shadow-[0_0_0_1px_var(--border)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-          className
-        )}
+        className="bg-muted text-muted-foreground hover:text-foreground absolute top-2.5 right-2.5 flex size-6 items-center justify-center rounded-md shadow-[0_0_0_1px_var(--border)]"
         title={label}
-        type="button"
-        onClick={copy}
+        onClick={() => {
+          void copy();
+        }}
       >
         {copied ? (
           <Check
@@ -101,7 +76,7 @@ const CodeBlockCopyButton = ({
         ) : (
           <Copy aria-hidden="true" className="size-3" />
         )}
-      </button>
+      </Button>
       <span aria-live="polite" className="sr-only">
         {announcement}
       </span>

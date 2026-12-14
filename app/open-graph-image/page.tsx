@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 
+import { BodyText } from "@/components/body-text";
+import { Page } from "@/components/page";
+import { PageFooter } from "@/components/page-footer";
+import { PageHeader } from "@/components/page-header";
+import { Separator } from "@/components/ui/separator";
+
 import { createSocialMetadata } from "../metadata";
-import {
-  BodyText,
-  Divider,
-  HomeLink,
-  Page,
-  PageFooter,
-  PageHeader,
-  PageTitle,
-} from "../primitives";
 import { identity, openGraphImage, socialImage } from "../site-data";
 import { OpenGraphImageEditor } from "./open-graph-image-editor";
 
@@ -31,12 +28,10 @@ export const metadata: Metadata = {
 
 const OpenGraphImagePage = () => (
   <Page footer={<PageFooter />}>
-    <PageHeader>
-      <HomeLink />
-      <PageTitle>{openGraphImage.title}</PageTitle>
+    <PageHeader title={openGraphImage.title}>
       <BodyText>{openGraphImage.description}</BodyText>
     </PageHeader>
-    <Divider />
+    <Separator />
     <OpenGraphImageEditor />
   </Page>
 );

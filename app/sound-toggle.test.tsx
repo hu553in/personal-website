@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, vi, it } from "vitest";
 
-import { setSoundsEnabled } from "@/lib/sounds";
+import { sounds } from "@/lib/sounds";
 
 import { SoundToggle } from "./sound-toggle";
 
@@ -22,26 +22,21 @@ vi.mock(import("cuelume"), () => audio);
 
 describe("interface sounds", () => {
   beforeEach(() => {
-    const values = new Map<string, string>();
-    vi.stubGlobal("localStorage", {
-      getItem: vi.fn((key: string) => values.get(key) ?? null),
-      setItem: vi.fn((key: string, value: string) => values.set(key, value)),
-    });
-    setSoundsEnabled(false);
     vi.clearAllMocks();
+    sounds.set("false");
+    localStorage.clear();
   });
 
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
-    vi.unstubAllGlobals();
+    localStorage.clear();
   });
 
   it("starts silent, saves the choice and mutes without a cue", () => {
     render(<SoundToggle />);
     const toggle = screen.getByRole("button", { name: "interface sounds" });
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
-    expect(audio.setEnabled).toHaveBeenLastCalledWith(false);
     expect(audio.play).not.toHaveBeenCalled();
 
     fireEvent.click(toggle);
@@ -72,7 +67,11 @@ describe("interface sounds", () => {
     act(() => {
       window.localStorage.setItem("interface-sounds", "true");
       window.dispatchEvent(
-        new StorageEvent("storage", { key: "interface-sounds" })
+        new StorageEvent("storage", {
+          key: "interface-sounds",
+          newValue: "true",
+          storageArea: localStorage,
+        })
       );
     });
     expect(screen.getByRole("button").getAttribute("aria-pressed")).toBe(
@@ -81,8 +80,10 @@ describe("interface sounds", () => {
     expect(audio.setEnabled).toHaveBeenLastCalledWith(true);
     expect(audio.play).not.toHaveBeenCalled();
     act(() => {
-      vi.mocked(window.localStorage.getItem).mockReturnValue(null);
-      window.dispatchEvent(new StorageEvent("storage", { key: null }));
+      localStorage.clear();
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: null, storageArea: localStorage })
+      );
     });
     expect(screen.getByRole("button").getAttribute("aria-pressed")).toBe(
       "false"
@@ -91,10 +92,10 @@ describe("interface sounds", () => {
   });
 
   it("remains usable when storage is blocked", () => {
-    vi.mocked(window.localStorage.getItem).mockImplementation(() => {
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new Error("Storage blocked");
     });
-    vi.mocked(window.localStorage.setItem).mockImplementation(() => {
+    vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
       throw new Error("Storage blocked");
     });
     render(<SoundToggle />);

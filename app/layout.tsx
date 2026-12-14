@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { ThemeProvider } from "next-themes";
 import { FaGithub } from "react-icons/fa6";
 
 import "./globals.css";
 
+import { Link } from "@/components/link";
+import { iconButtonClassName } from "@/components/ui/button";
+
 import { createSocialMetadata } from "./metadata";
-import { iconButtonClassName, Link } from "./primitives";
-import { site, socialImage } from "./site-data";
+import { resume, site, socialImage } from "./site-data";
 import { SoundToggle } from "./sound-toggle";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemePreferences, ThemeToggle } from "./theme-toggle";
 
 export const metadata: Metadata = {
   description: site.description,
@@ -45,22 +46,29 @@ const RootLayout = ({
 }>) => (
   <html lang="en" suppressHydrationWarning>
     <body>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <div className="absolute top-2 right-2 z-30 flex gap-1">
-          <SoundToggle />
-          <ThemeToggle />
-          <Link
-            aria-label="website source code on GitHub"
-            title="website source code on GitHub"
-            href={site.repository}
-            className={iconButtonClassName}
-            variant="quiet"
-          >
-            <FaGithub aria-hidden="true" className="size-4 shrink-0" />
-          </Link>
-        </div>
-        {children}
-      </ThemeProvider>
+      <ThemePreferences />
+      <div className="absolute top-2 right-2 z-30 flex gap-1">
+        <Link
+          className="mono-meta flex h-8 items-center px-2"
+          href={resume.href}
+          target="_blank"
+          variant="quiet"
+        >
+          {resume.title}
+        </Link>
+        <SoundToggle />
+        <ThemeToggle />
+        <Link
+          aria-label="website source code on GitHub"
+          title="website source code on GitHub"
+          href={site.repository}
+          className={iconButtonClassName}
+          variant="quiet"
+        >
+          <FaGithub aria-hidden="true" className="size-4 shrink-0" />
+        </Link>
+      </div>
+      {children}
     </body>
   </html>
 );

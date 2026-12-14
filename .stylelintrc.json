@@ -5,6 +5,10 @@
   "reportNeedlessDisables": true,
   "reportUnscopedDisables": true,
   "rules": {
-    "at-rule-prelude-no-invalid": [true, { "ignoreAtRules": ["apply"] }]
+    "at-rule-prelude-no-invalid": [true, { "ignoreAtRules": ["apply"] }],
+    "nesting-selector-no-missing-scoping-root": [
+      true,
+      { "ignoreAtRules": ["custom-variant"] }
+    ]
   }
 }

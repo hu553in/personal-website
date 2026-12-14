@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-import {
-  ImageDownloadLinks,
-  imageEditorInputClassName,
-} from "../image-editor-primitives";
-import { Divider, Link, monoMetaClassName, Section } from "../primitives";
+import { ImageDownloadLinks } from "@/components/image-download-links";
+import { Link } from "@/components/link";
+import { Section } from "@/components/section";
+import { Field, FieldSet } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+
 import {
   identity,
   openGraphImage,
@@ -65,39 +67,31 @@ const OpenGraphImageEditor = () => {
           ]}
         />
         {failedUrl === url ? (
-          <p role="alert" className={monoMetaClassName}>
+          <p role="alert" className="mono-meta">
             Unable to load the preview.{" "}
             <Link href={url}>Try opening the image</Link>.
           </p>
         ) : null}
       </Section>
-      <Divider />
+      <Separator />
       <Section title="text">
-        <fieldset className="flex min-w-0 flex-col gap-4">
-          <legend className="sr-only">Open Graph image text</legend>
+        <FieldSet legend="Open Graph image text">
           {fields.map((field) => (
-            <div key={field.key} className="flex flex-col gap-1.5">
-              <label className={monoMetaClassName} htmlFor={`og-${field.key}`}>
-                {field.label}
-              </label>
-              <input
-                id={`og-${field.key}`}
+            <Field key={field.key} label={field.label}>
+              <Input
                 name={field.key}
-                type="text"
-                autoComplete="off"
                 maxLength={field.maxLength}
                 value={copy[field.key]}
-                onChange={(event) =>
+                onValueChange={(value) =>
                   setCopy((current) => ({
                     ...current,
-                    [field.key]: event.target.value,
+                    [field.key]: value,
                   }))
                 }
-                className={imageEditorInputClassName}
               />
-            </div>
+            </Field>
           ))}
-        </fieldset>
+        </FieldSet>
       </Section>
     </>
   );

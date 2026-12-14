@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
 
+import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 import heroPoster from "./hero.webp";
@@ -15,18 +16,13 @@ const HeroVideo = ({ onError }: { onError: () => void }) => {
   const Icon = playing ? FaPause : FaPlay;
   const label = playing ? "pause animation" : "play animation";
 
-  const togglePlayback = async () => {
+  const togglePlayback = () => {
     const video = videoRef.current;
     if (!video) {
       return;
     }
     if (video.paused) {
-      try {
-        await video.play();
-      } catch {
-        // Keep the poster and play control when the browser blocks playback.
-        setPlaying(false);
-      }
+      void video.play().catch(() => setPlaying(false));
     } else {
       video.pause();
     }
@@ -64,15 +60,14 @@ const HeroVideo = ({ onError }: { onError: () => void }) => {
         <source src="/hero.webm" type="video/webm" />
         <source onError={() => onError()} src="/hero.mp4" type="video/mp4" />
       </video>
-      <button
+      <Button
         aria-label={label}
-        className="absolute right-2 bottom-2 flex size-8 items-center justify-center rounded-sm bg-black/70 text-white transition-colors hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="absolute right-2 bottom-2 flex size-8 items-center justify-center bg-black/70 text-white hover:bg-black/90 focus-visible:outline-white"
         onClick={togglePlayback}
         title={label}
-        type="button"
       >
         <Icon aria-hidden="true" className="size-3" />
-      </button>
+      </Button>
     </>
   );
 };

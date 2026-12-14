@@ -25,7 +25,7 @@ Link labels are the one exception: they stay lowercase even when they name a bra
 Punctuation.
 
 Source strings hold the lowercase form; CSS may transform them for display. Section headings use
-`uppercase` in `app/primitives.tsx`, and the same strings feed the sidebar, the mobile section
+`uppercase` in `components/section.tsx`, and the same strings feed the sidebar, the mobile section
 label, and the generated Markdown routes.
 
 External surfaces keep conventional Title Case: the document title, Open Graph and Twitter titles,
@@ -48,7 +48,7 @@ Three faces, each with one job (`app/globals.css`):
   line, and the LinkedIn cover headings.
 - OpenRunde, 400 and 500: body text and all other headings.
 - JetBrains Mono: the metadata register. Navigation, roles, periods, link labels, form labels,
-  status output, and code all use `monoMetaClassName` or `font-mono`.
+  status output, and code all use `mono-meta` or `font-mono`.
 
 All four `@font-face` declarations use `font-display: swap`.
 
@@ -94,9 +94,9 @@ blocks is `size-6`. Corners are `rounded-sm`; code blocks and the copy button us
 
 ## Links and focus
 
-Three link variants in `app/primitives.tsx`: `inline` (underline, muted decoration, offset 4) for
-links inside prose, `quiet` (color change only) for metadata and navigation, `title` (underline on
-hover) for headings that link. Any `http` href opens in a new tab with `rel="noreferrer"`.
+In `components/link.tsx`, `inline` links in prose have a muted underline with offset 4. `quiet`
+links in metadata and navigation change color on hover. Any `http` href opens in a new tab with
+`rel="noreferrer"`.
 
 Focus is always `focus-visible:outline-ring` at 2px with a 2px offset; navigation rows use a
 negative offset so the ring stays inside the row. Hover changes color or underline only, never size
@@ -114,8 +114,9 @@ reading line. In the last viewport the reading line moves down so short trailing
 distinct activation intervals without padding the page.
 
 The URL fragment changes only on explicit navigation; ordinary scrolling never rewrites the address.
-`back to top` appears once the reader has left the header and returns focus to `<main>`. Modified
-clicks (middle, ctrl, meta, shift, alt) keep native link behavior.
+`back to top` appears once the reader has left the header. From the sidebar, the next Tab starts at
+the top of `<main>`. On mobile, focus returns to the `on this page` button. Modified clicks (middle,
+ctrl, meta, shift, alt) keep native link behavior.
 
 ## Motion
 

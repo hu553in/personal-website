@@ -1,46 +1,32 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { usePreference } from "@ui-sdk/react/preferences";
+import { bind } from "cuelume";
+import { useEffect } from "react";
 import { FaVolumeHigh, FaVolumeXmark } from "react-icons/fa6";
 
-import {
-  getServerSoundsEnabled,
-  getSoundsEnabled,
-  play,
-  setSoundsEnabled,
-  subscribeToSounds,
-} from "@/lib/sounds";
-
-import { iconButtonClassName } from "./primitives";
+import { Toggle } from "@/components/ui/toggle";
+import { play, sounds } from "@/lib/sounds";
 
 const SoundToggle = () => {
-  const enabled = useSyncExternalStore(
-    subscribeToSounds,
-    getSoundsEnabled,
-    getServerSoundsEnabled
-  );
-
-  const toggle = () => {
-    const nextEnabled = !enabled;
-    setSoundsEnabled(nextEnabled);
-    if (nextEnabled) {
-      play("toggle");
-    }
-  };
-
+  const enabled = usePreference(sounds).value === "true";
+  useEffect(() => bind(), []);
   const Icon = enabled ? FaVolumeHigh : FaVolumeXmark;
 
   return (
-    <button
+    <Toggle
       aria-label="interface sounds"
-      aria-pressed={enabled}
-      className={iconButtonClassName}
-      onClick={toggle}
+      pressed={enabled}
+      onPressedChange={(pressed) => {
+        sounds.set(pressed ? "true" : "false");
+        if (pressed) {
+          play("toggle");
+        }
+      }}
       title={enabled ? "mute sounds" : "enable sounds"}
-      type="button"
     >
       <Icon aria-hidden="true" className="size-4 shrink-0" />
-    </button>
+    </Toggle>
   );
 };
 

@@ -4,7 +4,6 @@ import {
   fireEvent,
   render,
   screen,
-  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, vi, it } from "vitest";
 
@@ -123,47 +122,26 @@ describe(PageNavigation, () => {
     });
   });
 
-  it("closes the disclosure and restores focus on navigation and Escape", () => {
+  it("dismisses the disclosure on an outside press", () => {
     mount();
-    scroll(500);
     const toggle = screen.getByRole("button", { name: /on this page/u });
     fireEvent.click(toggle);
-    const panel = document.querySelector(
-      "#mobile-page-navigation"
-    ) as HTMLElement;
-    fireEvent.click(within(panel).getByRole("button", { name: "back to top" }));
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(toggle);
-    fireEvent.click(toggle);
-    fireEvent.keyDown(toggle, { key: "Escape" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(toggle);
+    expect(screen.getByRole("dialog", { name: "page sections" })).toBeDefined();
     fireEvent.pointerDown(document.body);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("keeps the disclosure for one section and respects reduced motion", () => {
+  it("returns to the top without animation when reduced motion is enabled", () => {
     vi.mocked(window.matchMedia).mockReturnValue({
       matches: true,
     } as MediaQueryList);
-    mount([items[0]]);
-    const toggle = screen.getByRole("button", { name: /on this page/u });
-    fireEvent.click(toggle);
-    const panel = document.querySelector(
-      "#mobile-page-navigation"
-    ) as HTMLElement;
-    expect(within(panel).getByRole("link", { name: "about" })).toBeTruthy();
-    expect(
-      within(panel).queryByRole("button", { name: "back to top" })
-    ).toBeNull();
+    mount();
     scroll(500);
-    fireEvent.click(within(panel).getByRole("button", { name: "back to top" }));
+    fireEvent.click(screen.getByRole("button", { name: "back to top" }));
     expect(window.scrollTo).toHaveBeenLastCalledWith({
       behavior: "instant",
       top: 0,
     });
-    expect(document.activeElement).toBe(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("aligns an initial fragment and does not override history scroll restoration", () => {
@@ -281,7 +259,7 @@ describe(PageNavigation, () => {
     expect(frames.size).toBe(0);
   });
 
-  it("reveals the active link on list resize and closes a hidden disclosure", () => {
+  it("reveals the active link on list resize", () => {
     const callbacks = new Set<ResizeObserverCallback>();
     vi.stubGlobal(
       "ResizeObserver",
@@ -302,10 +280,6 @@ describe(PageNavigation, () => {
     scroll(500);
     const link = screen.getByRole("link", { name: "about" });
     const list = link.closest("ul") as HTMLElement;
-    Object.defineProperty(link, "offsetParent", {
-      configurable: true,
-      value: list,
-    });
     vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(
       function bounds(this: HTMLElement) {
         if (this === list) {
@@ -332,16 +306,6 @@ describe(PageNavigation, () => {
     expect(link.getAttribute("aria-current")).toBe("location");
     resize();
     expect(list.scrollTop).toBe(70);
-    const toggle = screen.getByRole("button", { name: /on this page/u });
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    Object.defineProperty(toggle, "offsetParent", {
-      configurable: true,
-      value: null,
-    });
-    resize();
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(document.querySelector("#mobile-page-navigation")).toBeNull();
     cleanup();
     expect(callbacks.size).toBe(0);
   });

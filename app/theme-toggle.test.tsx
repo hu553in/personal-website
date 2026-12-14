@@ -9,106 +9,57 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ThemeToggle } from "./theme-toggle";
 
-const themeMock = vi.hoisted(() => {
-  const state = {
-    resolvedTheme: "light" as string | undefined,
-    systemTheme: "light" as "light" | "dark" | undefined,
-    theme: "light",
-  };
-  const setTheme = vi.fn(
-    (nextTheme: string | ((currentTheme: string) => string)) => {
-      state.theme =
-        typeof nextTheme === "function" ? nextTheme(state.theme) : nextTheme;
-    }
+const matchMedia = window.matchMedia.bind(window);
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const setMedia = (systemTheme: "light" | "dark", reducedMotion = true) => {
+  vi.spyOn(dark, "matches", "get").mockReturnValue(systemTheme === "dark");
+  vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+    query.includes("color-scheme")
+      ? dark
+      : matchMedia(reducedMotion ? "all" : "not all")
   );
-
-  return { setTheme, state };
-});
-
-vi.mock(import("next-themes"), () => ({
-  useTheme: () => ({
-    resolvedTheme: themeMock.state.resolvedTheme,
-    setTheme: themeMock.setTheme,
-    systemTheme: themeMock.state.systemTheme,
-    theme: themeMock.state.theme,
-    themes: ["light", "dark", "system"],
-  }),
-}));
+  dark.dispatchEvent(new Event("change"));
+};
 
 const pressD = (target: Document | Element, init: KeyboardEventInit = {}) => {
   fireEvent.keyDown(target, { code: "KeyD", key: "d", ...init });
   fireEvent.keyUp(target, { code: "KeyD", key: "d", ...init });
 };
 
-const transitionCases = [
-  {
-    currentTheme: "light",
-    expectedTheme: "system",
-    resolvedTheme: "light",
-    systemTheme: "dark",
-  },
-  {
-    currentTheme: "dark",
-    expectedTheme: "system",
-    resolvedTheme: "dark",
-    systemTheme: "light",
-  },
-  {
-    currentTheme: "light",
-    expectedTheme: "dark",
-    resolvedTheme: "light",
-    systemTheme: "light",
-  },
-  {
-    currentTheme: "dark",
-    expectedTheme: "light",
-    resolvedTheme: "dark",
-    systemTheme: "dark",
-  },
-  {
-    currentTheme: "system",
-    expectedTheme: "dark",
-    resolvedTheme: "light",
-    systemTheme: "light",
-  },
-  {
-    currentTheme: "system",
-    expectedTheme: "light",
-    resolvedTheme: "dark",
-    systemTheme: "dark",
-  },
-] as const;
+const deferTransitions = () => {
+  const updates: (() => void)[] = [];
+  Object.defineProperty(document, "startViewTransition", {
+    configurable: true,
+    value: (update: () => void) => {
+      updates.push(update);
+      return { ready: Promise.resolve() };
+    },
+  });
+  return updates;
+};
 
 const stubImagePreload = () => {
   const instances: (EventTarget & { src: string })[] = [];
 
-  class StubImage extends EventTarget {
-    #src = "";
+  vi.stubGlobal(
+    "Image",
+    class extends EventTarget {
+      src = "";
 
-    get src() {
-      return this.#src;
+      constructor() {
+        super();
+        instances.push(this);
+      }
     }
-
-    set src(value: string) {
-      this.#src = value;
-      instances.push(this);
-    }
-  }
-
-  vi.stubGlobal("Image", StubImage);
+  );
 
   return instances;
 };
 
 describe("theme toggle", () => {
   beforeEach(() => {
-    themeMock.state.resolvedTheme = "light";
-    themeMock.state.systemTheme = "light";
-    themeMock.state.theme = "light";
-    themeMock.setTheme.mockClear();
-    vi.spyOn(window, "matchMedia").mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
+    setMedia("light");
+    localStorage.clear();
     Object.defineProperty(document, "startViewTransition", {
       configurable: true,
       value: undefined,
@@ -118,70 +69,74 @@ describe("theme toggle", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    localStorage.clear();
     vi.unstubAllGlobals();
   });
 
-  it.each(transitionCases)(
-    "switches on click from $currentTheme/$resolvedTheme (OS $systemTheme) to $expectedTheme",
-    ({ currentTheme, expectedTheme, resolvedTheme, systemTheme }) => {
-      themeMock.state.theme = currentTheme;
-      themeMock.state.resolvedTheme = resolvedTheme;
-      themeMock.state.systemTheme = systemTheme;
+  it.each([
+    ["system", "dark", "light"],
+    ["system", "light", "dark"],
+    ["dark", "light", "system"],
+    ["light", "dark", "system"],
+    ["light", "light", "dark"],
+    ["dark", "dark", "light"],
+  ] as const)(
+    "switches from %s on a %s OS to %s",
+    (saved, system, expected) => {
+      setMedia(system);
+      localStorage.setItem("theme", saved);
       render(<ThemeToggle />);
-
       fireEvent.click(screen.getByRole("button", { name: "toggle theme" }));
-
-      expect(themeMock.state.theme).toBe(expectedTheme);
+      expect(localStorage.getItem("theme")).toBe(expected);
     }
   );
 
-  it.each(transitionCases)(
-    "switches with d from $currentTheme/$resolvedTheme (OS $systemTheme) to $expectedTheme",
-    ({ currentTheme, expectedTheme, resolvedTheme, systemTheme }) => {
-      themeMock.state.theme = currentTheme;
-      themeMock.state.resolvedTheme = resolvedTheme;
-      themeMock.state.systemTheme = systemTheme;
-      render(<ThemeToggle />);
-
-      pressD(document.body, { key: "в" });
-
-      expect(themeMock.state.theme).toBe(expectedTheme);
-    }
-  );
-
-  /* oxlint-disable node/callback-return, promise/prefer-await-to-callbacks -- The View Transitions API owns these deferred callbacks. */
-  it("shares pending theme state between clicks and the keyboard shortcut", () => {
-    const transitionCallbacks: (() => void)[] = [];
-    const startViewTransition = vi.fn((callback: () => void) => {
-      transitionCallbacks.push(callback);
-
-      return { ready: { catch: vi.fn() } };
-    });
-
-    vi.mocked(window.matchMedia).mockReturnValue({
-      matches: false,
-    } as MediaQueryList);
-    Object.defineProperty(document, "startViewTransition", {
-      configurable: true,
-      value: startViewTransition,
-    });
-    themeMock.state.systemTheme = "dark";
+  it("uses physical D on a non-Latin keyboard even with motion reduced", () => {
+    const updates = deferTransitions();
     render(<ThemeToggle />);
-
-    fireEvent.click(screen.getByRole("button", { name: "toggle theme" }));
-    pressD(document.body);
-
-    act(() => {
-      for (const callback of transitionCallbacks) {
-        callback();
-      }
-    });
-
-    expect(startViewTransition).toHaveBeenCalledTimes(2);
-    expect(themeMock.setTheme).toHaveBeenCalledOnce();
-    expect(themeMock.state.theme).toBe("light");
+    pressD(document.body, { key: "в" });
+    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(updates).toHaveLength(0);
   });
-  /* oxlint-enable node/callback-return, promise/prefer-await-to-callbacks */
+
+  it.each([
+    [2, "system"],
+    [3, "dark"],
+  ] as const)(
+    "only applies the latest theme across %i overlapping clicks and shortcuts",
+    (presses, expected) => {
+      setMedia("light", false);
+      localStorage.setItem("theme", "light");
+      const updates = deferTransitions();
+      render(<ThemeToggle />);
+      const button = screen.getByRole("button", { name: "toggle theme" });
+      fireEvent.click(button);
+      pressD(document.body);
+      if (presses === 3) {
+        fireEvent.click(button);
+      }
+      expect(updates).toHaveLength(presses);
+      for (const update of updates.slice(0, -1)) {
+        act(update);
+        expect(localStorage.getItem("theme")).toBe("light");
+      }
+      act(() => updates.at(-1)?.());
+      expect(localStorage.getItem("theme")).toBe(expected);
+    }
+  );
+
+  it("resolves a pending system choice against the current OS on another press", () => {
+    setMedia("light", false);
+    localStorage.setItem("theme", "dark");
+    const updates = deferTransitions();
+    render(<ThemeToggle />);
+    const button = screen.getByRole("button", { name: "toggle theme" });
+    fireEvent.click(button);
+    act(() => setMedia("dark", false));
+    fireEvent.click(button);
+    act(() => updates.at(-1)?.());
+    expect(localStorage.getItem("theme")).toBe("light");
+  });
 
   it("does not intercept typing in editable controls", () => {
     const { getByLabelText } = render(
@@ -198,7 +153,7 @@ describe("theme toggle", () => {
       pressD(getByLabelText(name));
     }
 
-    expect(themeMock.setTheme).not.toHaveBeenCalled();
+    expect(localStorage.getItem("theme")).toBeNull();
   });
 
   it("ignores modified, repeated, composing, prevented, and unrelated events", () => {
@@ -222,15 +177,13 @@ describe("theme toggle", () => {
     preventedEvent.preventDefault();
     document.body.dispatchEvent(preventedEvent);
 
-    expect(themeMock.setTheme).not.toHaveBeenCalled();
+    expect(localStorage.getItem("theme")).toBeNull();
   });
 
   it("preloads /theme-toggle.gif once when View Transitions and motion are supported, and retries after failure", async () => {
     vi.resetModules();
     const instances = stubImagePreload();
-    vi.mocked(window.matchMedia).mockReturnValue({
-      matches: false,
-    } as MediaQueryList);
+    setMedia("light", false);
     Object.defineProperty(document, "startViewTransition", {
       configurable: true,
       value: vi.fn(),
@@ -265,9 +218,7 @@ describe("theme toggle", () => {
   it("skips preloading /theme-toggle.gif when View Transitions are unsupported or reduced motion is preferred", async () => {
     vi.resetModules();
     const instances = stubImagePreload();
-    vi.mocked(window.matchMedia).mockReturnValue({
-      matches: false,
-    } as MediaQueryList);
+    setMedia("light", false);
     Object.defineProperty(document, "startViewTransition", {
       configurable: true,
       value: undefined,
@@ -283,9 +234,7 @@ describe("theme toggle", () => {
     unmount();
 
     vi.resetModules();
-    vi.mocked(window.matchMedia).mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
+    setMedia("light");
     Object.defineProperty(document, "startViewTransition", {
       configurable: true,
       value: vi.fn(),

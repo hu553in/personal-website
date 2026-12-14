@@ -60,9 +60,9 @@ bun check:all       # Full local gate
 bun check:fix       # Full local gate with automatic fixes
 ```
 
-`bun check:e2e` installs Chromium, builds the production app, and checks navigation, the registry,
-and agent visibility on an isolated server at port 3028. It is included in the full gate. Failure
-screenshots and traces are saved in `test-results/` and uploaded by CI.
+`bun check:e2e` installs Chromium, builds the production app, and runs the browser tests on an
+isolated server at port 3028. It is included in the full gate. Failure screenshots and traces are
+saved in `test-results/` and uploaded by CI.
 
 To test an existing production build, run `bun playwright test --project chromium`. For all three
 browsers, run `bun playwright install firefox webkit` after `bun playwright:install`, then
@@ -81,8 +81,8 @@ For a manual deployment from an authenticated checkout, run `bun ci` and then `b
 
 - vinext on Cloudflare Workers with React and the React Compiler
 - Tailwind CSS
-- shadcn and Shiki for the component registry
-- next-themes and react-hotkeys-hook for theme switching
+- shadcn/ui with UI SDK for controls, preferences, and keyboard shortcuts
+- Shiki for server-rendered code samples in the shadcn registry
 - react-icons for brand icons
 - Bun fmt, Oxlint with Ultracite rules, Knip, Lefthook, and commitlint for tooling
 

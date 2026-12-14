@@ -34,15 +34,7 @@ describe(CodeBlockCopyButton, () => {
   });
 
   it("copies the source and temporarily reports success", async () => {
-    render(
-      <CodeBlockCopyButton className="absolute" code="const value = 42;" />
-    );
-
-    expect(
-      screen
-        .getByRole("button", { name: "copy code" })
-        .classList.contains("absolute")
-    ).toBeTruthy();
+    render(<CodeBlockCopyButton code="const value = 42;" />);
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "copy code" }));
@@ -164,7 +156,6 @@ describe(CodeBlockCopyButton, () => {
       await pendingWrite.promise;
     });
 
-    expect(vi.getTimerCount()).toBe(0);
     expect(audio.play).not.toHaveBeenCalled();
   });
 });

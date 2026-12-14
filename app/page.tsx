@@ -10,22 +10,18 @@ import {
   FaXTwitter,
 } from "react-icons/fa6";
 
-import { cn } from "@/lib/utils";
+import { BodyText } from "@/components/body-text";
+import { Link } from "@/components/link";
+import { MetaLine } from "@/components/meta-line";
+import { Page } from "@/components/page";
+import { PageFooter } from "@/components/page-footer";
+import { PageHeader } from "@/components/page-header";
+import { Section } from "@/components/section";
+import { Separator } from "@/components/ui/separator";
 
+import { ExperienceEntry } from "./experience-entry";
 import { HeroMedia } from "./hero-media";
 import { PageNavigation } from "./page-navigation";
-import {
-  BodyText,
-  Divider,
-  Link,
-  MetaLine,
-  monoMetaClassName,
-  Page,
-  PageFooter,
-  PageHeader,
-  PageTitle,
-  Section,
-} from "./primitives";
 import type { ConnectKind, RichText } from "./profile-data";
 import {
   about,
@@ -110,9 +106,7 @@ const Home = () => (
       dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
     />
     <Page footer={<PageFooter markdownHref="/index.md" />}>
-      <PageHeader>
-        <HeroMedia />
-        <PageTitle>{identity.name}</PageTitle>
+      <PageHeader leading={<HeroMedia />} title={identity.name}>
         <p className="text-muted-foreground text-[15px] leading-snug font-medium">
           <span className="text-foreground">{identity.handle}</span>
           <span aria-hidden="true" className="mx-2">
@@ -128,7 +122,7 @@ const Home = () => (
 
       <PageNavigation items={homeNavigationItems} />
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.about}>
         <div className="flex flex-col gap-3">
@@ -138,7 +132,7 @@ const Home = () => (
         </div>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.work}>
         <div className="flex flex-col gap-4">
@@ -146,7 +140,7 @@ const Home = () => (
             <h3 className="text-[15px] font-medium">{resume.title}</h3>
             <Link
               aria-label={`${resume.title} ${resume.label}`}
-              className={monoMetaClassName}
+              className="mono-meta"
               href={resume.href}
               target="_blank"
               variant="quiet"
@@ -155,64 +149,38 @@ const Home = () => (
             </Link>
           </div>
           {work.map((entry) => (
-            <div key={entry.title} className="flex flex-col gap-1.5">
-              <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1">
-                <h3 className="text-[15px] font-medium">{entry.title}</h3>
-                <span className="flex items-baseline gap-2 whitespace-nowrap">
-                  <span className={monoMetaClassName}>{entry.role}</span>
-                  <span
-                    aria-hidden="true"
-                    className={cn("hidden sm:inline", monoMetaClassName)}
-                  >
-                    ·
-                  </span>
-                </span>
-                <MetaLine items={[{ label: entry.period }, entry.site]} />
-              </div>
+            <ExperienceEntry key={entry.title} entry={entry}>
               <BodyText>
                 <RichTextContent runs={entry.description} />
               </BodyText>
-            </div>
+            </ExperienceEntry>
           ))}
         </div>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.volunteer}>
         <div className="flex flex-col gap-4">
           {volunteer.map((entry) => (
-            <div key={entry.title} className="flex flex-col gap-1.5">
-              <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1">
-                <h3 className="text-[15px] font-medium">{entry.title}</h3>
-                <span className="flex items-baseline gap-2 whitespace-nowrap">
-                  <span className={monoMetaClassName}>{entry.role}</span>
-                  <span
-                    aria-hidden="true"
-                    className={cn("hidden sm:inline", monoMetaClassName)}
-                  >
-                    ·
-                  </span>
-                </span>
-                <MetaLine items={[{ label: entry.period }]} />
-              </div>
+            <ExperienceEntry key={entry.title} entry={entry}>
               <div className="flex flex-col gap-1.5">
                 {entry.description.map((paragraph) => (
                   <BodyText key={paragraph}>{paragraph}</BodyText>
                 ))}
               </div>
-            </div>
+            </ExperienceEntry>
           ))}
         </div>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.skills}>
         <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-3 gap-y-3">
           {skills.map((group) => (
             <div key={group.label} className="contents">
-              <dt className={monoMetaClassName}>{group.label}</dt>
+              <dt className="mono-meta">{group.label}</dt>
               <dd className="min-w-0">
                 {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari/VoiceOver drops list semantics on markerless lists. */}
                 <ul className="flex flex-wrap gap-2" role="list">
@@ -231,7 +199,7 @@ const Home = () => (
         </dl>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.projects}>
         <div className="flex flex-col gap-4">
@@ -259,7 +227,7 @@ const Home = () => (
         </div>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.writing}>
         <div className="flex flex-col gap-4">
@@ -280,7 +248,7 @@ const Home = () => (
         </div>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.interests}>
         {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari/VoiceOver drops list semantics on markerless lists. */}
@@ -289,7 +257,7 @@ const Home = () => (
             <li key={interest.id} className="flex items-baseline gap-3">
               <span
                 aria-hidden="true"
-                className={cn("w-5 shrink-0 tabular-nums", monoMetaClassName)}
+                className="mono-meta w-5 shrink-0 tabular-nums"
               >
                 {String(index + 1).padStart(2, "0")}
               </span>
@@ -301,7 +269,7 @@ const Home = () => (
         </ol>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.connect}>
         {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari/VoiceOver drops list semantics on markerless lists. */}
@@ -326,7 +294,7 @@ const Home = () => (
         </ul>
       </Section>
 
-      <Divider />
+      <Separator />
 
       <Section {...homeSections.miscellany}>
         <div className="flex flex-col gap-4">

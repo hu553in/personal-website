@@ -16,16 +16,6 @@ const screenshotMock = vi.hoisted(() => ({
   domToPng: vi.fn<() => Promise<string>>(),
 }));
 
-const createDeferred = <Value,>() => {
-  let settle!: (value: Value) => void;
-  // oxlint-disable-next-line promise/avoid-new -- The pending export state needs test-controlled settlement.
-  const promise = new Promise<Value>((resolve) => {
-    settle = resolve;
-  });
-
-  return { promise, resolve: settle };
-};
-
 vi.mock(import("modern-screenshot"), () => ({
   domToPng: screenshotMock.domToPng,
 }));
@@ -78,7 +68,7 @@ describe("LinkedIn cover image editor", () => {
     ] as const;
 
     for (const [label, value] of edits) {
-      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+      fireEvent.input(screen.getByLabelText(label), { target: { value } });
       expect(screen.getByText(value)).toBeDefined();
     }
   });
@@ -137,7 +127,7 @@ describe("LinkedIn cover image editor", () => {
   });
 
   it("disables both downloads while the PNG renders", async () => {
-    const pendingExport = createDeferred<string>();
+    const pendingExport = Promise.withResolvers<string>();
 
     screenshotMock.domToPng.mockReturnValueOnce(pendingExport.promise);
     render(<LinkedInCoverImageEditor />);
@@ -170,7 +160,7 @@ describe("LinkedIn cover image editor", () => {
   });
 
   it("waits for fonts before rendering the PNG", async () => {
-    const fontsReady = createDeferred<null>();
+    const fontsReady = Promise.withResolvers<null>();
     Object.defineProperty(document, "fonts", {
       configurable: true,
       value: { ready: fontsReady.promise },

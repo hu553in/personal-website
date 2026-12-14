@@ -21,7 +21,7 @@ describe("Open Graph editor", () => {
     const oldImage = screen.getByRole("img");
     fireEvent.error(oldImage);
     expect(screen.getByRole("alert")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("title"), {
+    fireEvent.input(screen.getByLabelText("title"), {
       target: { value: "R&D + tools" },
     });
     const download = screen.getByRole("link", { name: "download PNG" });

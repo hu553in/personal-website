@@ -1,13 +1,16 @@
 import type { Locator, Page } from "playwright/test";
 import { expect, test } from "playwright/test";
 
-const mobilePanel = (page: Page) => page.locator("#mobile-page-navigation");
-const toggle = (page: Page) =>
-  page.getByRole("button", { name: /on this page/u });
+const mobilePanel = (page: Page) =>
+  page.getByRole("dialog", { name: "page sections" });
+const toggle = (page: Page, { includeHidden = false } = {}) =>
+  page.getByRole("button", { includeHidden, name: /on this page/u });
 const visibleNavigation = (page: Page) =>
   page
     .getByRole("navigation", { name: "page sections" })
     .filter({ visible: true });
+const tabToLink = (page: Page, browserName: string) =>
+  page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
 const openPage = async (page: Page, path = "/") => {
   await page.goto(path);
   await page.evaluate(() => document.fonts.ready);
@@ -75,6 +78,17 @@ test("the upward disclosure centers its trigger between the separators", async (
   );
 });
 
+test("Tab continues from the paragraph the reader clicked", async ({
+  browserName,
+  page,
+}) => {
+  await openPage(page);
+  await page.setViewportSize({ height: 950, width: 1440 });
+  await page.locator("#about p").last().click();
+  await tabToLink(page, browserName);
+  await expect(page.getByRole("link", { name: "résumé pdf" })).toBeFocused();
+});
+
 for (const path of ["/", "/registry"]) {
   test(`the downward disclosure centers back to top on ${path}`, async ({
     page,
@@ -121,6 +135,7 @@ for (const path of ["/", "/registry"]) {
 
 for (const path of ["/", "/registry"]) {
   test(`desktop navigation remains usable in a short viewport on ${path}`, async ({
+    browserName,
     page,
   }) => {
     await openPage(page, path);
@@ -139,8 +154,10 @@ for (const path of ["/", "/registry"]) {
     await expectInsideViewport(back);
     await active.click();
     await expectInsideViewport(active);
-    await back.click();
+    await back.press("Enter");
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await tabToLink(page, browserName);
+    await expect(page.locator("main :is(header, nav) :focus")).toBeVisible();
   });
 }
 
@@ -164,6 +181,13 @@ for (const height of [660, 500]) {
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
     await expect(toggle(page)).toContainText("miscellany");
     await toggle(page).click();
+    await expect(
+      mobilePanel(page).locator('[aria-current="location"]')
+    ).toBeInViewport({ ratio: 1 });
+    await toggle(page).press("Tab");
+    const first = mobilePanel(page).getByRole("link").first();
+    await expect(first).toBeFocused();
+    await expectInsideViewport(first);
     const back = mobilePanel(page).getByRole("button", { name: "back to top" });
     await expectInsideViewport(back);
     await back.click();
@@ -184,9 +208,13 @@ test("one-section registry supports keyboard dismissal and responsive closing", 
   await expect(mobilePanel(page)).toHaveCount(0);
   await toggle(page).click();
   await page.setViewportSize({ height: 1000, width: 1440 });
-  await expect(mobilePanel(page)).toHaveCount(0);
+  await expect(toggle(page, { includeHidden: true })).toHaveAttribute(
+    "aria-expanded",
+    "false"
+  );
   await page.setViewportSize({ height: 660, width: 390 });
   await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(mobilePanel(page)).toHaveCount(0);
 });
 
 test("scrollspy visits every section in both directions without changing the URL", async ({
@@ -318,9 +346,7 @@ test.describe("animated navigation", () => {
     });
     const workPosition = await page
       .locator("section#work")
-      .evaluate((section) =>
-        Math.round(section.getBoundingClientRect().top + scrollY)
-      );
+      .evaluate((section) => section.getBoundingClientRect().top + scrollY);
     const lastPosition = await page.evaluate(
       () => document.documentElement.scrollHeight - innerHeight
     );
@@ -348,12 +374,15 @@ test.describe("animated navigation", () => {
     );
     expect(interruptedPosition).toBeGreaterThan(0);
     expect(interruptedPosition).toBeLessThan(lastPosition);
-    // Wait for completion, not a matching frame while the animation is still moving.
+    // At a fractional target WebKit can stop just below it and Chromium just above it.
     await expect
       .poll(async () =>
-        Math.round(Number(await work.getAttribute("data-settled-position")))
+        Math.abs(
+          Number(await work.getAttribute("data-settled-position")) -
+            workPosition
+        )
       )
-      .toBe(workPosition);
+      .toBeLessThan(1);
     await expect(work).toHaveAttribute("aria-current", "location");
 
     await page.goBack();
@@ -370,8 +399,10 @@ test.describe("animated navigation", () => {
     await page.goForward();
     await expect(page).toHaveURL(/#work$/u);
     await expect
-      .poll(() => page.evaluate(() => Math.round(scrollY)))
-      .toBe(workPosition);
+      .poll(() =>
+        page.evaluate((position) => Math.abs(scrollY - position), workPosition)
+      )
+      .toBeLessThan(1);
     await visibleNavigation(page)
       .getByRole("button", { name: "back to top" })
       .click();

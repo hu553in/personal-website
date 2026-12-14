@@ -495,7 +495,7 @@ const CometProgress = ({
       ancestor = ancestor.parentElement
     ) {
       colorObserver.observe(ancestor, {
-        attributeFilter: ["class", "data-theme", "style"],
+        attributeFilter: ["class", "data-color-scheme", "data-theme", "style"],
         attributes: true,
       });
     }

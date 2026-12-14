@@ -1,0 +1,17 @@
+import { cn } from "@/lib/utils";
+
+const Page = ({
+  className,
+  footer,
+  ...props
+}: React.ComponentProps<"main"> & Readonly<{ footer?: React.ReactNode }>) => (
+  <div className="relative mx-auto flex w-full max-w-160 flex-col px-6">
+    <main
+      {...props}
+      className={cn("flex flex-col pt-24 sm:pt-32", className)}
+    />
+    {footer}
+  </div>
+);
+
+export { Page };

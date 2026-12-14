@@ -37,7 +37,7 @@ const CodeBlock = async ({ code, language }: CodeBlockProperties) => {
         // oxlint-disable-next-line react/no-danger -- Shiki escapes source before returning highlighted HTML.
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      <CodeBlockCopyButton className="absolute top-2.5 right-2.5" code={code} />
+      <CodeBlockCopyButton code={code} />
     </div>
   );
 };
