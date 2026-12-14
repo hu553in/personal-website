@@ -90,11 +90,21 @@ describe("home page", () => {
       ).toBeGreaterThan(0);
     }
 
-    const skillsList = container.querySelector("#skills dl");
-    expect(skillsList?.querySelectorAll("dt")).toHaveLength(skills.length);
-    expect(skillsList?.querySelectorAll('dd ul[role="list"] li')).toHaveLength(
-      skills.reduce((total, group) => total + group.items.length, 0)
-    );
+    const filters = page.getByRole("group", {
+      name: "filter skills by category",
+    });
+    expect(
+      within(filters)
+        .getAllByRole("button")
+        .map((button) => button.textContent)
+    ).toStrictEqual(["all", ...skills.map((group) => group.label)]);
+    for (const { items, label } of skills) {
+      for (const { name } of items) {
+        expect(
+          page.getByRole("button", { name: `${name}, ${label}` }).textContent
+        ).toBe(name);
+      }
+    }
 
     const interestsList = container.querySelector('#interests ol[role="list"]');
     expect(interestsList?.querySelectorAll("li")).toHaveLength(

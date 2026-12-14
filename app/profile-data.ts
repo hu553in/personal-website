@@ -31,6 +31,18 @@ type ConnectKind =
   | "telegram"
   | "x";
 
+type SkillWeight = 1 | 2 | 3 | 4;
+
+type SkillItem = Readonly<{
+  name: string;
+  weight: SkillWeight;
+}>;
+
+type SkillGroup = Readonly<{
+  items: readonly SkillItem[];
+  label: string;
+}>;
+
 const homeSections = {
   about: { id: "about", title: "about" },
   connect: { id: "connect", title: "connect" },
@@ -157,53 +169,68 @@ const writing = [
 const skills = [
   {
     items: [
-      "Go",
-      "Java/Kotlin",
-      "Spring",
-      "Node.js",
-      "Bun",
-      "Python",
-      "Django",
-      "gRPC/Protobuf",
+      { name: "Go", weight: 4 },
+      { name: "Java/Kotlin", weight: 4 },
+      { name: "Spring", weight: 3 },
+      { name: "Node.js", weight: 3 },
+      { name: "Python", weight: 3 },
+      { name: "Django", weight: 2 },
+      { name: "gRPC/Protobuf", weight: 1 },
+      { name: "OpenAPI", weight: 1 },
     ],
     label: "backend",
   },
   {
-    items: ["TypeScript", "JavaScript", "React", "Next.js"],
+    items: [
+      { name: "TypeScript", weight: 4 },
+      { name: "React", weight: 3 },
+      { name: "Next.js", weight: 2 },
+      { name: "Tailwind CSS", weight: 2 },
+    ],
     label: "frontend",
   },
   {
-    items: ["PostgreSQL", "PostGIS", "Redis", "ClickHouse"],
-    label: "data",
+    items: [
+      { name: "PostgreSQL", weight: 3 },
+      { name: "PostGIS", weight: 1 },
+      { name: "Redis", weight: 2 },
+      { name: "ClickHouse", weight: 1 },
+      { name: "Elasticsearch", weight: 1 },
+    ],
+    label: "databases",
   },
   {
-    items: ["Kafka", "RabbitMQ"],
+    items: [
+      { name: "Kafka", weight: 3 },
+      { name: "RabbitMQ", weight: 2 },
+    ],
     label: "messaging",
   },
   {
     items: [
-      "AWS",
-      "GCP",
-      "Azure",
-      "Docker",
-      "Kubernetes",
-      "OpenTelemetry",
-      "Prometheus",
-      "Grafana",
+      { name: "AWS", weight: 2 },
+      { name: "GCP", weight: 1 },
+      { name: "Azure", weight: 1 },
+      { name: "Cloudflare", weight: 2 },
+      { name: "Docker", weight: 3 },
+      { name: "Kubernetes", weight: 3 },
+      { name: "OpenTelemetry", weight: 1 },
+      { name: "Prometheus", weight: 1 },
+      { name: "Grafana", weight: 1 },
+      { name: "Ansible", weight: 1 },
     ],
-    label: "platform",
+    label: "infra",
   },
   {
     items: [
-      "GitLab CI",
-      "GitHub Actions",
-      "Testcontainers",
-      "Playwright",
-      "Ansible",
+      { name: "GitLab CI", weight: 1 },
+      { name: "GitHub Actions", weight: 1 },
+      { name: "Testcontainers", weight: 1 },
+      { name: "Playwright", weight: 1 },
     ],
-    label: "delivery",
+    label: "ci & testing",
   },
-] as const;
+] as const satisfies readonly SkillGroup[];
 
 const projects = [
   {
@@ -539,4 +566,12 @@ export {
   work,
   writing,
 };
-export type { ConnectKind, LatencyPreviewRun, PreviewRun, RichText, TextRun };
+export type {
+  ConnectKind,
+  LatencyPreviewRun,
+  PreviewRun,
+  RichText,
+  SkillGroup,
+  SkillWeight,
+  TextRun,
+};

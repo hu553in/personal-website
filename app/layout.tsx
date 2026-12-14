@@ -7,6 +7,7 @@ import { Link } from "@/components/link";
 import { iconButtonClassName } from "@/components/ui/button";
 
 import { createSocialMetadata } from "./metadata";
+import { homeSections } from "./profile-data";
 import { resume, site, socialImage } from "./site-data";
 import { SoundToggle } from "./sound-toggle";
 import { ThemePreferences, ThemeToggle } from "./theme-toggle";
@@ -39,6 +40,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const headerLinkClassName = "mono-meta flex h-8 items-center px-2";
+
 const RootLayout = ({
   children,
 }: Readonly<{
@@ -49,12 +52,20 @@ const RootLayout = ({
       <ThemePreferences />
       <div className="absolute top-2 right-2 z-30 flex gap-1">
         <Link
-          className="mono-meta flex h-8 items-center px-2"
+          className={headerLinkClassName}
           href={resume.href}
           target="_blank"
           variant="quiet"
         >
           {resume.title}
+        </Link>
+        <Link
+          className={headerLinkClassName}
+          data-page-navigation-link="focus"
+          href={`/#${homeSections.connect.id}`}
+          variant="quiet"
+        >
+          {homeSections.connect.title}
         </Link>
         <SoundToggle />
         <ThemeToggle />

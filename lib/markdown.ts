@@ -99,7 +99,8 @@ const renderProfileMarkdown = () => {
   );
 
   const skillItems = skills.map(
-    (group) => `- **${group.label}**: ${group.items.join(", ")}`
+    (group) =>
+      `- **${group.label}**: ${group.items.map((item) => item.name).join(", ")}`
   );
 
   const projectEntries = projects.map((project) =>

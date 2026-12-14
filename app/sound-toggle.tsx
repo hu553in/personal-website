@@ -5,6 +5,7 @@ import { bind } from "cuelume";
 import { useEffect } from "react";
 import { FaVolumeHigh, FaVolumeXmark } from "react-icons/fa6";
 
+import { iconButtonClassName } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import { play, sounds } from "@/lib/sounds";
 
@@ -16,6 +17,7 @@ const SoundToggle = () => {
   return (
     <Toggle
       aria-label="interface sounds"
+      className={iconButtonClassName}
       pressed={enabled}
       onPressedChange={(pressed) => {
         sounds.set(pressed ? "true" : "false");

@@ -49,6 +49,11 @@ describe("generated Markdown and llms text routes", () => {
     expect(profile).toContain(`${site.url}${codeRegistry.href}.md`);
     expect(profile).toContain(`[page](${site.url}${linkedInCoverImage.href})`);
     expect(profile).toContain(`[page](${site.url}${openGraphImage.href})`);
+    expect(profile).toContain(
+      "## skills\n\n- **backend**: Go, Java/Kotlin, Spring"
+    );
+    expect(profile).toContain("- **messaging**: Kafka, RabbitMQ");
+
     const projectsSection =
       /(?:^|\n)## projects\n\n(?<section>[\s\S]*?)(?:\n\n## |$)/u.exec(profile)
         ?.groups?.["section"] ?? "";

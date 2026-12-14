@@ -39,6 +39,7 @@ import {
   writing,
 } from "./profile-data";
 import { identity, resume, site } from "./site-data";
+import { SkillsCloud } from "./skills-cloud";
 
 export const metadata: Metadata = {
   alternates: {
@@ -118,10 +119,10 @@ const Home = () => (
             ·
           </span>
           {identity.role}
-          <span aria-hidden="true" className="mx-2">
+          <span aria-hidden="true" className="mx-2 max-[30rem]:hidden">
             ·
           </span>
-          {identity.specialization}
+          <span className="max-[30rem]:block">{identity.specialization}</span>
         </p>
       </PageHeader>
 
@@ -184,26 +185,7 @@ const Home = () => (
       <Separator />
 
       <Section {...homeSections.skills}>
-        <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-3 gap-y-3">
-          {skills.map((group) => (
-            <div key={group.label} className="contents">
-              <dt className="mono-meta">{group.label}</dt>
-              <dd className="min-w-0">
-                {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari/VoiceOver drops list semantics on markerless lists. */}
-                <ul className="flex flex-wrap gap-2" role="list">
-                  {group.items.map((item) => (
-                    <li
-                      key={item}
-                      className="text-muted-foreground inline-block rounded border border-black/10 px-2.5 py-1 font-mono text-[13px] leading-snug font-medium dark:border-white/10"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <SkillsCloud groups={skills} />
       </Section>
 
       <Separator />

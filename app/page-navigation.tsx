@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +26,7 @@ type PageNavigationProps = Readonly<{
 type PageNavigationPanelProps = Readonly<{
   activeId: string | null;
   items: readonly PageNavigationItem[];
-  onNavigate: (id: string | null) => void;
+  onBackToTop: () => void;
 }>;
 
 const titleTopClassNames = {
@@ -60,7 +60,7 @@ const revealCurrentLink = (link: HTMLAnchorElement | null) => {
 const PageNavigationPanel = ({
   activeId,
   items,
-  onNavigate,
+  onBackToTop,
 }: PageNavigationPanelProps) => (
   <>
     <ul className="min-h-0 overflow-y-auto overscroll-contain py-1">
@@ -79,6 +79,7 @@ const PageNavigationPanel = ({
                   : "text-muted-foreground hover:text-foreground"
               )}
               data-cuelume-toggle="tick"
+              data-page-navigation-link=""
               href={`#${item.id}`}
               onFocus={(event) => {
                 if (event.currentTarget.matches(":focus-visible")) {
@@ -87,20 +88,6 @@ const PageNavigationPanel = ({
                     block: "nearest",
                   });
                 }
-              }}
-              onClick={(event) => {
-                if (
-                  event.button !== 0 ||
-                  event.altKey ||
-                  event.ctrlKey ||
-                  event.metaKey ||
-                  event.shiftKey
-                ) {
-                  return;
-                }
-
-                event.preventDefault();
-                onNavigate(item.id);
               }}
             >
               <span aria-hidden="true">
@@ -122,7 +109,7 @@ const PageNavigationPanel = ({
             "text-muted-foreground hover:text-foreground w-full cursor-pointer text-left"
           )}
           data-cuelume-toggle="tick"
-          onClick={() => onNavigate(null)}
+          onClick={onBackToTop}
         >
           <span aria-hidden="true">↑</span>
           <span>back to top</span>
@@ -138,21 +125,65 @@ const PageNavigation = ({
 }: PageNavigationProps) => {
   const { activeId, navigate } = usePageLocation(items);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const navigateTo = (id: string | null) => {
-    if (isMobileOpen) {
-      setIsMobileOpen(false);
-    } else if (id === null) {
-      const main = document.querySelector("main");
-      if (main) {
-        main.tabIndex = -1;
-        main.focus({ preventScroll: true });
-        main.removeAttribute("tabindex");
-      }
+  const navigateTo = (id: string | null, focusTarget: HTMLElement | null) => {
+    setIsMobileOpen(false);
+    if (focusTarget) {
+      focusTarget.tabIndex = -1;
+      focusTarget.focus({ preventScroll: true });
+      focusTarget.removeAttribute("tabindex");
     }
     navigate(id);
   };
+  const onLinkClick = useEffectEvent((event: MouseEvent) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
 
-  if (items.length === 0) {
+    const link =
+      event.target instanceof Element
+        ? event.target.closest("a[data-page-navigation-link]")
+        : null;
+    if (
+      !(link instanceof HTMLAnchorElement) ||
+      (link.target && link.target !== "_self") ||
+      link.origin !== window.location.origin ||
+      link.pathname !== window.location.pathname
+    ) {
+      return;
+    }
+
+    const id = link.hash.slice(1);
+    if (!items.some((item) => item.id === id)) {
+      return;
+    }
+
+    event.preventDefault();
+    navigateTo(
+      id,
+      link.dataset["pageNavigationLink"] === "focus"
+        ? document.querySelector<HTMLElement>(`#${CSS.escape(id)} > h2`)
+        : null
+    );
+  });
+
+  const hasItems = items.length > 0;
+  useEffect(() => {
+    if (!hasItems) {
+      return;
+    }
+
+    document.addEventListener("click", onLinkClick);
+    return () => document.removeEventListener("click", onLinkClick);
+  }, [hasItems]);
+
+  if (!hasItems) {
     return null;
   }
 
@@ -160,7 +191,9 @@ const PageNavigation = ({
     <PageNavigationPanel
       activeId={activeId}
       items={items}
-      onNavigate={navigateTo}
+      onBackToTop={() =>
+        navigateTo(null, isMobileOpen ? null : document.querySelector("main"))
+      }
     />
   );
 

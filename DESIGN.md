@@ -52,11 +52,11 @@ Three faces, each with one job (`app/globals.css`):
 
 All four `@font-face` declarations use `font-display: swap`.
 
-Sizes form a fixed scale: page title `text-2xl sm:text-3xl`, entry titles and body text 15px, mono
-metadata and navigation 13px, section headings 13px uppercase with `tracking-wider`, inline code
-`0.875em`, code blocks `0.75rem`. Body text is `leading-relaxed`; headings, navigation, and chips
-are `leading-snug`. Entry titles are `font-medium`; body text is regular weight in
-`text-muted-foreground`.
+Page titles use 26px below `sm` and 48px from `sm` up, both with a line height of 1.2. Entry titles
+and body text use 15px. Entry titles use `font-medium` and body text uses regular weight with
+`leading-relaxed`. Mono metadata, navigation, and section headings use 13px. Section headings are
+uppercase with `tracking-wider`. Navigation and the byline use `leading-snug`. Inline code uses
+`0.875em` and code blocks use `0.75rem`.
 
 ## Color
 
@@ -65,9 +65,9 @@ near-black (`#0e0e11`) on off-white. Tokens live in `app/globals.css` and are ex
 Tailwind theme variables. The only chromatic color is the emerald check after a successful copy.
 
 Borders and dividers are ink overlays, `black/10` in light and `white/10` in dark, never solid
-grays. Muted text uses `text-muted-foreground` for everything secondary: body copy, metadata,
-inactive navigation, icon buttons. Foreground is reserved for the name, entry titles, and the active
-or hovered state.
+grays. Body text uses `text-foreground/75`. Metadata, section headings, inactive navigation, and
+icon buttons use `text-muted-foreground`. Page titles, the handle, entry titles, and active or
+hovered links use `text-foreground`.
 
 The browser chrome follows the theme: `theme-color` meta tags are media-based and rewritten on
 manual switches (`app/theme-toggle.tsx`).
@@ -101,8 +101,12 @@ links in metadata and navigation change color on hover. Any `http` href opens in
 pin, or tap to toggle. The popover opens above the phrase when space allows.
 
 Focus is always `focus-visible:outline-ring` at 2px with a 2px offset; navigation rows use a
-negative offset so the ring stays inside the row. Hover changes color or underline only, never size
-or position.
+negative offset so the ring stays inside the row.
+
+In the skills cloud, hovering over a word magnifies nearby words. With no category selected, it also
+dims other categories slightly. Hover or focus a category to dim the others further. Click or tap a
+word or category to select that category. Select it again, choose `all`, or press Escape to clear
+the selection.
 
 Icon-only controls carry an `aria-label` and a `title`; the title may name the next action where the
 state flips (`mute sounds`, `enable sounds`). Icons are `aria-hidden`, `size-4` inside page-chrome
@@ -122,22 +126,23 @@ ctrl, meta, shift, alt) keep native link behavior.
 
 ## Motion
 
-With `prefers-reduced-motion`, the hero shows its poster, Comet progress draws its final frame, and
-latency previews show static bars proportional to each duration. Theme changes and the disclosure
-chevron skip their transitions.
+With `prefers-reduced-motion`, the hero shows its poster, Comet progress draws its final frame,
+latency previews show static bars proportional to each duration, and the skills cloud disables its
+proximity lens. Theme changes, the disclosure chevron, and the skills cloud skip their transitions.
 
 Theme switching is a View Transition masked by `/theme-toggle.gif`, 3s with an exponential ease
 (`--expo-in`). Theme-independent media (hero, editor previews) are lifted out of the mask with
 `view-transition-name` so they do not re-snapshot.
 
-Transitions elsewhere are `transition-colors` only, 150ms for the chevron.
+The disclosure chevron rotates over 150ms. Outside the skills cloud and theme changes, other
+transitions affect color only.
 
 ## Sound
 
 Interface sounds come from `cuelume` (`lib/sounds.ts`). They are off by default, stored under the
 `interface-sounds` localStorage key, and play at volume 0.2. `tick` on links, inline preview
-triggers, and navigation rows, `toggle` on the theme and disclosure controls, `success` on copy and
-download. Enabling sound plays one `toggle` as confirmation.
+triggers, skill names and filters, and navigation rows, `toggle` on the theme and disclosure
+controls, `success` on copy and download. Enabling sound plays one `toggle` as confirmation.
 
 ## Theme
 

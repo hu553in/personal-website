@@ -332,6 +332,48 @@ test("an initial deep link selects its section and back to top preserves the que
   ).toHaveCount(0);
 });
 
+test("the header connect link reaches contacts from the registry and again on the same hash", async ({
+  page,
+  browserName,
+}) => {
+  await openPage(page, "/registry");
+  await page.setViewportSize({ height: 1000, width: 1440 });
+  const headerLink = page.locator('a[href="/#connect"]');
+  await headerLink.press("Enter");
+  await expect(page).toHaveURL("/#connect");
+  const connect = visibleNavigation(page).getByRole("link", {
+    exact: true,
+    name: "connect",
+  });
+  await expect(connect).toHaveAttribute("aria-current", "location");
+  await page.evaluate(() => scrollTo({ behavior: "instant", top: 0 }));
+  await expect(connect).not.toHaveAttribute("aria-current", "location");
+  const historyLength = await page.evaluate(() => history.length);
+  await headerLink.press("Enter");
+  await expect(connect).toHaveAttribute("aria-current", "location");
+  await expect(page).toHaveURL("/#connect");
+  expect(await page.evaluate(() => history.length)).toBe(historyLength);
+  await tabToLink(page, browserName);
+  await expect(
+    page.locator("#connect").getByRole("link").first()
+  ).toBeFocused();
+});
+
+test("activating header connect with the mobile menu open moves Tab to the first contact", async ({
+  page,
+  browserName,
+}) => {
+  await openPage(page);
+  await toggle(page).press("Enter");
+  await expect(mobilePanel(page)).toBeVisible();
+  await page.locator('a[href="/#connect"]').dispatchEvent("click");
+  await expect(mobilePanel(page)).toHaveCount(0);
+  await tabToLink(page, browserName);
+  await expect(
+    page.locator("#connect").getByRole("link").first()
+  ).toBeFocused();
+});
+
 test.describe("animated navigation", () => {
   test.use({ reducedMotion: "no-preference" });
 
