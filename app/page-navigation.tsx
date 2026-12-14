@@ -208,9 +208,13 @@ const PageNavigation = ({
             />
           </PopoverTrigger>
           <PopoverContent
+            align="start"
             anchor="#mobile-navigation"
             aria-label="page sections"
+            className="flex max-h-[min(50dvh,var(--available-height))] w-(--anchor-width) flex-col overflow-y-auto border-t *:backface-hidden data-[side=bottom]:border-b"
+            collisionPadding={0}
             initialFocus="none"
+            sideOffset={0}
           >
             {panel}
           </PopoverContent>

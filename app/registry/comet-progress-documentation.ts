@@ -21,12 +21,16 @@ const cometProgressDocumentation = {
   min={0}
   /* Optional upper bound. Invalid ranges use a finite 100-unit fallback. */
   max={100}
+  /*
+   * "auto" pauses offscreen. With "manual", you supply each frame.
+   * Reduced motion shows a static tail in "auto" and a proportional grid in "manual".
+   */
+  motion="auto"
   /* Optional aria-valuetext formatter. Defaults to a rounded percentage. */
   getValueText={(value, min, max) => [value, min, max].join(' / ')}
   /*
-   * Optional callback on the first completed frame, with no separate tail exit.
-   * Offscreen animation pauses; reduced motion draws without animation.
-   * Set value below max to rearm it.
+   * Fires once when the animation reaches max. In manual mode or with
+   * reduced motion, it fires when value reaches max. Lower value to rearm.
    */
   onAnimationComplete={() => {
     /* React to completion; the caller drives progress, not this callback. */

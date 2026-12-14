@@ -21,6 +21,7 @@ import { Separator } from "@/components/ui/separator";
 
 import { ExperienceEntry } from "./experience-entry";
 import { HeroMedia } from "./hero-media";
+import { InlinePreviews, InlinePreviewTrigger } from "./inline-preview";
 import { PageNavigation } from "./page-navigation";
 import type { ConnectKind, RichText } from "./profile-data";
 import {
@@ -93,13 +94,17 @@ const RichTextContent = ({ runs }: Readonly<{ runs: RichText }>) => (
         );
       }
 
+      if ("kind" in run) {
+        return <InlinePreviewTrigger key={run.label} preview={run} />;
+      }
+
       return <em key={run.emphasis}>{run.emphasis}</em>;
     })}
   </>
 );
 
 const Home = () => (
-  <>
+  <InlinePreviews>
     <script
       type="application/ld+json"
       // oxlint-disable-next-line react/no-danger -- Canonical Next.js JSON-LD pattern; the payload is JSON.stringify of local static data.
@@ -166,7 +171,9 @@ const Home = () => (
             <ExperienceEntry key={entry.title} entry={entry}>
               <div className="flex flex-col gap-1.5">
                 {entry.description.map((paragraph) => (
-                  <BodyText key={paragraph}>{paragraph}</BodyText>
+                  <BodyText key={paragraph[0]}>
+                    <RichTextContent runs={paragraph} />
+                  </BodyText>
                 ))}
               </div>
             </ExperienceEntry>
@@ -319,7 +326,7 @@ const Home = () => (
         </div>
       </Section>
     </Page>
-  </>
+  </InlinePreviews>
 );
 
 export default Home;

@@ -90,13 +90,15 @@ the column and sticky at the title line. Below that breakpoint it becomes a stic
 disclosure under the header with a floating panel capped at `50dvh`.
 
 Navigation rows are `min-h-10`; page-chrome icon buttons are `size-8`; the copy button inside code
-blocks is `size-6`. Corners are `rounded-sm`; code blocks and the copy button use `rounded-md`.
+blocks is `size-6`. Corners are `rounded-sm`. Code blocks, the copy button and inline previews use
+`rounded-md`. Inline previews also use `shadow-sm`.
 
 ## Links and focus
 
 In `components/link.tsx`, `inline` links in prose have a muted underline with offset 4. `quiet`
 links in metadata and navigation change color on hover. Any `http` href opens in a new tab with
-`rel="noreferrer"`.
+`rel="noreferrer"`. Inline previews use the same underline on a button. Hover to preview, click to
+pin, or tap to toggle. The popover opens above the phrase when space allows.
 
 Focus is always `focus-visible:outline-ring` at 2px with a 2px offset; navigation rows use a
 negative offset so the ring stays inside the row. Hover changes color or underline only, never size
@@ -120,9 +122,9 @@ ctrl, meta, shift, alt) keep native link behavior.
 
 ## Motion
 
-`prefers-reduced-motion` is honored everywhere: the hero shows its poster instead of video, the
-comet progress draws its final frame without animation, the theme switches without a view
-transition, and the disclosure chevron rotates without a transition.
+With `prefers-reduced-motion`, the hero shows its poster, Comet progress draws its final frame, and
+latency previews show static bars proportional to each duration. Theme changes and the disclosure
+chevron skip their transitions.
 
 Theme switching is a View Transition masked by `/theme-toggle.gif`, 3s with an exponential ease
 (`--expo-in`). Theme-independent media (hero, editor previews) are lifted out of the mask with
@@ -133,9 +135,9 @@ Transitions elsewhere are `transition-colors` only, 150ms for the chevron.
 ## Sound
 
 Interface sounds come from `cuelume` (`lib/sounds.ts`). They are off by default, stored under the
-`interface-sounds` localStorage key, and play at volume 0.2. `tick` on links and navigation rows,
-`toggle` on the theme and disclosure controls, `success` on copy and download. Enabling sound plays
-one `toggle` as confirmation.
+`interface-sounds` localStorage key, and play at volume 0.2. `tick` on links, inline preview
+triggers, and navigation rows, `toggle` on the theme and disclosure controls, `success` on copy and
+download. Enabling sound plays one `toggle` as confirmation.
 
 ## Theme
 

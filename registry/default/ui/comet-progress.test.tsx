@@ -23,6 +23,15 @@ import {
 
 let mediaQueries: ReturnType<typeof mockMediaQueries>;
 
+const manualBar = (value: number, max = 100) => (
+  <CometProgress
+    aria-label="Progress"
+    motion="manual"
+    max={max}
+    value={value}
+  />
+);
+
 describe(CometProgress, () => {
   beforeEach(() => {
     vi.spyOn(performance, "now").mockReturnValue(0);
@@ -223,6 +232,27 @@ describe(CometProgress, () => {
       expect(progress.getAttribute("aria-valuetext")).toBe(text);
     }
   );
+
+  it("paints manual frames immediately and stops at the supplied value", () => {
+    const drawing = createDrawing();
+    const { rerender } = render(manualBar(0));
+    rerender(manualBar(50));
+    const partial = drawing.cells.size;
+    expect(new Set(drawing.cells.values()).size).toBeGreaterThan(1);
+    rerender(manualBar(100));
+    expect(drawing.cells.size).toBeGreaterThan(partial);
+    expect(drawing.frames.size).toBe(0);
+  });
+
+  it("shows a proportional static grid for manual frames under reduced motion", () => {
+    mediaQueries.setReducedMotion(true);
+    const drawing = createDrawing(240);
+    const { rerender } = render(manualBar(500, 15_000));
+    const partial = drawing.cells.size;
+    rerender(manualBar(15_000, 15_000));
+    expect(partial).toBeGreaterThan(0);
+    expect(partial * 30).toBe(drawing.cells.size);
+  });
 
   it("preserves one static texture when reduced motion is enabled", () => {
     mockCanvasWidth(384);

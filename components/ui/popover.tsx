@@ -2,17 +2,24 @@
 
 import { PopoverContent as PopoverContentPrimitive } from "@ui-sdk/react/popover";
 
+import { cn } from "@/lib/utils";
+
 export { Popover, PopoverTrigger } from "@ui-sdk/react/popover";
 
-const PopoverContent = (
-  props: Omit<React.ComponentProps<typeof PopoverContentPrimitive>, "className">
-) => (
+const popoverContentClassName =
+  "bg-background text-foreground border-solid border-black/10 dark:border-white/10";
+
+type PopoverContentProps = Omit<
+  React.ComponentProps<typeof PopoverContentPrimitive>,
+  "className"
+> & {
+  className?: string;
+};
+
+const PopoverContent = ({ className, ...props }: PopoverContentProps) => (
   <PopoverContentPrimitive
-    align="start"
-    collisionPadding={0}
-    sideOffset={0}
-    className="bg-background text-foreground flex max-h-[min(50dvh,var(--available-height))] w-(--anchor-width) flex-col overflow-y-auto border-t border-solid border-black/10 *:backface-hidden data-[side=bottom]:border-b dark:border-white/10"
     {...props}
+    className={cn(popoverContentClassName, className)}
   />
 );
 

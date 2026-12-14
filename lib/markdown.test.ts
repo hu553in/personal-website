@@ -38,7 +38,13 @@ describe("generated Markdown and llms text routes", () => {
     expect(profile.startsWith(`# ${identity.name}\n`)).toBeTruthy();
     expect(profile).not.toMatch(/\]\(\//u);
     expect(profile).toContain(`[${resume.label}](${site.url}${resume.href})`);
-    expect(profile).toContain(`[Borya the Welsh Corgi](${site.url}/borya.jpg)`);
+    expect(profile).toContain(
+      "Tuning queries took a busy API’s latency from about 800 ms to 150 ms."
+    );
+    expect(profile).toContain(
+      "I built calendar and location search in Next.js and cut a key API’s p99 latency from about 15 seconds to 500 ms."
+    );
+    expect(profile).toContain("Borya the Welsh Corgi, voomy’s third founder.");
     expect(profile).toContain("*with my wife, always*");
     expect(profile).toContain(`${site.url}${codeRegistry.href}.md`);
     expect(profile).toContain(`[page](${site.url}${linkedInCoverImage.href})`);

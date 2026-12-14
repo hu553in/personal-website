@@ -1,9 +1,25 @@
 import { codeRegistry, linkedInCoverImage, openGraphImage } from "./site-data";
 
+type LatencyPreviewRun = Readonly<{
+  afterMs: number;
+  beforeMs: number;
+  kind: "latency";
+  label: string;
+}>;
+
+type PhotoPreviewRun = Readonly<{
+  kind: "photo";
+  label: string;
+  src: string;
+}>;
+
+type PreviewRun = LatencyPreviewRun | PhotoPreviewRun;
+
 type TextRun =
   | string
   | Readonly<{ href: string; label: string }>
-  | Readonly<{ emphasis: string }>;
+  | Readonly<{ emphasis: string }>
+  | PreviewRun;
 
 type RichText = readonly TextRun[];
 
@@ -56,7 +72,14 @@ const work = [
   },
   {
     description: [
-      "I built and ran Java and Kotlin services for a cloud contact-center CRM, with on-call shifts. For 18 months I was tech lead on a 5-engineer team. Tuning queries took a busy API’s latency from about 800 ms to 150 ms.",
+      "I built and ran Java and Kotlin services for a cloud contact-center CRM, with on-call shifts. For 18 months I was tech lead on a 5-engineer team. Tuning queries took a busy API’s latency from about ",
+      {
+        afterMs: 150,
+        beforeMs: 800,
+        kind: "latency",
+        label: "800 ms to 150 ms",
+      },
+      ".",
     ] satisfies RichText,
     period: "2021–2025",
     role: "senior Java developer",
@@ -82,9 +105,20 @@ const work = [
 const volunteer = [
   {
     description: [
-      "I lead engineering for a nonprofit platform that helps people facing serious health challenges find support. It has about 117K unique users a month, and I own its Django backend and deployments.",
-      "I built calendar and location search in Next.js and cut a key API’s p99 latency from about 15 seconds to 500 ms. I work directly with users and non-technical volunteers, and I help new contributors get started.",
-    ],
+      [
+        "I lead engineering for a nonprofit platform that helps people facing serious health challenges find support. It has about 117K unique users a month, and I own its Django backend and deployments.",
+      ],
+      [
+        "I built calendar and location search in Next.js and cut a key API’s p99 latency from about ",
+        {
+          afterMs: 500,
+          beforeMs: 15_000,
+          kind: "latency",
+          label: "15 seconds to 500 ms",
+        },
+        ". I work directly with users and non-technical volunteers, and I help new contributors get started.",
+      ],
+    ] as const satisfies readonly RichText[],
     period: "since 2024",
     role: "volunteer lead software engineer",
     title: "nonprofit information platform",
@@ -416,7 +450,7 @@ const interests = [
   },
   {
     content: [
-      { href: "/borya.jpg", label: "Borya the Welsh Corgi" },
+      { kind: "photo", label: "Borya the Welsh Corgi", src: "/borya.jpg" },
       ", voomy’s third founder.",
     ] satisfies RichText,
     id: "borya",
@@ -505,4 +539,4 @@ export {
   work,
   writing,
 };
-export type { ConnectKind, RichText, TextRun };
+export type { ConnectKind, LatencyPreviewRun, PreviewRun, RichText, TextRun };

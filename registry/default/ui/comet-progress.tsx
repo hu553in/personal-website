@@ -75,6 +75,7 @@ type CometProgressProps = Omit<
     getValueText?: (value: number, min: number, max: number) => string;
     max?: number;
     min?: number;
+    motion?: "auto" | "manual";
     onAnimationComplete?: () => void;
     value: number;
   };
@@ -214,7 +215,8 @@ const drawProgress = (
   time: number,
   elapsed: number,
   maxRowTipAdvance: number,
-  animate: boolean
+  animate: boolean,
+  visibleColumns = columnCount
 ) => {
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
 
@@ -245,7 +247,7 @@ const drawProgress = (
     const candidateColumnCount = clamp(
       Math.ceil(rowHead + frontSparkReachInCells),
       0,
-      columnCount
+      visibleColumns
     );
 
     for (let column = 0; column < candidateColumnCount; column += 1) {
@@ -341,11 +343,14 @@ const CometProgress = ({
   getValueText = getDefaultValueText,
   max: maxProp = 100,
   min: minProp = 0,
+  motion = "auto",
   onAnimationComplete,
   value: valueProp,
   ...props
 }: CometProgressProps) => {
-  const shouldReduceMotion = useReducedMotion(false);
+  const reducedMotion = useReducedMotion(false);
+  const staticFrame = reducedMotion || motion === "manual";
+  const proportional = reducedMotion && motion === "manual";
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const patternId = useId().replaceAll(":", "");
   const redrawStaticProgressRef = useRef<((progress: number) => void) | null>(
@@ -410,11 +415,11 @@ const CometProgress = ({
 
       const currentProgress =
         staticProgress ??
-        (shouldReduceMotion ? progressRef.current : displayedProgress);
+        (staticFrame ? progressRef.current : displayedProgress);
 
       drawProgress(
         context,
-        getTargetHead(currentProgress, columnCount),
+        getTargetHead(proportional ? 1 : currentProgress, columnCount),
         columnCount,
         scale,
         activeColor,
@@ -423,7 +428,8 @@ const CometProgress = ({
         0,
         0,
         0,
-        false
+        false,
+        proportional ? Math.round(currentProgress * columnCount) : columnCount
       );
       lastDrawnStaticProgress = currentProgress;
     };
@@ -433,9 +439,7 @@ const CometProgress = ({
       }
     };
 
-    redrawStaticProgressRef.current = shouldReduceMotion
-      ? redrawStaticProgress
-      : null;
+    redrawStaticProgressRef.current = staticFrame ? redrawStaticProgress : null;
     const resizeCanvas = () => {
       // Keep fractional layout pixels; transforms must not change the grid spacing.
       // oxlint-disable-next-line unicorn/prefer-number-coercion -- CSS lengths include px; Number would return NaN.
@@ -606,7 +610,7 @@ const CometProgress = ({
     };
 
     resumeAnimationRef.current = resumeAnimation;
-    const visibilityObserver = shouldReduceMotion
+    const visibilityObserver = staticFrame
       ? null
       : new IntersectionObserver(([entry]) => {
           if (!entry) {
@@ -643,10 +647,10 @@ const CometProgress = ({
       resizeObserver.disconnect();
       window.removeEventListener("resize", resizeCanvas);
     };
-  }, [shouldReduceMotion]);
+  }, [proportional, staticFrame]);
 
   useEffect(() => {
-    if (shouldReduceMotion) {
+    if (staticFrame) {
       redrawStaticProgressRef.current?.(progress);
 
       if (progress >= 1 && !animationCompletedRef.current) {
@@ -654,7 +658,7 @@ const CometProgress = ({
         onAnimationCompleteRef.current?.();
       }
     }
-  }, [progress, shouldReduceMotion]);
+  }, [progress, staticFrame]);
 
   /* oxlint-disable jsx-a11y/prefer-tag-over-role -- A native progress widget cannot display this SVG/canvas grid; preserve its accessible contract on the custom root. */
   return (

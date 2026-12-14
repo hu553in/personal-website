@@ -69,6 +69,10 @@ const renderTextRun = (run: TextRun) => {
     return `[${run.label}](${toMarkdownUrl(run.href)})`;
   }
 
+  if ("kind" in run) {
+    return run.label;
+  }
+
   return `*${run.emphasis}*`;
 };
 
@@ -90,7 +94,7 @@ const renderProfileMarkdown = () => {
     [
       `### ${entry.title}`,
       `${entry.role} · ${entry.period}`,
-      ...entry.description,
+      ...entry.description.map(renderRichText),
     ].join("\n\n")
   );
 

@@ -7,6 +7,8 @@ const linkClassNames = {
   quiet: "hover:text-foreground",
 } as const;
 
+const inlineLinkClassName = cn(buttonClassName, linkClassNames.inline);
+
 type LinkProps = React.ComponentProps<"a"> & {
   variant?: keyof typeof linkClassNames;
 };
@@ -36,4 +38,4 @@ const Link = ({
   );
 };
 
-export { Link };
+export { inlineLinkClassName, Link };
