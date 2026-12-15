@@ -311,7 +311,7 @@ test.describe("initial HTML without JavaScript", () => {
       .allTextContents();
     expect(homeJsonLd.filter(isPersonJsonLd)).toHaveLength(1);
     await expect(
-      page.locator("main").getByText("I’m a backend-heavy software engineer")
+      page.locator("main").getByText("I’m a backend-heavy engineer")
     ).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeVisible();
 

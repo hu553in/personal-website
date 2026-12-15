@@ -168,7 +168,7 @@ for (const height of [660, 500]) {
     await openPage(page);
     await page.setViewportSize({ height, width: 390 });
     await toggle(page).click();
-    const last = mobilePanel(page).getByRole("link", { name: "miscellany" });
+    const last = mobilePanel(page).getByRole("link", { name: "connect" });
     await expectInsideViewport(mobilePanel(page));
     await mobilePanel(page)
       .locator("ul")
@@ -179,7 +179,7 @@ for (const height of [660, 500]) {
     await expectInsideViewport(mobilePanel(page));
     await last.click();
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
-    await expect(toggle(page)).toContainText("miscellany");
+    await expect(toggle(page)).toContainText("connect");
     await toggle(page).click();
     await expect(
       mobilePanel(page).locator('[aria-current="location"]')
@@ -405,7 +405,7 @@ test.describe("animated navigation", () => {
       );
     });
     await visibleNavigation(page)
-      .getByRole("link", { exact: true, name: "miscellany" })
+      .getByRole("link", { exact: true, name: "connect" })
       .click();
     await expect
       .poll(() => page.evaluate(() => scrollY), { intervals: [16] })
@@ -428,7 +428,7 @@ test.describe("animated navigation", () => {
     await expect(work).toHaveAttribute("aria-current", "location");
 
     await page.goBack();
-    await expect(page).toHaveURL(/#miscellany$/u);
+    await expect(page).toHaveURL(/#connect$/u);
     // Firefox can expose fractional CSS pixels after restoring a smooth-scroll frame.
     await expect
       .poll(() =>

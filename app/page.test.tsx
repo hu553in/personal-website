@@ -6,8 +6,9 @@ import Home from "./page";
 import {
   connectLabels,
   connectLinks,
+  featuredProjects,
   interests,
-  projects,
+  projectGroups,
   skills,
 } from "./profile-data";
 import { identity, site } from "./site-data";
@@ -34,10 +35,29 @@ describe("home page", () => {
     const website = page.getByRole("link", { name: "voomy website" });
     expect(website.textContent).toBe("website");
     expect(website.getAttribute("href")).toBe("https://voomy.tv/product");
+
+    const linkedInTemplate = page.getByRole("link", {
+      name: "Social image generators linkedin cover",
+    });
+    expect(linkedInTemplate.textContent).toBe("linkedin cover");
+    expect(linkedInTemplate.getAttribute("href")).toBe("/linkedin-cover-image");
+
+    const openGraphTemplate = page.getByRole("link", {
+      name: "Social image generators open graph",
+    });
+    expect(openGraphTemplate.textContent).toBe("open graph");
+    expect(openGraphTemplate.getAttribute("href")).toBe("/open-graph-image");
   });
 
-  it("publication links identify the work and preserve the language label", () => {
-    const { page } = renderHome();
+  it("publication links identify the work and preserve the kind and language labels", () => {
+    const { container, page } = renderHome();
+    const writingSection = container.querySelector("#writing-and-speaking");
+    const kindLabels = [
+      ...(writingSection?.querySelectorAll(".mono-meta span > span") ?? []),
+    ].map((node) => node.textContent);
+    expect(kindLabels).toContain("article");
+    expect(kindLabels).toContain("talk");
+
     const article = page.getByRole("link", {
       name: "How we’re reducing divergence across Go services medium en",
     });
@@ -52,20 +72,32 @@ describe("home page", () => {
     );
   });
 
-  it("uses semantic landmarks, headings, accessible lists, unique project keys, and scoped Person JSON-LD", () => {
+  it("renders featured projects followed by grouped compact projects without miscellany", () => {
     const { container, page } = renderHome();
 
-    expect(new Set(projects.map((project) => project.name)).size).toBe(
-      projects.length
-    );
+    const compactProjects = projectGroups.flatMap((group) => group.items);
+    const allProjectNames = [
+      ...featuredProjects.map((project) => project.name),
+      ...compactProjects.map((project) => project.name),
+    ];
+    expect(new Set(allProjectNames).size).toBe(allProjectNames.length);
 
     const projectSection = container.querySelector("#projects");
     expect(
       [...(projectSection?.querySelectorAll("h3") ?? [])].map(
         (heading) => heading.textContent
       )
-    ).toStrictEqual(projects.map((project) => project.name));
-    for (const project of projects) {
+    ).toStrictEqual([
+      ...featuredProjects.map((project) => project.name),
+      ...projectGroups.map((group) => group.label),
+    ]);
+    expect(
+      [...(projectSection?.querySelectorAll("h4") ?? [])].map(
+        (heading) => heading.textContent
+      )
+    ).toStrictEqual(compactProjects.map((project) => project.name));
+
+    for (const project of featuredProjects) {
       for (const paragraph of project.description) {
         expect(projectSection?.textContent).toContain(paragraph);
       }
@@ -77,13 +109,26 @@ describe("home page", () => {
         ).toBe(link.href);
       }
     }
+    for (const project of compactProjects) {
+      expect(projectSection?.textContent).toContain(project.description);
+      for (const link of project.links) {
+        expect(
+          page
+            .getByRole("link", { name: `${project.name} ${link.label}` })
+            .getAttribute("href")
+        ).toBe(link.href);
+      }
+    }
+  });
+
+  it("uses semantic landmarks, headings, accessible lists, and scoped Person JSON-LD", () => {
+    const { container, page } = renderHome();
 
     for (const sectionId of [
       "work",
       "volunteer",
       "projects",
       "writing-and-speaking",
-      "miscellany",
     ]) {
       expect(
         container.querySelectorAll(`#${sectionId} h3`).length

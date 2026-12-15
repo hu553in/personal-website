@@ -15,7 +15,7 @@ jobs:
   check:
     permissions:
       contents: read
-    uses: hu553in/common-things/.github/workflows/check-bun.yml@main
+    uses: hu553in/repo-ops/.github/workflows/check-bun.yml@main
     with:
       node: true
       playwright: true

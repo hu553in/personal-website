@@ -43,11 +43,33 @@ type SkillGroup = Readonly<{
   label: string;
 }>;
 
+type ProjectLink = Readonly<{
+  href: string;
+  label: string;
+}>;
+
+type FeaturedProject = Readonly<{
+  description: readonly string[];
+  links: readonly ProjectLink[];
+  name: string;
+  role: string;
+}>;
+
+type CompactProject = Readonly<{
+  description: string;
+  links: readonly ProjectLink[];
+  name: string;
+}>;
+
+type ProjectGroup = Readonly<{
+  items: readonly CompactProject[];
+  label: string;
+}>;
+
 const homeSections = {
   about: { id: "about", title: "about" },
   connect: { id: "connect", title: "connect" },
   interests: { id: "interests", title: "interests" },
-  miscellany: { id: "miscellany", title: "miscellany" },
   projects: { id: "projects", title: "projects" },
   skills: { id: "skills", title: "skills" },
   volunteer: { id: "volunteer", title: "volunteer" },
@@ -64,11 +86,10 @@ const homeNavigationItems = [
   homeSections.writing,
   homeSections.interests,
   homeSections.connect,
-  homeSections.miscellany,
 ] as const;
 
 const about = [
-  "I’m a backend-heavy software engineer with 9+ years of experience. I build services, product interfaces, and developer tools in Go, Java, Kotlin, and TypeScript.",
+  "I’m a backend-heavy engineer with 9+ years of experience. I build services, product interfaces, and developer tools in Go, Java, Kotlin, and TypeScript.",
   "I like talking to users while we’re figuring out what to build. After launch, I stick around to see how people use the product and fix what gets in their way.",
 ] as const;
 
@@ -151,6 +172,7 @@ const writing = [
         label: "habr ru",
       },
     ],
+    kind: "article",
     title: "How we’re reducing divergence across Go services",
   },
   {
@@ -162,6 +184,7 @@ const writing = [
         label: "youtube ru",
       },
     ],
+    kind: "talk",
     title: "Designing a Real-World High-Scale Content Filtering System",
   },
 ] as const;
@@ -228,11 +251,11 @@ const skills = [
       { name: "Testcontainers", weight: 1 },
       { name: "Playwright", weight: 1 },
     ],
-    label: "ci & testing",
+    label: "CI & testing",
   },
 ] as const satisfies readonly SkillGroup[];
 
-const projects = [
+const featuredProjects: readonly FeaturedProject[] = [
   {
     description: [
       "My wife and I are building a bilingual creator platform for video, subscriptions, paid access, discovery, community, and moderation. We haven’t launched yet.",
@@ -249,7 +272,7 @@ const projects = [
   },
   {
     description: [
-      "A web app for managing Keycloak invitations with expiry dates, usage limits, and predefined roles. It handles invitations for a production admin panel with dozens of users.",
+      "A web app for managing Keycloak invitations with expiry dates, usage limits, and predefined roles. It’s used in production for an admin panel with dozens of users.",
     ],
     links: [
       {
@@ -262,54 +285,16 @@ const projects = [
   },
   {
     description: [
-      "An interactive exhibition website for the Omsk M. A. Vrubel Museum of Fine Arts. Co-developed as a graduation project in React and later migrated to Vite.",
+      "A Java plugin on a live instance used by dozens of people. Public links to single pages can require a password and stop working if the creator loses access.",
     ],
     links: [
       {
-        href: "https://vrubel-museum-exhibitions.vercel.app",
-        label: "website",
-      },
-      {
-        href: "https://github.com/hu553in/vrubel-museum-exhibitions",
+        href: "https://github.com/hu553in/confluence-share",
         label: "github",
       },
     ],
-    name: "Vrubel Museum exhibitions",
-    role: "interactive",
-  },
-  {
-    description: [
-      "A Telegram bot for Dota 2 schedules, live matches, results, and favorites, hosted on Cloudflare.",
-    ],
-    links: [
-      {
-        href: "https://t.me/d2_schedule_bot",
-        label: "telegram",
-      },
-      {
-        href: "https://github.com/hu553in/dota2-schedule-bot",
-        label: "github",
-      },
-    ],
-    name: "Dota 2 schedule bot",
-    role: "Telegram bot",
-  },
-  {
-    description: [
-      "A Telegram bot written in Go that I use daily for RSS, Atom, and JSON feed digests and channel summaries.",
-    ],
-    links: [
-      {
-        href: "https://t.me/hu553in_telekilogram_bot",
-        label: "telegram",
-      },
-      {
-        href: "https://github.com/hu553in/telekilogram",
-        label: "github",
-      },
-    ],
-    name: "Telekilogram",
-    role: "Telegram bot",
+    name: "Confluence Share",
+    role: "Data Center plugin",
   },
   {
     description: [
@@ -337,114 +322,152 @@ const projects = [
     name: "T3Usage",
     role: "macOS app",
   },
+];
+
+const projectGroups: readonly ProjectGroup[] = [
   {
-    description: [
-      "A CLI built with Playwright and Crawlee for mirroring single-page applications as static files.",
-    ],
-    links: [
+    items: [
       {
-        href: "https://github.com/hu553in/spa-crawler",
-        label: "github",
+        description:
+          "CI workflows, custom GitHub Actions, and repository maintenance scripts.",
+        links: [
+          {
+            href: "https://github.com/hu553in/repo-ops",
+            label: "github",
+          },
+        ],
+        name: "Repo ops",
+      },
+      {
+        description:
+          "Reusable components, including Comet progress from the latency previews.",
+        links: [
+          {
+            href: codeRegistry.href,
+            label: "page",
+          },
+          {
+            href: codeRegistry.githubHref,
+            label: "github",
+          },
+        ],
+        name: codeRegistry.title,
+      },
+      {
+        description:
+          "Reusable agent skills, including one for code review with multiple models.",
+        links: [
+          {
+            href: "https://skills.sh/hu553in/skills",
+            label: "website",
+          },
+          {
+            href: "https://github.com/hu553in/skills",
+            label: "github",
+          },
+        ],
+        name: "Skills",
+      },
+      {
+        description:
+          "GitHub Action generating Neofetch-style SVG cards with daily ASCII art and stats.",
+        links: [
+          {
+            href: "https://github.com/marketplace/actions/ascii-profile-card",
+            label: "page",
+          },
+          {
+            href: "https://github.com/hu553in/ascii-profile-card",
+            label: "github",
+          },
+        ],
+        name: "ASCII profile card",
+      },
+      {
+        description:
+          "Playwright and Crawlee CLI for mirroring single-page apps as static files.",
+        links: [
+          {
+            href: "https://github.com/hu553in/spa-crawler",
+            label: "github",
+          },
+        ],
+        name: "SPA crawler",
       },
     ],
-    name: "SPA crawler",
-    role: "CLI tool",
+    label: "developer tools",
   },
   {
-    description: [
-      "A browser-only dashboard I use to monitor GitHub Actions workflows across my repositories.",
-    ],
-    links: [
+    items: [
       {
-        href: "https://gh-workflow-dashboard.vercel.app",
-        label: "website",
+        description:
+          "Daily Go bot for RSS, Atom, and JSON feed digests and channel summaries.",
+        links: [
+          {
+            href: "https://t.me/hu553in_telekilogram_bot",
+            label: "telegram",
+          },
+          {
+            href: "https://github.com/hu553in/telekilogram",
+            label: "github",
+          },
+        ],
+        name: "Telekilogram",
       },
       {
-        href: "https://github.com/hu553in/gh-workflow-dashboard",
-        label: "github",
+        description:
+          "Schedules, live matches, results, and favorites on Cloudflare.",
+        links: [
+          {
+            href: "https://t.me/d2_schedule_bot",
+            label: "telegram",
+          },
+          {
+            href: "https://github.com/hu553in/dota2-schedule-bot",
+            label: "github",
+          },
+        ],
+        name: "Dota 2 schedule",
       },
     ],
-    name: "GitHub workflow dashboard",
-    role: "web dashboard",
+    label: "bots",
   },
   {
-    description: ["My collection of reusable agent skills."],
-    links: [
+    items: [
       {
-        href: "https://skills.sh/hu553in/skills",
-        label: "website",
+        description:
+          "Use my templates to make your own LinkedIn cover or Open Graph image.",
+        links: [
+          {
+            href: linkedInCoverImage.href,
+            label: "linkedin cover",
+          },
+          {
+            href: openGraphImage.href,
+            label: "open graph",
+          },
+        ],
+        name: "Social image generators",
       },
       {
-        href: "https://github.com/hu553in/skills",
-        label: "github",
+        description:
+          "Interactive museum exhibition site, built in React as a graduation project.",
+        links: [
+          {
+            href: "https://vrubel-museum-exhibitions.vercel.app",
+            label: "website",
+          },
+          {
+            href: "https://github.com/hu553in/vrubel-museum-exhibitions",
+            label: "github",
+          },
+        ],
+        name: "Vrubel Museum exhibitions",
       },
     ],
-    name: "Skills",
-    role: "agent workflows",
+    label: "web & design",
   },
-  {
-    description: [
-      "A Python CLI for building, signing, and installing Tizen TV packages through Dockerized Tizen Studio.",
-    ],
-    links: [
-      {
-        href: "https://github.com/hu553in/tizen-tool",
-        label: "github",
-      },
-    ],
-    name: "Tizen tool",
-    role: "CLI tool",
-  },
-  {
-    description: [
-      "A website for a pet grooming studio in Omsk, built with React and Vite.",
-    ],
-    links: [
-      {
-        href: "https://grooming-studio-hu553in.vercel.app",
-        label: "website",
-      },
-      {
-        href: "https://github.com/hu553in/grooming-studio",
-        label: "github",
-      },
-    ],
-    name: "Grooming studio website",
-    role: "landing page",
-  },
-  {
-    description: [
-      "A GitHub Action that generates Neofetch-style SVG profile cards with daily ASCII art and GitHub stats.",
-    ],
-    links: [
-      {
-        href: "https://github.com/marketplace/actions/ascii-profile-card",
-        label: "page",
-      },
-      {
-        href: "https://github.com/hu553in/ascii-profile-card",
-        label: "github",
-      },
-    ],
-    name: "ASCII profile card",
-    role: "GitHub action",
-  },
-  {
-    description: [codeRegistry.description],
-    links: [
-      {
-        href: codeRegistry.href,
-        label: "page",
-      },
-      {
-        href: codeRegistry.githubHref,
-        label: "github",
-      },
-    ],
-    name: codeRegistry.title,
-    role: codeRegistry.role,
-  },
-] as const;
+];
 
 const interests = [
   {
@@ -550,17 +573,15 @@ const connectLinks = [
   label: string;
 }>[];
 
-const miscellany = [linkedInCoverImage, openGraphImage] as const;
-
 export {
   about,
   connectLabels,
   connectLinks,
+  featuredProjects,
   homeNavigationItems,
   homeSections,
   interests,
-  miscellany,
-  projects,
+  projectGroups,
   skills,
   volunteer,
   work,

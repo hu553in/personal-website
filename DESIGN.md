@@ -18,7 +18,7 @@ products, languages, tools, acronyms (`PNG`, `MIT`, `CLI`), lowercase brands (`v
 `hu553in`), company names as the company styles them (`QIC digital hub`), published titles of
 articles and talks as published, and project names as the project's own README spells them. Registry
 component names follow the same rule (`Comet progress`), and so do roles and kinds in the title row
-(`senior Java developer`, `Telegram bot`, `GitHub action`).
+(`senior Java developer`, `Data Center plugin`, `macOS app`).
 
 Link labels are the one exception: they stay lowercase even when they name a brand or a format
 (`github`, `telegram`, `pdf`, `medium en`), because they read as destination tags, not names. See
@@ -38,7 +38,7 @@ image text follows the label rule.
 Typographic apostrophes (`’`), en dashes for ranges (`2021–2025`), spaced em dashes for asides with
 a non-breaking space before the dash so it never wraps to the start of a line, `·` between meta
 items, `×` between dimensions. Link labels name the destination (`github`, `website`, `telegram`,
-`pdf`, `page`), not the action; the accessible name adds the entry title in front (`voomy github`).
+`pdf`, `page`), not the action; the accessible name adds the entry title in front (`voomy website`).
 
 ## Typography
 
@@ -60,9 +60,10 @@ uppercase with `tracking-wider`. Navigation and the byline use `leading-snug`. I
 
 ## Color
 
-The palette is neutral only. Light is a warm off-white (`#fffdfa`) on near-black ink; dark is a cool
-near-black (`#0e0e11`) on off-white. Tokens live in `app/globals.css` and are exposed through
-Tailwind theme variables. The only chromatic color is the emerald check after a successful copy.
+The palette is neutral only. Light is near-black ink on a warm off-white (`#fffdfa`); dark is
+off-white ink on a cool near-black (`#0e0e11`). Tokens live in `app/globals.css` and are exposed
+through Tailwind theme variables. The only chromatic color is the emerald check after a successful
+copy.
 
 Borders and dividers are ink overlays, `black/10` in light and `white/10` in dark, never solid
 grays. Body text uses `text-foreground/75`. Metadata, section headings, inactive navigation, and
@@ -79,11 +80,15 @@ renders a top-level `<footer>` outside `<main>` with the matching bottom padding
 and quiet links to the page's text documents (`DESIGN.md`, its Markdown twin when one exists, and
 `llms.txt`). Sections are `py-10` with a hairline `<hr>` between them, never cards or backgrounds.
 Inside a section, items stack with `gap-4` and each item is title row plus description with
-`gap-1.5`.
+`gap-1.5`. In `projects`, featured entries come first, followed by muted lowercase mono groups
+stacked with `gap-6` and compact items (`gap-2.5` between items, `gap-0.5` between title row and
+one-line summary).
 
-The title row is one line on `sm` and up: entry title, then mono metadata separated by `·`. Below
-`sm` the metadata drops to its own line and the separator hides. Section headings are small muted
-labels, not display type; hierarchy comes from spacing and the title weight.
+The title row is one line on `sm` and up (wrapping if needed): entry title, then mono metadata
+separated by `·`. Below `sm` the metadata drops to its own line while `MetaLine` keeps `·` between
+its items (only the separator after `role` in `ExperienceEntry` hides); in `writing & speaking`, the
+metadata always sits below the title. Section headings are small muted labels, not display type;
+hierarchy comes from spacing and the title weight.
 
 Page navigation lives in a `w-44` sidebar at the `sidebar` breakpoint (69rem), positioned left of
 the column and sticky at the title line. Below that breakpoint it becomes a sticky `on this page`
@@ -126,9 +131,11 @@ ctrl, meta, shift, alt) keep native link behavior.
 
 ## Motion
 
-With `prefers-reduced-motion`, the hero shows its poster, Comet progress draws its final frame,
-latency previews show static bars proportional to each duration, and the skills cloud disables its
-proximity lens. Theme changes, the disclosure chevron, and the skills cloud skip their transitions.
+With `prefers-reduced-motion`, the hero shows its poster and disables its hover ASCII lens (the
+explicit `ASCII mode` toggle still switches instantaneously to a static ASCII frame), Comet progress
+draws its final frame, latency previews show static bars proportional to each duration, and the
+skills cloud disables its proximity lens. Theme changes, the disclosure chevron, and the skills
+cloud skip their transitions.
 
 Theme switching is a View Transition masked by `/theme-toggle.gif`, 3s with an exponential ease
 (`--expo-in`). Theme-independent media (hero, editor previews) are lifted out of the mask with
@@ -141,8 +148,9 @@ transitions affect color only.
 
 Interface sounds come from `cuelume` (`lib/sounds.ts`). They are off by default, stored under the
 `interface-sounds` localStorage key, and play at volume 0.2. `tick` on links, inline preview
-triggers, skill names and filters, and navigation rows, `toggle` on the theme and disclosure
-controls, `success` on copy and download. Enabling sound plays one `toggle` as confirmation.
+triggers, skill names and filters, and navigation rows, `toggle` on the theme, disclosure, and hero
+ASCII controls, `success` on copy and LinkedIn cover export. Enabling sound plays one `toggle` as
+confirmation.
 
 ## Theme
 
@@ -153,8 +161,9 @@ are supported, retrying on load failure.
 
 ## Media
 
-Hero: 832 × 464 WebP poster with a muted, looping WebM/MP4 video on top and a play/pause control in
-the bottom-right corner. Playback failure falls back to the poster.
+Hero: 832 × 464 WebP poster with a muted, looping WebM/MP4 video on top, a hover ASCII proximity
+lens (`app/hero-ascii.ts`, `app/hero-ascii-controller.ts`, `app/hero-media.tsx`), and `ASCII mode`
+and play/pause controls in the bottom-right corner. Playback failure falls back to the poster.
 
 Open Graph image: 1200 × 630, `#0e0e11` background, Exposure 88px title and OpenRunde 34px muted
 description, 96px side padding (`app/_og/create-image.tsx`). The editor at `/open-graph-image`

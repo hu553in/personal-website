@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { GET as getProfileMarkdown } from "@/app/index.md/route";
 import { GET as getLlmsFull } from "@/app/llms-full.txt/route";
 import { GET as getLlmsIndex } from "@/app/llms.txt/route";
-import { projects } from "@/app/profile-data";
+import { featuredProjects, projectGroups } from "@/app/profile-data";
 import { GET as getRegistryMarkdown } from "@/app/registry.md/route";
 import { cometProgressDocumentation } from "@/app/registry/comet-progress-documentation";
 import {
@@ -47,31 +47,62 @@ describe("generated Markdown and llms text routes", () => {
     expect(profile).toContain("Borya the Welsh Corgi, voomy’s third founder.");
     expect(profile).toContain("*with my wife, always*");
     expect(profile).toContain(`${site.url}${codeRegistry.href}.md`);
-    expect(profile).toContain(`[page](${site.url}${linkedInCoverImage.href})`);
-    expect(profile).toContain(`[page](${site.url}${openGraphImage.href})`);
+    expect(profile).toContain(
+      `[linkedin cover](${site.url}${linkedInCoverImage.href})`
+    );
+    expect(profile).toContain(
+      `[open graph](${site.url}${openGraphImage.href})`
+    );
     expect(profile).toContain(
       "## skills\n\n- **backend**: Go, Java/Kotlin, Spring"
     );
     expect(profile).toContain("- **messaging**: Kafka, RabbitMQ");
+    expect(profile).toContain("article · [medium en](");
+    expect(profile).toContain("talk · [youtube ru](");
 
     const projectsSection =
       /(?:^|\n)## projects\n\n(?<section>[\s\S]*?)(?:\n\n## |$)/u.exec(profile)
         ?.groups?.["section"] ?? "";
+    const projectSubsections = projectsSection.split(/(?=^### )/mu);
     expect(
-      projectsSection.split("\n").filter((line) => line.startsWith("### "))
-    ).toStrictEqual(
-      projects.map((project) => `### ${project.name} (${project.role})`)
-    );
-    for (const project of projects) {
+      projectSubsections.map((block) => block.split("\n")[0])
+    ).toStrictEqual([
+      ...featuredProjects.map(
+        (project) => `### ${project.name} (${project.role})`
+      ),
+      ...projectGroups.map((group) => `### ${group.label}`),
+    ]);
+
+    for (const [index, project] of featuredProjects.entries()) {
+      const block = projectSubsections[index] ?? "";
       for (const paragraph of project.description) {
-        expect(projectsSection).toContain(paragraph);
+        expect(block).toContain(paragraph);
       }
       for (const link of project.links) {
-        const expectedHref =
-          link.href === codeRegistry.href
-            ? `${site.url}${codeRegistry.href}.md`
-            : link.href;
-        expect(projectsSection).toContain(`[${link.label}](${expectedHref})`);
+        expect(block).toContain(`[${link.label}](${link.href})`);
+      }
+    }
+
+    const internalMarkdownHrefs: Record<string, string> = {
+      [codeRegistry.href]: `${site.url}${codeRegistry.href}.md`,
+      [linkedInCoverImage.href]: `${site.url}${linkedInCoverImage.href}`,
+      [openGraphImage.href]: `${site.url}${openGraphImage.href}`,
+    };
+
+    for (const [groupIndex, group] of projectGroups.entries()) {
+      const block =
+        projectSubsections[featuredProjects.length + groupIndex] ?? "";
+      const bulletLines = block
+        .split("\n")
+        .filter((line) => line.startsWith("- "));
+      expect(bulletLines).toHaveLength(group.items.length);
+      for (const [itemIndex, project] of group.items.entries()) {
+        const line = bulletLines[itemIndex] ?? "";
+        expect(line).toContain(`- **${project.name}**: ${project.description}`);
+        for (const link of project.links) {
+          const expectedHref = internalMarkdownHrefs[link.href] ?? link.href;
+          expect(line).toContain(`[${link.label}](${expectedHref})`);
+        }
       }
     }
   });

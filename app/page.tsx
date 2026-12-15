@@ -28,11 +28,11 @@ import {
   about,
   connectLabels,
   connectLinks,
+  featuredProjects,
   homeNavigationItems,
   homeSections,
   interests,
-  miscellany,
-  projects,
+  projectGroups,
   skills,
   volunteer,
   work,
@@ -191,24 +191,49 @@ const Home = () => (
       <Separator />
 
       <Section {...homeSections.projects}>
-        <div className="flex flex-col gap-4">
-          {projects.map((project) => (
-            <div key={project.name} className="flex flex-col gap-1.5">
-              <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1">
-                <h3 className="text-[15px] font-medium">{project.name}</h3>
-                <MetaLine
-                  items={[
-                    { label: project.role },
-                    ...project.links.map((link) => ({
-                      ariaLabel: `${project.name} ${link.label}`,
-                      ...link,
-                    })),
-                  ]}
-                />
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4">
+            {featuredProjects.map((project) => (
+              <div key={project.name} className="flex flex-col gap-1.5">
+                <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1">
+                  <h3 className="text-[15px] font-medium">{project.name}</h3>
+                  <MetaLine
+                    items={[
+                      { label: project.role },
+                      ...project.links.map((link) => ({
+                        ariaLabel: `${project.name} ${link.label}`,
+                        ...link,
+                      })),
+                    ]}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  {project.description.map((paragraph) => (
+                    <BodyText key={paragraph}>{paragraph}</BodyText>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-col gap-1.5">
-                {project.description.map((paragraph) => (
-                  <BodyText key={paragraph}>{paragraph}</BodyText>
+            ))}
+          </div>
+          {projectGroups.map((group) => (
+            <div key={group.label} className="flex flex-col gap-2.5">
+              <h3 className="mono-meta">{group.label}</h3>
+              <div className="flex flex-col gap-2.5">
+                {group.items.map((project) => (
+                  <div key={project.name} className="flex flex-col gap-0.5">
+                    <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1">
+                      <h4 className="text-[15px] font-medium">
+                        {project.name}
+                      </h4>
+                      <MetaLine
+                        items={project.links.map((link) => ({
+                          ariaLabel: `${project.name} ${link.label}`,
+                          ...link,
+                        }))}
+                      />
+                    </div>
+                    <BodyText>{project.description}</BodyText>
+                  </div>
                 ))}
               </div>
             </div>
@@ -225,10 +250,13 @@ const Home = () => (
               <div className="flex flex-col items-start gap-1">
                 <h3 className="text-[15px] font-medium">{entry.title}</h3>
                 <MetaLine
-                  items={entry.details.map((detail) => ({
-                    ...detail,
-                    ariaLabel: `${entry.title} ${detail.label}`,
-                  }))}
+                  items={[
+                    { label: entry.kind },
+                    ...entry.details.map((detail) => ({
+                      ...detail,
+                      ariaLabel: `${entry.title} ${detail.label}`,
+                    })),
+                  ]}
                 />
               </div>
               <BodyText>{entry.description}</BodyText>
@@ -281,31 +309,6 @@ const Home = () => (
             );
           })}
         </ul>
-      </Section>
-
-      <Separator />
-
-      <Section {...homeSections.miscellany}>
-        <div className="flex flex-col gap-4">
-          {miscellany.map((tool) => (
-            <div key={tool.href} className="flex flex-col gap-1.5">
-              <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1">
-                <h3 className="text-[15px] font-medium">{tool.title}</h3>
-                <MetaLine
-                  items={[
-                    { label: tool.role },
-                    {
-                      ariaLabel: `${tool.title} page`,
-                      href: tool.href,
-                      label: "page",
-                    },
-                  ]}
-                />
-              </div>
-              <BodyText>{tool.description}</BodyText>
-            </div>
-          ))}
-        </div>
       </Section>
     </Page>
   </InlinePreviews>

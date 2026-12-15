@@ -44,14 +44,12 @@ const codeRegistry = {
   href: "/registry",
   licenseHref:
     "https://github.com/hu553in/personal-website/blob/main/registry/LICENSE",
-  role: "code registry",
   title: "shadcn registry",
 } as const;
 
 const linkedInCoverImage = {
   description: "Use my template to make your own LinkedIn cover image.",
   href: "/linkedin-cover-image",
-  role: "design tool",
   title: "LinkedIn cover image",
 } as const;
 
@@ -64,7 +62,6 @@ const registrySocialImage = {
 const openGraphImage = {
   description: "Use my template to make your own Open Graph image.",
   href: "/open-graph-image",
-  role: "design tool",
   title: "Open Graph image",
 } as const;
 

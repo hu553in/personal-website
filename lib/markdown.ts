@@ -3,10 +3,10 @@ import {
   about,
   connectLabels,
   connectLinks,
+  featuredProjects,
   homeSections,
   interests,
-  miscellany,
-  projects,
+  projectGroups,
   skills,
   volunteer,
   work,
@@ -103,23 +103,38 @@ const renderProfileMarkdown = () => {
       `- **${group.label}**: ${group.items.map((item) => item.name).join(", ")}`
   );
 
-  const projectEntries = projects.map((project) =>
-    [
-      `### ${project.name} (${project.role})`,
-      ...project.description,
-      project.links
-        .map((link) => `[${link.label}](${toMarkdownUrl(link.href)})`)
-        .join(" · "),
-    ].join("\n\n")
-  );
+  const projectEntries = [
+    ...featuredProjects.map((project) =>
+      [
+        `### ${project.name} (${project.role})`,
+        ...project.description,
+        project.links
+          .map((link) => `[${link.label}](${toMarkdownUrl(link.href)})`)
+          .join(" · "),
+      ].join("\n\n")
+    ),
+    ...projectGroups.map((group) =>
+      [
+        `### ${group.label}`,
+        group.items
+          .map((project) => {
+            const links = project.links
+              .map((link) => `[${link.label}](${toMarkdownUrl(link.href)})`)
+              .join(" · ");
+            return `- **${project.name}**: ${project.description} ${links}`;
+          })
+          .join("\n"),
+      ].join("\n\n")
+    ),
+  ];
 
   const writingEntries = writing.map((entry) =>
     [
       `### ${entry.title}`,
-      entry.description,
-      entry.details
+      `${entry.kind} · ${entry.details
         .map((detail) => `[${detail.label}](${toMarkdownUrl(detail.href)})`)
-        .join(" · "),
+        .join(" · ")}`,
+      entry.description,
     ].join("\n\n")
   );
 
@@ -130,14 +145,6 @@ const renderProfileMarkdown = () => {
   const connectItems = connectLinks.map(
     (link) =>
       `- ${connectLabels[link.kind]}: [${link.label}](${toMarkdownUrl(link.href)})`
-  );
-
-  const miscellanyEntries = miscellany.map((tool) =>
-    [
-      `### ${tool.title} (${tool.role})`,
-      tool.description,
-      `[page](${toMarkdownUrl(tool.href)})`,
-    ].join("\n\n")
   );
 
   return `${[
@@ -159,8 +166,6 @@ const renderProfileMarkdown = () => {
     interestItems.join("\n"),
     `## ${homeSections.connect.title}`,
     connectItems.join("\n"),
-    `## ${homeSections.miscellany.title}`,
-    ...miscellanyEntries,
   ].join("\n\n")}\n`;
 };
 
