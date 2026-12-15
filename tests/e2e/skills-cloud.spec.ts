@@ -1,4 +1,4 @@
-import type { Locator } from "playwright/test";
+import type { Locator, Page } from "playwright/test";
 import { expect, test } from "playwright/test";
 
 const textColor = (word: Locator) =>
@@ -6,6 +6,32 @@ const textColor = (word: Locator) =>
 
 const wordWidth = (word: Locator) =>
   word.evaluate((el) => el.getBoundingClientRect().width);
+
+const skillDimensions = (target: Page) =>
+  target.locator("#skills").evaluate((section) => {
+    const words = section.querySelector(".skill-words");
+    const filters = section.querySelector(".skill-filters");
+    if (!words || !filters) {
+      throw new Error("Missing skills or filters");
+    }
+    const { marginTop, maxWidth } = getComputedStyle(filters);
+    return {
+      rowGap: getComputedStyle(words).rowGap,
+      columnGaps: [
+        ...new Set(
+          [...words.children].map((row) => getComputedStyle(row).columnGap)
+        ),
+      ],
+      marginTop,
+      maxWidth,
+      buttons: Object.fromEntries(
+        [...section.querySelectorAll("button")].map((button) => {
+          const { fontSize, width, height } = getComputedStyle(button);
+          return [button.textContent, { fontSize, width, height }];
+        })
+      ),
+    };
+  });
 
 const settledRect = (target: Locator) =>
   target.evaluate(async (el) => {
@@ -227,6 +253,46 @@ test("resizing and scrolling under a stationary pointer keep the lens aligned", 
   await expect.poll(() => wordWidth(java)).toBeCloseTo(magnified, 1);
 });
 
+test("skills keep their sizes and rows at widths that round to the same pixel", async ({
+  page,
+}) => {
+  const pairs = await page.locator("#skills").evaluate((section) => {
+    const resize = (width: string) => {
+      section.style.width = width;
+      window.dispatchEvent(new Event("resize"));
+    };
+    const layoutAt = (width: number) => {
+      resize("");
+      resize(`${width}px`);
+      return {
+        gaps: [...section.querySelectorAll(".skill-words > *")].map(
+          (row) => getComputedStyle(row).columnGap
+        ),
+        buttons: [...section.querySelectorAll("button")].map((button) => [
+          button.textContent,
+          button.offsetTop,
+          button.offsetWidth,
+          getComputedStyle(button).fontSize,
+        ]),
+      };
+    };
+    const boundaries = [245, 289, 530].flatMap((limit) => [
+      limit - 0.25,
+      limit + 0.25,
+      limit + 0.5,
+    ]);
+    return [...boundaries, 299.5, 538.5].map((width) => ({
+      width,
+      fractional: layoutAt(width),
+      rounded: layoutAt(Math.round(width)),
+    }));
+  });
+
+  for (const { width, fractional, rounded } of pairs) {
+    expect(fractional, `${width}px`).toEqual(rounded);
+  }
+});
+
 test.describe("touch", () => {
   test.use({ hasTouch: true, viewport: { height: 780, width: 390 } });
   test("a touch in a gap preserves the mouse preview until the mouse moves away", async ({
@@ -287,3 +353,30 @@ test.describe("touch", () => {
     await expect(filter).toHaveAttribute("aria-pressed", "false");
   });
 });
+
+for (const width of [320, 390]) {
+  test.describe(`touch at ${width}px`, () => {
+    test.use({ hasTouch: true, viewport: { height: 780, width } });
+
+    test("skill words and filters have their mobile sizes and spacing before hydration", async ({
+      browser,
+      page,
+    }) => {
+      const server = await browser.newPage({
+        javaScriptEnabled: false,
+        viewport: page.viewportSize(),
+      });
+      try {
+        await server.goto(page.url());
+        const hydrated = await skillDimensions(page);
+        expect(hydrated.rowGap).toBe("5px");
+        if (width === 320) {
+          expect(hydrated.columnGaps).toEqual(["10px"]);
+        }
+        await expect.poll(() => skillDimensions(server)).toEqual(hydrated);
+      } finally {
+        await server.close();
+      }
+    });
+  });
+}

@@ -10,10 +10,42 @@ import { Button } from "@/components/ui/button";
 import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { play } from "@/lib/sounds";
-import { cn } from "@/lib/utils";
 
-import type { SkillGroup } from "./profile-data";
-import { layoutSkillsCloud } from "./skills-layout";
+import type { SkillGroup, SkillWeight } from "./profile-data";
+import type { SkillMetrics } from "./skills-layout";
+import {
+  desktopMetrics,
+  layoutSkillsCloud,
+  wideCoreGap,
+} from "./skills-layout";
+
+const desktopStyle = {
+  "--skill-core-gap": `${wideCoreGap}px`,
+  "--skill-gap": `${desktopMetrics.gap}px`,
+  "--skill-size-1": `${desktopMetrics.sizes[1]}px`,
+  "--skill-size-2": `${desktopMetrics.sizes[2]}px`,
+  "--skill-size-3": `${desktopMetrics.sizes[3]}px`,
+  "--skill-size-4": `${desktopMetrics.sizes[4]}px`,
+} as React.CSSProperties;
+
+const pixels = (value: string) => Number(value.replace("px", ""));
+
+const readMetrics = (cloud: HTMLElement, width: number): SkillMetrics => {
+  const style = getComputedStyle(cloud);
+  const size = (weight: SkillWeight) =>
+    pixels(style.getPropertyValue(`--skill-size-${weight}`));
+  return {
+    compact: style.getPropertyValue("--skill-compact").trim() === "1",
+    gap: pixels(style.columnGap) || desktopMetrics.gap,
+    sizes: {
+      1: size(1),
+      2: size(2),
+      3: size(3),
+      4: size(4) || pixels(style.fontSize),
+    },
+    width,
+  };
+};
 
 type Hover = Readonly<{
   category: string;
@@ -58,12 +90,13 @@ const SkillsCloud = ({
 }: Readonly<{ groups: readonly SkillGroup[] }>) => {
   const cloudRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef<Point | null>(null);
-  const [width, setWidth] = useState(592);
+  const [metrics, setMetrics] = useState(desktopMetrics);
   const [pinned, setPinned] = useState("all");
   const [focused, setFocused] = useState<string | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
   const reducedMotion = useReducedMotion();
-  const { compact, lines } = layoutSkillsCloud(groups, width);
+  const { compact } = metrics;
+  const lines = layoutSkillsCloud(groups, metrics);
   const active = hover?.category ?? focused ?? pinned;
   const categories = ["all", ...groups.map((group) => group.label)];
 
@@ -74,13 +107,17 @@ const SkillsCloud = ({
     }
     let previous = 0;
     const measure = () => {
-      const next = cloud.clientWidth;
-      if (next && next !== previous) {
-        previous = next;
+      const width = cloud.clientWidth;
+      if (width && width !== previous) {
+        previous = width;
         pointerRef.current = null;
         resetLens(cloud);
         setHover(null);
-        setWidth(next);
+        setMetrics(
+          width === desktopMetrics.width
+            ? desktopMetrics
+            : readMetrics(cloud, width)
+        );
       }
     };
     measure();
@@ -179,11 +216,10 @@ const SkillsCloud = ({
   };
 
   return (
-    <div className="font-mono">
+    <div className="skill-cloud font-mono" style={desktopStyle}>
       <div
         ref={cloudRef}
-        className="skill-words flex flex-col py-1.5"
-        style={{ rowGap: compact ? 5 : 8 }}
+        className="skill-words flex flex-col gap-x-(--skill-gap) py-1.5"
         onPointerEnter={handlePointer}
         onPointerLeave={(event) => {
           if (event.pointerType === "mouse") {
@@ -197,8 +233,8 @@ const SkillsCloud = ({
         {lines.map((row) => (
           <div
             key={row.items.map((item) => item.name).join("|")}
-            className="flex flex-wrap items-center justify-center gap-y-1.25"
-            style={{ columnGap: row.gap }}
+            className="flex flex-wrap items-center justify-center gap-x-[inherit] gap-y-1.25 data-wide:gap-x-(--skill-core-gap)"
+            data-wide={row.wide || undefined}
           >
             {row.items.map(({ name, category, weight, style }) => (
               <Button
@@ -227,10 +263,7 @@ const SkillsCloud = ({
       </div>
       <ToggleGroup
         aria-label="filter skills by category"
-        className={cn(
-          "mono-meta mx-auto flex flex-wrap justify-center",
-          compact ? "mt-[19px] max-w-[278px]" : "mt-6 max-w-max"
-        )}
+        className="skill-filters mono-meta mx-auto flex flex-wrap justify-center"
         value={[pinned]}
         onValueChange={([category = "all"], details) => {
           if (category === pinned) {
@@ -243,11 +276,7 @@ const SkillsCloud = ({
           <Toggle
             key={category}
             value={category}
-            className={cn(
-              "skill-filter touch-manipulation motion-reduce:transition-none",
-              compact ? "min-h-9 px-[7px]" : "min-h-[34px] px-2",
-              width <= 289 && "px-[5px]"
-            )}
+            className="skill-filter touch-manipulation motion-reduce:transition-none"
             data-cuelume-toggle="tick"
             data-active={active === category || undefined}
             onBlur={() => setFocused(null)}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { layoutSkillsCloud } from "./skills-layout";
+import { desktopMetrics, layoutSkillsCloud } from "./skills-layout";
 
 describe("skills layout", () => {
   it("keeps the largest words together at the center only when they fit", () => {
@@ -17,15 +17,21 @@ describe("skills layout", () => {
         ],
       },
     ] as const;
-    const { lines } = layoutSkillsCloud(groups, 592);
-    const center = lines.at(Math.floor(lines.length / 2));
+    const desktop = layoutSkillsCloud(groups, desktopMetrics);
+    const center = desktop.at(Math.floor(desktop.length / 2));
     expect(center?.items.map((item) => item.name).toSorted()).toStrictEqual([
       "Go",
       "Java/Kotlin",
       "TypeScript",
     ]);
+    expect(center?.wide).toBeTruthy();
 
-    const phone = layoutSkillsCloud(groups, 272).lines;
+    const phone = layoutSkillsCloud(groups, {
+      compact: true,
+      gap: 10,
+      sizes: { 1: 12, 2: 14, 3: 15, 4: 21 },
+      width: 272,
+    });
     expect(
       phone.filter((row) => row.items.some((item) => item.weight === 4)).length
     ).toBeGreaterThan(1);
