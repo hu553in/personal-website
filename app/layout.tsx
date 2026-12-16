@@ -40,7 +40,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const headerLinkClassName = "mono-meta flex h-8 items-center px-2";
+const headerLinkClassName = "mono-meta flex h-[32px] items-center px-[8px]";
 
 const RootLayout = ({
   children,
@@ -50,7 +50,7 @@ const RootLayout = ({
   <html lang="en" suppressHydrationWarning>
     <body>
       <ThemePreferences />
-      <div className="absolute top-2 right-2 z-30 flex gap-1">
+      <div className="pointer-events-none absolute top-[8px] right-[8px] left-[8px] z-30 flex flex-wrap justify-end gap-[4px] *:pointer-events-auto">
         <Link
           className={headerLinkClassName}
           href={resume.href}
@@ -76,7 +76,7 @@ const RootLayout = ({
           className={iconButtonClassName}
           variant="quiet"
         >
-          <FaGithub aria-hidden="true" className="size-4 shrink-0" />
+          <FaGithub aria-hidden="true" className="size-[16px] shrink-0" />
         </Link>
       </div>
       {children}

@@ -14,12 +14,12 @@
 }
 
 .skill-word {
-  --skill-text: color-mix(in srgb, var(--foreground) 74%, var(--background));
+  --skill-text: color-mix(in srgb, var(--foreground) 78%, var(--background));
   color: var(--skill-text);
 
   &[data-weight="1"] {
     font-size: var(--skill-size-1);
-    color: color-mix(in srgb, var(--muted-foreground) 60%, var(--skill-text));
+    color: color-mix(in srgb, var(--muted-foreground) 35%, var(--skill-text));
   }
 
   &[data-weight="2"] {
@@ -56,18 +56,14 @@
   }
 
   &[data-emphasis="muted"] > span {
-    color: var(--muted-foreground);
+    color: color-mix(in srgb, var(--muted-foreground) 75%, var(--skill-text));
   }
 
   &[data-emphasis="faded"] > span {
-    color: color-mix(in srgb, var(--muted-foreground) 40%, var(--background));
+    color: var(--muted-foreground);
   }
 
   @media (forced-colors: active), (prefers-contrast: more) {
-    &[data-emphasis="faded"] > span {
-      color: var(--muted-foreground);
-    }
-
     &[data-emphasis="highlight"] > span {
       text-decoration: underline;
     }
@@ -76,12 +72,12 @@
 
 .skill-filters {
   max-width: max-content;
-  margin-top: 1.5rem;
+  margin-top: 24px;
 }
 
 .skill-filter {
   min-height: 34px;
-  padding-inline: 0.5rem;
+  padding-inline: 8px;
 
   &[data-active] {
     color: var(--foreground);
@@ -112,11 +108,11 @@
 
   .skill-filters {
     max-width: 278px;
-    margin-top: 19px;
+    margin-top: 20px;
   }
 
   .skill-filter {
-    min-height: 2.25rem;
+    min-height: 36px;
     padding-inline: 7px;
   }
 }

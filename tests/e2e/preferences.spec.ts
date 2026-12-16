@@ -41,3 +41,41 @@ test("theme and sound follow changes in another tab without intercepting text in
     page.locator('meta[name="theme-color"]').first()
   ).toHaveAttribute("content", "#0e0e11");
 });
+
+test("reduced motion disables color transitions on theme switches", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    document.documentElement.dataset["transitionRuns"] = "";
+    document.addEventListener(
+      "transitionrun",
+      (event) => {
+        const current = document.documentElement.dataset["transitionRuns"];
+        document.documentElement.dataset["transitionRuns"] = current
+          ? `${current},${event.propertyName}`
+          : event.propertyName;
+      },
+      { capture: true }
+    );
+  });
+  await page.getByRole("button", { name: "toggle theme" }).click();
+  await expect(page.locator("html")).toHaveCSS(
+    "background-color",
+    "rgb(14, 14, 17)"
+  );
+  await page.evaluate(
+    () =>
+      // Wait two frames so any synchronous or next-frame CSS transitionrun events flush.
+      // oxlint-disable-next-line promise/avoid-new
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      })
+  );
+  const transitionRuns = await page.evaluate(
+    () => document.documentElement.dataset["transitionRuns"] ?? ""
+  );
+  expect(transitionRuns).toBe("");
+});

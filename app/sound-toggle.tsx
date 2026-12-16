@@ -27,7 +27,7 @@ const SoundToggle = () => {
       }}
       title={enabled ? "mute sounds" : "enable sounds"}
     >
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
+      <Icon aria-hidden="true" className="size-[16px] shrink-0" />
     </Toggle>
   );
 };

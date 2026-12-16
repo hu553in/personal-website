@@ -21,7 +21,7 @@ import { createHeroAsciiController } from "./hero-ascii-controller";
 import heroPoster from "./hero.webp";
 
 const controlBaseClassName =
-  "flex h-8 touch-manipulation items-center justify-center bg-black/70 text-white hover:bg-black/90 focus-visible:outline-white";
+  "flex h-[32px] touch-manipulation items-center justify-center bg-black/70 text-white hover:bg-black/90 focus-visible:outline-white";
 
 const emptySubscribe = () => () => {
   // Hydration state never changes after mount.
@@ -134,11 +134,11 @@ const HeroPlaybackButton = ({
   return (
     <Button
       aria-label={label}
-      className={`${controlBaseClassName} w-8`}
+      className={`${controlBaseClassName} w-[32px]`}
       onClick={() => toggleVideoPlayback(videoRef.current)}
       title={label}
     >
-      <Icon aria-hidden="true" className="size-3" />
+      <Icon aria-hidden="true" className="size-[12px]" />
     </Button>
   );
 };
@@ -258,7 +258,6 @@ const HeroMedia = () => {
         className="h-auto w-full"
         height={464}
         loading="eager"
-        placeholder="blur"
         src={heroPoster}
         unoptimized
         width={832}
@@ -288,13 +287,13 @@ const HeroMedia = () => {
       {showControls && (
         <div
           ref={controlsRef}
-          className="absolute right-2 bottom-2 z-20 flex items-center gap-1"
+          className="absolute right-[8px] bottom-[8px] z-20 flex items-center gap-[4px]"
         >
           {canRenderAscii && (
             <Toggle
               ref={asciiToggleRef}
               aria-label="ASCII mode"
-              className={`${controlBaseClassName} px-2 font-mono text-[11px] leading-none font-medium aria-pressed:bg-white/90 aria-pressed:text-black aria-pressed:hover:bg-white forced-colors:border forced-colors:aria-pressed:underline`}
+              className={`${controlBaseClassName} px-[8px] font-mono text-[11px] leading-none font-medium aria-pressed:bg-white/90 aria-pressed:text-black aria-pressed:hover:bg-white forced-colors:border forced-colors:aria-pressed:underline`}
               data-cuelume-toggle="toggle"
               onPressedChange={setAsciiPinned}
               pressed={asciiPinned}

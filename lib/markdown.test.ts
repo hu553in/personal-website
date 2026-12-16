@@ -45,6 +45,8 @@ describe("generated Markdown and llms text routes", () => {
       "I built calendar and location search in Next.js and cut a key API’s p99 latency from about 15 seconds to 500 ms."
     );
     expect(profile).toContain("Borya the Welsh Corgi, voomy’s third founder.");
+    expect(profile).not.toContain("raw.githubusercontent.com");
+    expect(profile).not.toContain("voomy.tv/opengraph-image");
     expect(profile).toContain("*with my wife, always*");
     expect(profile).toContain(`${site.url}${codeRegistry.href}.md`);
     expect(profile).toContain(
@@ -63,6 +65,8 @@ describe("generated Markdown and llms text routes", () => {
     const projectsSection =
       /(?:^|\n)## projects\n\n(?<section>[\s\S]*?)(?:\n\n## |$)/u.exec(profile)
         ?.groups?.["section"] ?? "";
+    expect(projectsSection).not.toContain("· preview");
+    expect(projectsSection).not.toContain("[preview]");
     const projectSubsections = projectsSection.split(/(?=^### )/mu);
     expect(
       projectSubsections.map((block) => block.split("\n")[0])

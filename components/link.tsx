@@ -3,11 +3,9 @@ import { cn } from "@/lib/utils";
 
 const linkClassNames = {
   inline:
-    "underline underline-offset-4 decoration-black/25 hover:text-foreground hover:decoration-foreground dark:decoration-white/30 dark:hover:decoration-foreground",
+    "underline underline-offset-4 decoration-muted-foreground hover:text-foreground hover:decoration-foreground",
   quiet: "hover:text-foreground",
 } as const;
-
-const inlineLinkClassName = cn(buttonClassName, linkClassNames.inline);
 
 type LinkProps = React.ComponentProps<"a"> & {
   variant?: keyof typeof linkClassNames;
@@ -38,4 +36,4 @@ const Link = ({
   );
 };
 
-export { inlineLinkClassName, Link };
+export { Link };

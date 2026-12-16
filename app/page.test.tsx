@@ -119,6 +119,21 @@ describe("home page", () => {
         ).toBe(link.href);
       }
     }
+
+    if (!(projectSection instanceof HTMLElement)) {
+      throw new TypeError("Expected #projects section");
+    }
+    const projects = within(projectSection);
+    expect(projects.getAllByRole("button")).toHaveLength(3);
+    for (const expectedName of [
+      "voomy preview",
+      "T3Usage preview",
+      "ASCII profile card preview",
+    ]) {
+      const button = projects.getByRole("button", { name: expectedName });
+      expect(button.textContent).toBe("preview");
+      expect(button.closest(".mono-meta")).not.toBeNull();
+    }
   });
 
   it("uses semantic landmarks, headings, accessible lists, and scoped Person JSON-LD", () => {

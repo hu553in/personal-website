@@ -31,13 +31,15 @@ const CodeBlock = async ({ code, language }: CodeBlockProperties) => {
   });
 
   return (
-    <div className="border-border bg-muted relative rounded-md border">
+    <div className="border-border bg-muted has-[pre:focus-visible]:outline-ring grid grid-cols-[minmax(0,1fr)_auto] items-start rounded-md border has-[pre:focus-visible]:outline-2 has-[pre:focus-visible]:outline-offset-2">
       <div
-        className="focus-within:outline-ring overflow-x-auto rounded-[inherit] focus-within:outline-2 focus-within:outline-offset-2"
+        className="min-w-0 rounded-l-[inherit]"
         // oxlint-disable-next-line react/no-danger -- Shiki escapes source before returning highlighted HTML.
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      <CodeBlockCopyButton code={code} />
+      <div className="py-[10px] pr-[10px] pl-[6px]">
+        <CodeBlockCopyButton code={code} />
+      </div>
     </div>
   );
 };

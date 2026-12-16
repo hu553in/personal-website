@@ -19,7 +19,7 @@ const PageFooter = ({
     <footer className="pb-24 sm:pb-32">
       <Separator />
       <div className="pt-10">
-        <MetaLine items={items} />
+        <MetaLine className="gap-y-[6px]" items={items} />
       </div>
     </footer>
   );

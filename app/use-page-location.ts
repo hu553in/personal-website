@@ -82,11 +82,17 @@ const usePageLocation = (items: readonly PageSection[]) => {
     (id: string | null, behavior: ScrollBehavior) => {
       const { sections, viewport, maxScroll } = getGeometry(items);
       const element = id ? getSection(id) : null;
-      // CSS scroll margins contain units.
-      const margin = element
+      // CSS scroll offsets contain units.
+      const scrollPadding =
+        // oxlint-disable-next-line unicorn/prefer-number-coercion -- Computed scroll padding contains px units.
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop
+        ) || 0;
+      const scrollMargin = element
         ? // oxlint-disable-next-line unicorn/prefer-number-coercion -- Computed scroll margins contain px units.
           Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0
         : 0;
+      const margin = element ? scrollPadding + scrollMargin : 0;
       const top = id
         ? getSectionScrollTarget(sections, id, viewport, maxScroll, margin)
         : 0;

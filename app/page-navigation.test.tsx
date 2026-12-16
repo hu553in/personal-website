@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, vi, it } from "vitest";
 
@@ -40,6 +41,77 @@ const mount = (sections: readonly { id: string; title: string }[] = items) => {
   );
   flush();
 };
+
+const flushMicrotasks = () =>
+  act(async () => {
+    await Promise.resolve();
+  });
+
+const getNavigationControls = () => {
+  const toggle = screen.getByRole("button", { name: /on this page/u });
+  const navigations = screen.getAllByRole("navigation", {
+    name: "page sections",
+  });
+  const mobileNav = navigations.find((nav) => nav.contains(toggle));
+  const desktopNav = navigations.find((nav) => nav !== mobileNav);
+  if (!mobileNav || !desktopNav) {
+    throw new Error("Expected desktop and mobile navigation landmarks");
+  }
+  const setMode = (mode: "desktop" | "mobile") => {
+    mobileNav.style.display = mode === "mobile" ? "block" : "none";
+    desktopNav.style.display = mode === "desktop" ? "block" : "none";
+  };
+  return { desktopNav, mobileNav, setMode, toggle };
+};
+
+const createObserverStub = <T,>(listeners: Map<T, Set<Element>>) =>
+  class {
+    notify: T;
+    constructor(notify: T) {
+      this.notify = notify;
+    }
+    observe(target: Element) {
+      const targets = listeners.get(this.notify) ?? new Set<Element>();
+      targets.add(target);
+      listeners.set(this.notify, targets);
+    }
+    disconnect() {
+      listeners.delete(this.notify);
+    }
+  };
+
+const notifyResize = (
+  listeners: ReadonlyMap<ResizeObserverCallback, ReadonlySet<Element>>,
+  target: Element
+) =>
+  act(() => {
+    const pending = [...listeners.entries()];
+    for (const [notify, targets] of pending) {
+      if (targets.has(target)) {
+        notify([{ target } as ResizeObserverEntry], {} as ResizeObserver);
+      }
+    }
+  });
+
+const notifyIntersection = (
+  listeners: ReadonlyMap<IntersectionObserverCallback, ReadonlySet<Element>>,
+  target: Element,
+  states: readonly boolean[]
+) =>
+  act(() => {
+    const pending = [...listeners.entries()];
+    for (const [notify, targets] of pending) {
+      if (targets.has(target)) {
+        notify(
+          states.map(
+            (isIntersecting) =>
+              ({ isIntersecting, target }) as IntersectionObserverEntry
+          ),
+          {} as IntersectionObserver
+        );
+      }
+    }
+  });
 
 describe(PageNavigation, () => {
   beforeEach(() => {
@@ -260,25 +332,11 @@ describe(PageNavigation, () => {
   });
 
   it("reveals the active link on list resize", () => {
-    const callbacks = new Set<ResizeObserverCallback>();
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(notify: ResizeObserverCallback) {
-          this.callback = notify;
-        }
-        callback: ResizeObserverCallback;
-        observe() {
-          callbacks.add(this.callback);
-        }
-        disconnect() {
-          callbacks.delete(this.callback);
-        }
-      }
-    );
+    const callbacks = new Map<ResizeObserverCallback, Set<Element>>();
+    vi.stubGlobal("ResizeObserver", createObserverStub(callbacks));
     mount();
-    scroll(500);
-    const link = screen.getByRole("link", { name: "about" });
+    scroll(1800);
+    const link = screen.getByRole("link", { name: "connect" });
     const list = link.closest("ul") as HTMLElement;
     vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(
       function bounds(this: HTMLElement) {
@@ -296,15 +354,8 @@ describe(PageNavigation, () => {
         );
       }
     );
-    const resize = () =>
-      act(() => {
-        const pending = [...callbacks];
-        for (const notify of pending) {
-          notify([], {} as ResizeObserver);
-        }
-      });
     expect(link.getAttribute("aria-current")).toBe("location");
-    resize();
+    notifyResize(callbacks, list);
     expect(list.scrollTop).toBe(70);
     cleanup();
     expect(callbacks.size).toBe(0);
@@ -522,5 +573,320 @@ describe(PageNavigation, () => {
     expect(document.querySelector("[aria-current]")?.textContent).toContain(
       "about"
     );
+  });
+
+  it("renders nothing when given no navigation items", () => {
+    const view = render(<PageNavigation items={[]} />);
+    expect(view.container.firstChild).toBeNull();
+  });
+
+  it("clears temporary tabindex on pointerdown and blur after navigation", async () => {
+    render(
+      <main>
+        <PageNavigation items={items} />
+        {items.map((section) => (
+          <section id={section.id} key={section.id}>
+            <h2>{section.title}</h2>
+          </section>
+        ))}
+      </main>
+    );
+    flush();
+    scroll(500);
+
+    const main = screen.getByRole("main");
+    const mainFocus = vi.spyOn(main, "focus");
+    fireEvent.click(screen.getByRole("button", { name: "back to top" }));
+    expect(document.activeElement).toBe(main);
+    expect(mainFocus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(main.getAttribute("tabindex")).toBe("-1");
+    fireEvent.pointerDown(
+      screen.getByRole("heading", { level: 2, name: "about" })
+    );
+    expect(main.getAttribute("tabindex")).toBeNull();
+
+    const toggle = screen.getByRole("button", { name: /on this page/u });
+    const triggerScrollIntoView = vi.spyOn(toggle, "scrollIntoView");
+    const heading = screen.getByRole("heading", { level: 2, name: "connect" });
+    const headingFocus = vi.spyOn(heading, "focus");
+    vi.mocked(window.scrollTo).mockClear();
+    fireEvent.click(toggle);
+    expect(triggerScrollIntoView).toHaveBeenCalledWith({
+      behavior: "instant",
+      block: "nearest",
+    });
+    const dialog = screen.getByRole("dialog", { name: "page sections" });
+    fireEvent.click(within(dialog).getByRole("link", { name: "connect" }));
+    await flushMicrotasks();
+    expect(screen.queryByRole("dialog", { name: "page sections" })).toBeNull();
+    expect(window.location.hash).toBe("#connect");
+    expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
+      behavior: "smooth",
+      top: 2000,
+    });
+    expect(document.activeElement).toBe(heading);
+    expect(headingFocus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(heading.getAttribute("tabindex")).toBe("-1");
+    act(() => heading.blur());
+    expect(heading.getAttribute("tabindex")).toBeNull();
+  });
+
+  it("focuses main on back to top except when the open mobile bar fits at the top", async () => {
+    render(
+      <main>
+        <header />
+        <PageNavigation items={items} />
+        {items.map((section) => (
+          <section id={section.id} key={section.id} />
+        ))}
+      </main>
+    );
+    flush();
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 558,
+    });
+    scroll(600);
+
+    const main = screen.getByRole("main");
+    const header = main.querySelector("header");
+    const { desktopNav, mobileNav, toggle } = getNavigationControls();
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(
+      function bounds(this: HTMLElement) {
+        if (this === header) {
+          return new DOMRect(0, 96 - window.scrollY, 390, 404);
+        }
+        if (this === mobileNav) {
+          return new DOMRect(0, 0, 390, 58);
+        }
+        return new DOMRect(
+          0,
+          (this.id === "connect" ? 2400 : 600) - window.scrollY,
+          500,
+          200
+        );
+      }
+    );
+
+    vi.mocked(window.scrollTo).mockClear();
+    fireEvent.click(
+      within(desktopNav).getByRole("button", { name: "back to top" })
+    );
+    expect(document.activeElement).toBe(main);
+    expect(main.getAttribute("tabindex")).toBe("-1");
+    expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
+      behavior: "smooth",
+      top: 0,
+    });
+
+    vi.mocked(window.scrollTo).mockClear();
+    toggle.focus();
+    fireEvent.click(toggle);
+    const dialog = screen.getByRole("dialog", { name: "page sections" });
+    const fittingBackToTop = within(dialog).getByRole("button", {
+      name: "back to top",
+    });
+    fittingBackToTop.focus();
+    fireEvent.click(fittingBackToTop);
+    await flushMicrotasks();
+    expect(screen.queryByRole("dialog", { name: "page sections" })).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+    expect(main.getAttribute("tabindex")).toBeNull();
+    expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
+      behavior: "smooth",
+      top: 0,
+    });
+
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 557,
+    });
+    fireEvent.resize(window);
+    flush();
+    vi.mocked(window.scrollTo).mockClear();
+    fireEvent.click(toggle);
+    const shortDialog = screen.getByRole("dialog", { name: "page sections" });
+    const shortBackToTop = within(shortDialog).getByRole("button", {
+      name: "back to top",
+    });
+    shortBackToTop.focus();
+    fireEvent.click(shortBackToTop);
+    await flushMicrotasks();
+    expect(screen.queryByRole("dialog", { name: "page sections" })).toBeNull();
+    expect(document.activeElement).toBe(main);
+    expect(main.getAttribute("tabindex")).toBe("-1");
+    expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
+      behavior: "smooth",
+      top: 0,
+    });
+  });
+
+  it("transfers navigation focus across responsive breakpoint changes", async () => {
+    const resizeListeners = new Map<ResizeObserverCallback, Set<Element>>();
+    const intersectionListeners = new Map<
+      IntersectionObserverCallback,
+      Set<Element>
+    >();
+    vi.stubGlobal("ResizeObserver", createObserverStub(resizeListeners));
+    vi.stubGlobal(
+      "IntersectionObserver",
+      createObserverStub(intersectionListeners)
+    );
+
+    mount();
+    scroll(500);
+
+    const { desktopNav, mobileNav, setMode, toggle } = getNavigationControls();
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(
+      function bounds(this: HTMLElement) {
+        if (this === mobileNav) {
+          return new DOMRect(0, 0, 390, 58);
+        }
+        return new DOMRect(
+          0,
+          (this.id === "connect" ? 2400 : 600) - window.scrollY,
+          500,
+          200
+        );
+      }
+    );
+    const desktopConnect = within(desktopNav).getByRole("link", {
+      name: "connect",
+    });
+    const desktopConnectFocus = vi.spyOn(desktopConnect, "focus");
+    setMode("desktop");
+    notifyResize(resizeListeners, mobileNav);
+    expect(document.activeElement).toBe(document.body);
+
+    setMode("mobile");
+    notifyResize(resizeListeners, mobileNav);
+    expect(document.activeElement).toBe(document.body);
+    expect(
+      document.documentElement.style.getPropertyValue(
+        "--page-scroll-padding-top"
+      )
+    ).toBe("58px");
+
+    fireEvent.click(toggle);
+    const dialog = screen.getByRole("dialog", { name: "page sections" });
+    within(dialog).getByRole("link", { name: "connect" }).focus();
+    setMode("desktop");
+    notifyResize(resizeListeners, mobileNav);
+    await flushMicrotasks();
+    expect(document.activeElement).toBe(desktopConnect);
+    expect(desktopConnectFocus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(screen.queryByRole("dialog", { name: "page sections" })).toBeNull();
+    expect(
+      document.documentElement.style.getPropertyValue(
+        "--page-scroll-padding-top"
+      )
+    ).toBe("0px");
+
+    setMode("mobile");
+    notifyResize(resizeListeners, mobileNav);
+    expect(document.activeElement).toBe(toggle);
+    expect(
+      document.documentElement.style.getPropertyValue(
+        "--page-scroll-padding-top"
+      )
+    ).toBe("58px");
+
+    scroll(1800);
+    desktopConnectFocus.mockClear();
+    setMode("desktop");
+    notifyResize(resizeListeners, mobileNav);
+    expect(document.activeElement).toBe(desktopConnect);
+    expect(desktopConnectFocus).toHaveBeenCalledWith({ preventScroll: true });
+
+    setMode("mobile");
+    notifyResize(resizeListeners, mobileNav);
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    const openDialog = screen.getByRole("dialog", { name: "page sections" });
+    within(openDialog).getByRole("button", { name: "back to top" }).focus();
+    setMode("desktop");
+    notifyIntersection(intersectionListeners, mobileNav, [false]);
+    await flushMicrotasks();
+    expect(document.activeElement).toBe(
+      within(desktopNav).getByRole("button", { name: "back to top" })
+    );
+    expect(screen.queryByRole("dialog", { name: "page sections" })).toBeNull();
+    expect(intersectionListeners.size).toBe(0);
+
+    cleanup();
+    expect(resizeListeners.size).toBe(0);
+    expect(
+      document.documentElement.style.getPropertyValue(
+        "--page-scroll-padding-top"
+      )
+    ).toBe("");
+  });
+
+  it("closes an offscreen mobile panel without returning focus to the trigger", async () => {
+    const intersectionListeners = new Map<
+      IntersectionObserverCallback,
+      Set<Element>
+    >();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      createObserverStub(intersectionListeners)
+    );
+
+    mount();
+    const { mobileNav, setMode, toggle } = getNavigationControls();
+    setMode("mobile");
+
+    fireEvent.click(toggle);
+    const dialog = screen.getByRole("dialog", { name: "page sections" });
+    within(dialog).getByRole("link", { name: "about" }).focus();
+
+    notifyIntersection(intersectionListeners, mobileNav, [false, true]);
+    expect(screen.getByRole("dialog", { name: "page sections" })).toBeDefined();
+
+    notifyIntersection(intersectionListeners, mobileNav, [true, false]);
+    await flushMicrotasks();
+    expect(screen.queryByRole("dialog", { name: "page sections" })).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+    expect(intersectionListeners.size).toBe(0);
+  });
+
+  it("restores navigation focus on focusout when the active nav hides before resize", async () => {
+    mount();
+    scroll(1800);
+
+    const { desktopNav, setMode, toggle } = getNavigationControls();
+    const desktopAbout = within(desktopNav).getByRole("link", {
+      name: "about",
+    });
+    const desktopConnect = within(desktopNav).getByRole("link", {
+      name: "connect",
+    });
+    const desktopConnectFocus = vi.spyOn(desktopConnect, "focus");
+
+    setMode("desktop");
+    desktopAbout.focus();
+    act(() => desktopAbout.blur());
+    expect(document.activeElement).toBe(document.body);
+
+    desktopAbout.focus();
+    setMode("mobile");
+    act(() => desktopAbout.blur());
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole("dialog", { name: "page sections" })).toBeDefined();
+    act(() => toggle.blur());
+    await flushMicrotasks();
+    expect(screen.getByRole("dialog", { name: "page sections" })).toBeDefined();
+    expect(document.activeElement).toBe(document.body);
+
+    toggle.focus();
+    setMode("desktop");
+    act(() => toggle.blur());
+    await flushMicrotasks();
+    expect(screen.queryByRole("dialog", { name: "page sections" })).toBeNull();
+    expect(document.activeElement).toBe(desktopConnect);
+    expect(desktopConnectFocus).toHaveBeenCalledWith({ preventScroll: true });
   });
 });

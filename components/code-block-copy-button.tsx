@@ -62,7 +62,7 @@ const CodeBlockCopyButton = ({ code }: { code: string }) => {
     <>
       <Button
         aria-label={label}
-        className="bg-muted text-muted-foreground hover:text-foreground absolute top-2.5 right-2.5 flex size-6 items-center justify-center rounded-md shadow-[0_0_0_1px_var(--border)]"
+        className="bg-muted text-muted-foreground hover:text-foreground flex size-[24px] scroll-mt-[18px] items-center justify-center rounded-md shadow-[0_0_0_1px_var(--border)]"
         title={label}
         onClick={() => {
           void copy();
@@ -71,10 +71,10 @@ const CodeBlockCopyButton = ({ code }: { code: string }) => {
         {copied ? (
           <Check
             aria-hidden="true"
-            className="size-3 text-emerald-600 dark:text-emerald-400"
+            className="size-[12px] text-emerald-600 dark:text-emerald-400"
           />
         ) : (
-          <Copy aria-hidden="true" className="size-3" />
+          <Copy aria-hidden="true" className="size-[12px]" />
         )}
       </Button>
       <span aria-live="polite" className="sr-only">

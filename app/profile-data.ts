@@ -7,13 +7,28 @@ type LatencyPreviewRun = Readonly<{
   label: string;
 }>;
 
-type PhotoPreviewRun = Readonly<{
-  kind: "photo";
-  label: string;
-  src: string;
+type PreviewImageSource =
+  | string
+  | Readonly<{
+      dark: string;
+      light: string;
+    }>;
+
+type PreviewImage = Readonly<{
+  alt: string;
+  height: number;
+  maxWidthRem: number;
+  src: PreviewImageSource;
+  width: number;
 }>;
 
-type PreviewRun = LatencyPreviewRun | PhotoPreviewRun;
+type ImagePreviewRun = PreviewImage &
+  Readonly<{
+    kind: "image";
+    label: string;
+  }>;
+
+type PreviewRun = ImagePreviewRun | LatencyPreviewRun;
 
 type TextRun =
   | string
@@ -52,6 +67,7 @@ type FeaturedProject = Readonly<{
   description: readonly string[];
   links: readonly ProjectLink[];
   name: string;
+  preview?: PreviewImage;
   role: string;
 }>;
 
@@ -59,6 +75,7 @@ type CompactProject = Readonly<{
   description: string;
   links: readonly ProjectLink[];
   name: string;
+  preview?: PreviewImage;
 }>;
 
 type ProjectGroup = Readonly<{
@@ -268,6 +285,13 @@ const featuredProjects: readonly FeaturedProject[] = [
       },
     ],
     name: "voomy",
+    preview: {
+      alt: "voomy creator platform card",
+      height: 630,
+      maxWidthRem: 36,
+      src: "https://voomy.tv/opengraph-image?locale=en",
+      width: 1200,
+    },
     role: "independent product",
   },
   {
@@ -298,7 +322,7 @@ const featuredProjects: readonly FeaturedProject[] = [
   },
   {
     description: [
-      "A macOS menu bar alarm written in Rust. A few minutes after I stop it, it asks if I’m awake and rings again if I don’t answer.",
+      "A macOS menu bar alarm written in Rust. Three minutes after I press Stop, it asks “Are you awake?” If I don’t answer within 90 seconds, it rings again.",
     ],
     links: [
       {
@@ -320,6 +344,13 @@ const featuredProjects: readonly FeaturedProject[] = [
       },
     ],
     name: "T3Usage",
+    preview: {
+      alt: "T3Usage macOS menu bar popover",
+      height: 786,
+      maxWidthRem: 36,
+      src: "https://raw.githubusercontent.com/hu553in/t3-usage/main/assets/screenshots/popover.svg",
+      width: 1158,
+    },
     role: "macOS app",
   },
 ];
@@ -382,6 +413,17 @@ const projectGroups: readonly ProjectGroup[] = [
           },
         ],
         name: "ASCII profile card",
+        preview: {
+          alt: "ASCII profile card",
+          height: 672,
+          maxWidthRem: 37,
+          src: {
+            dark: "https://raw.githubusercontent.com/hu553in/hu553in/ascii-profile-card-output/dark_mode.svg",
+            light:
+              "https://raw.githubusercontent.com/hu553in/hu553in/ascii-profile-card-output/light_mode.svg",
+          },
+          width: 1195,
+        },
       },
       {
         description:
@@ -500,7 +542,15 @@ const interests = [
   },
   {
     content: [
-      { kind: "photo", label: "Borya the Welsh Corgi", src: "/borya.jpg" },
+      {
+        alt: "Borya the Welsh Corgi",
+        height: 960,
+        kind: "image",
+        label: "Borya the Welsh Corgi",
+        maxWidthRem: 15,
+        src: "/borya.jpg",
+        width: 720,
+      },
       ", voomy’s third founder.",
     ] satisfies RichText,
     id: "borya",
@@ -589,7 +639,9 @@ export {
 };
 export type {
   ConnectKind,
+  ImagePreviewRun,
   LatencyPreviewRun,
+  PreviewImageSource,
   PreviewRun,
   RichText,
   SkillGroup,

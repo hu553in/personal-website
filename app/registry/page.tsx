@@ -63,7 +63,7 @@ const RegistryPage = () => (
       titlePosition="after-home-link"
     />
 
-    <Separator />
+    <Separator className="@sidebar/page:block hidden" />
 
     {registryItems.map((item, index) => (
       <Fragment key={item.id}>

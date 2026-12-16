@@ -80,11 +80,43 @@ const personJsonLd = {
   },
 };
 
+const projectMetaItems = (
+  project:
+    | (typeof featuredProjects)[number]
+    | (typeof projectGroups)[number]["items"][number]
+) => [
+  ...project.links.map((link) => ({
+    ariaLabel: `${project.name} ${link.label}`,
+    ...link,
+  })),
+  ...(project.preview
+    ? [
+        {
+          content: (
+            <InlinePreviewTrigger
+              ariaLabel={`${project.name} preview`}
+              preview={{ ...project.preview, kind: "image", label: "preview" }}
+              variant="quiet"
+            />
+          ),
+          label: "preview",
+        },
+      ]
+    : []),
+];
+
+const leadingPunctuationPattern = /^[.,;:!?]/u;
+
 const RichTextContent = ({ runs }: Readonly<{ runs: RichText }>) => (
   <>
-    {runs.map((run) => {
+    {runs.map((run, index) => {
       if (typeof run === "string") {
-        return <Fragment key={run}>{run}</Fragment>;
+        const previous = runs[index - 1];
+        const text =
+          typeof previous === "object" && "kind" in previous
+            ? run.replace(leadingPunctuationPattern, "")
+            : run;
+        return text ? <Fragment key={run}>{text}</Fragment> : null;
       }
 
       if ("href" in run) {
@@ -96,7 +128,20 @@ const RichTextContent = ({ runs }: Readonly<{ runs: RichText }>) => (
       }
 
       if ("kind" in run) {
-        return <InlinePreviewTrigger key={run.label} preview={run} />;
+        const next = runs[index + 1];
+        const trailing =
+          typeof next === "string"
+            ? leadingPunctuationPattern.exec(next)?.[0]
+            : undefined;
+        return (
+          <Fragment key={run.label}>
+            <InlinePreviewTrigger
+              preview={run}
+              {...(trailing ? { trailing } : {})}
+            />
+            {trailing ? <span className="sr-only">{trailing}</span> : null}
+          </Fragment>
+        );
       }
 
       return <em key={run.emphasis}>{run.emphasis}</em>;
@@ -113,22 +158,26 @@ const Home = () => (
     />
     <Page footer={<PageFooter markdownHref="/index.md" />}>
       <PageHeader leading={<HeroMedia />} title={identity.name}>
-        <p className="text-muted-foreground text-[15px] leading-snug font-medium">
-          <span className="text-foreground">{identity.handle}</span>
-          <span aria-hidden="true" className="mx-2">
-            ·
-          </span>
-          {identity.role}
-          <span aria-hidden="true" className="mx-2 max-[30rem]:hidden">
-            ·
-          </span>
-          <span className="max-[30rem]:block">{identity.specialization}</span>
-        </p>
+        <div className="@container">
+          <p className="text-muted-foreground text-[15px] leading-snug font-medium">
+            <span className="text-foreground">{identity.handle}</span>
+            <span aria-hidden="true" className="mx-[8px]">
+              ·
+            </span>
+            {identity.role}
+            <span aria-hidden="true" className="mx-[8px] @max-[432px]:hidden">
+              ·
+            </span>
+            <span className="@max-[432px]:block">
+              {identity.specialization}
+            </span>
+          </p>
+        </div>
       </PageHeader>
 
       <PageNavigation items={homeNavigationItems} />
 
-      <Separator />
+      <Separator className="@sidebar/page:block hidden" />
 
       <Section {...homeSections.about}>
         <div className="flex flex-col gap-3">
@@ -170,7 +219,7 @@ const Home = () => (
         <div className="flex flex-col gap-4">
           {volunteer.map((entry) => (
             <ExperienceEntry key={entry.title} entry={entry}>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2.5">
                 {entry.description.map((paragraph) => (
                   <BodyText key={paragraph[0]}>
                     <RichTextContent runs={paragraph} />
@@ -200,14 +249,11 @@ const Home = () => (
                   <MetaLine
                     items={[
                       { label: project.role },
-                      ...project.links.map((link) => ({
-                        ariaLabel: `${project.name} ${link.label}`,
-                        ...link,
-                      })),
+                      ...projectMetaItems(project),
                     ]}
                   />
                 </div>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-2.5">
                   {project.description.map((paragraph) => (
                     <BodyText key={paragraph}>{paragraph}</BodyText>
                   ))}
@@ -220,17 +266,15 @@ const Home = () => (
               <h3 className="mono-meta">{group.label}</h3>
               <div className="flex flex-col gap-2.5">
                 {group.items.map((project) => (
-                  <div key={project.name} className="flex flex-col gap-0.5">
-                    <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1">
+                  <div
+                    key={project.name}
+                    className="flex flex-col gap-1 sm:gap-0.5"
+                  >
+                    <div className="flex flex-col items-start gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2">
                       <h4 className="text-[15px] font-medium">
                         {project.name}
                       </h4>
-                      <MetaLine
-                        items={project.links.map((link) => ({
-                          ariaLabel: `${project.name} ${link.label}`,
-                          ...link,
-                        }))}
-                      />
+                      <MetaLine items={projectMetaItems(project)} />
                     </div>
                     <BodyText>{project.description}</BodyText>
                   </div>
@@ -274,7 +318,7 @@ const Home = () => (
             <li key={interest.id} className="flex items-baseline gap-3">
               <span
                 aria-hidden="true"
-                className="mono-meta w-5 shrink-0 tabular-nums"
+                className="mono-meta w-[20px] shrink-0 tabular-nums"
               >
                 {String(index + 1).padStart(2, "0")}
               </span>
@@ -298,11 +342,11 @@ const Home = () => (
               <li key={link.href}>
                 <Link
                   aria-label={`${connectLabels[link.kind]} ${link.label}`}
-                  className="text-muted-foreground flex items-center gap-2 text-[15px]"
+                  className="text-muted-foreground flex items-center gap-[8px] text-[15px]"
                   href={link.href}
                   variant="quiet"
                 >
-                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  <Icon aria-hidden="true" className="size-[16px] shrink-0" />
                   {link.label}
                 </Link>
               </li>

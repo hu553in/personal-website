@@ -96,10 +96,13 @@ const ThemeToggle = () => {
       onPointerEnter={preloadThemeTransitionMask}
       className={iconButtonClassName}
     >
-      <FaMoon aria-hidden="true" className="size-4 shrink-0 dark:hidden" />
-      <FaSun aria-hidden="true" className="hidden size-4 shrink-0 dark:block" />
+      <FaMoon aria-hidden="true" className="size-[16px] shrink-0 dark:hidden" />
+      <FaSun
+        aria-hidden="true"
+        className="hidden size-[16px] shrink-0 dark:block"
+      />
     </Button>
   );
 };
 
-export { ThemePreferences, ThemeToggle };
+export { colorScheme, ThemePreferences, ThemeToggle };

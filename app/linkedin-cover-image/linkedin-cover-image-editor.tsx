@@ -182,95 +182,100 @@ const LinkedInCoverImageEditor = () => {
       <Section title="preview">
         <figure
           aria-label={`LinkedIn cover image preview at ${coverImageAriaDimensions}`}
-          className="w-full overflow-hidden ring-1 ring-black/10 ring-inset dark:ring-white/10"
-          style={{
-            aspectRatio: `${coverImageSize.width} / ${coverImageSize.height}`,
-            viewTransitionName: "linkedin-preview",
-          }}
+          className="w-full overflow-hidden border border-black/10 dark:border-white/10"
+          style={{ viewTransitionName: "linkedin-preview" }}
         >
-          <svg
-            aria-hidden="true"
-            className="block size-full"
-            preserveAspectRatio="xMinYMin meet"
-            viewBox={`0 0 ${String(coverImageSize.width)} ${String(coverImageSize.height)}`}
+          <div
+            className="w-full"
+            style={{
+              aspectRatio: `${coverImageSize.width} / ${coverImageSize.height}`,
+            }}
           >
-            <foreignObject
-              height={coverImageSize.height}
-              width={coverImageSize.width}
+            <svg
+              aria-hidden="true"
+              className="block size-full"
+              preserveAspectRatio="xMinYMin meet"
+              viewBox={`0 0 ${String(coverImageSize.width)} ${String(coverImageSize.height)}`}
             >
-              <div
-                ref={coverImageRef}
-                className={cn(
-                  "relative isolate flex overflow-hidden bg-[#080808] text-[#fafaf8] antialiased",
-                  coverPaddingClassName
-                )}
-                style={{
-                  background:
-                    "linear-gradient(61deg, #171717 0%, #171717 31%, transparent 31.08%), linear-gradient(112deg, #141414 0%, #0a0a0a 46%, #050505 100%)",
-                  height: coverImageSize.height,
-                  width: coverImageSize.width,
-                }}
+              <foreignObject
+                height={coverImageSize.height}
+                width={coverImageSize.width}
               >
                 <div
+                  ref={coverImageRef}
                   className={cn(
-                    "z-20 mx-auto my-auto flex w-fit max-w-full min-w-0 flex-col",
-                    coverGroupGapClassName
+                    "flex overflow-hidden bg-[#080808] text-[#fafaf8] antialiased",
+                    coverPaddingClassName
                   )}
+                  style={{
+                    background:
+                      "linear-gradient(61deg, #171717 0%, #171717 31%, transparent 31.08%), linear-gradient(112deg, #141414 0%, #0a0a0a 46%, #050505 100%)",
+                    height: coverImageSize.height,
+                    width: coverImageSize.width,
+                  }}
                 >
                   <div
                     className={cn(
-                      "flex flex-col text-[#fafaf8]",
-                      coverHeadingGapClassName
+                      "mx-auto my-auto flex w-fit max-w-full min-w-0 flex-col",
+                      coverGroupGapClassName
                     )}
                   >
-                    <p className="max-w-full font-[Exposure,'Arial_Narrow',Arial,sans-serif] text-[70px] leading-[0.96] font-medium tracking-[-0.028em] text-balance whitespace-nowrap [font-optical-sizing:auto]">
-                      {copy.role}
-                    </p>
+                    <div
+                      className={cn(
+                        "flex flex-col text-[#fafaf8]",
+                        coverHeadingGapClassName
+                      )}
+                    >
+                      <p className="max-w-full font-[Exposure,'Arial_Narrow',Arial,sans-serif] text-[70px] leading-[0.96] font-medium tracking-[-0.028em] text-balance whitespace-nowrap [font-optical-sizing:auto]">
+                        {copy.role}
+                      </p>
 
-                    <p className="max-w-full font-[Exposure,'Arial_Narrow',Arial,sans-serif] text-[59px] leading-[0.98] font-medium tracking-[-0.026em] text-balance whitespace-nowrap [font-optical-sizing:auto]">
-                      {copy.specialty}
+                      <p className="max-w-full font-[Exposure,'Arial_Narrow',Arial,sans-serif] text-[59px] leading-[0.98] font-medium tracking-[-0.026em] text-balance whitespace-nowrap [font-optical-sizing:auto]">
+                        {copy.specialty}
+                      </p>
+                    </div>
+
+                    <div
+                      className={cn(
+                        "flex flex-col text-[#d4d4d1]",
+                        coverDetailsGapClassName
+                      )}
+                    >
+                      <p className="max-w-full text-[24px] leading-[1.2] font-medium whitespace-nowrap">
+                        {copy.expertise}
+                      </p>
+                      <p className="max-w-full text-[24px] leading-[1.2] font-medium whitespace-nowrap">
+                        {copy.stack}
+                      </p>
+                    </div>
+
+                    <p className="max-w-full text-[24px] leading-[1.2] font-medium whitespace-nowrap text-[#fafaf8]">
+                      {copy.website}
                     </p>
                   </div>
-
-                  <div
-                    className={cn(
-                      "flex flex-col text-[#d4d4d1]",
-                      coverDetailsGapClassName
-                    )}
-                  >
-                    <p className="max-w-full text-[24px] leading-[1.2] font-medium whitespace-nowrap">
-                      {copy.expertise}
-                    </p>
-                    <p className="max-w-full text-[24px] leading-[1.2] font-medium whitespace-nowrap">
-                      {copy.stack}
-                    </p>
-                  </div>
-
-                  <p className="max-w-full text-[24px] leading-[1.2] font-medium whitespace-nowrap text-[#fafaf8]">
-                    {copy.website}
-                  </p>
                 </div>
-              </div>
-            </foreignObject>
-          </svg>
+              </foreignObject>
+            </svg>
+          </div>
         </figure>
 
-        <ImageDownloadLinks
-          width={coverImageSize.width}
-          height={coverImageSize.height}
-          items={exportScales.map((scale) => ({
-            disabled: rendering,
-            label: `download ${String(scale)}x`,
-            onClick: () => downloadPng(scale),
-          }))}
-        />
-
-        <output
-          aria-live="polite"
-          className={cn("mono-meta", exportStatus ? undefined : "sr-only")}
-        >
-          {exportStatus}
-        </output>
+        <div className="relative">
+          <ImageDownloadLinks
+            width={coverImageSize.width}
+            height={coverImageSize.height}
+            items={exportScales.map((scale) => ({
+              disabled: rendering,
+              label: `download ${String(scale)}x`,
+              onClick: () => downloadPng(scale),
+            }))}
+          />
+          <output
+            aria-live="polite"
+            className="mono-meta absolute top-full left-0 mt-[2px] leading-snug"
+          >
+            {exportStatus}
+          </output>
+        </div>
       </Section>
 
       <Separator />

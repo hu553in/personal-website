@@ -84,7 +84,7 @@ describe("LinkedIn cover image editor", () => {
     expect(viewport?.getAttribute("viewBox")).toBe("0 0 1584 396");
     expect(coverImage?.getAttribute("style")).toContain("height: 396px");
     expect(coverImage?.getAttribute("style")).toContain("width: 1584px");
-    expect(preview.style.aspectRatio).toBe("1584 / 396");
+    expect(viewport?.parentElement?.style.aspectRatio).toBe("1584 / 396");
   });
 
   it.each([
@@ -135,12 +135,19 @@ describe("LinkedIn cover image editor", () => {
     const download1x = screen.getByRole("button", { name: "download 1x" });
     const download2x = screen.getByRole("button", { name: "download 2x" });
 
+    download2x.focus();
     fireEvent.click(download2x);
 
     await screen.findByText("Preparing 2x PNG…");
     expect(audio.play).not.toHaveBeenCalled();
-    expect((download1x as HTMLButtonElement).disabled).toBeTruthy();
-    expect((download2x as HTMLButtonElement).disabled).toBeTruthy();
+    expect(download1x.getAttribute("aria-disabled")).toBe("true");
+    expect(download2x.getAttribute("aria-disabled")).toBe("true");
+    expect(download1x.dataset["disabled"]).toBe("");
+    expect(download2x.dataset["disabled"]).toBe("");
+    expect(document.activeElement).toBe(download2x);
+    fireEvent.click(download1x);
+    fireEvent.click(download2x);
+    expect(screenshotMock.domToPng).toHaveBeenCalledOnce();
     expect(
       (screen.getByLabelText("role") as HTMLInputElement).disabled
     ).toBeTruthy();
@@ -152,8 +159,11 @@ describe("LinkedIn cover image editor", () => {
 
     await screen.findByText("Downloaded 2x PNG.");
     expect(audio.play).toHaveBeenCalledExactlyOnceWith("success");
-    expect((download1x as HTMLButtonElement).disabled).toBeFalsy();
-    expect((download2x as HTMLButtonElement).disabled).toBeFalsy();
+    expect(download1x.getAttribute("aria-disabled")).toBeNull();
+    expect(download2x.getAttribute("aria-disabled")).toBeNull();
+    expect(download1x.dataset["disabled"]).toBeUndefined();
+    expect(download2x.dataset["disabled"]).toBeUndefined();
+    expect(document.activeElement).toBe(download2x);
     expect(
       (screen.getByLabelText("role") as HTMLInputElement).disabled
     ).toBeFalsy();
@@ -188,12 +198,12 @@ describe("LinkedIn cover image editor", () => {
     ).resolves.toBeDefined();
     expect(audio.play).not.toHaveBeenCalled();
     expect(
-      (
-        screen.getByRole("button", {
+      screen
+        .getByRole("button", {
           name: "download 1x",
-        }) as HTMLButtonElement
-      ).disabled
-    ).toBeFalsy();
+        })
+        .getAttribute("aria-disabled")
+    ).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "download 1x" }));
 

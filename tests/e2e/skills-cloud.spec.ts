@@ -1,6 +1,25 @@
 import type { Locator, Page } from "playwright/test";
 import { expect, test } from "playwright/test";
 
+const relativeLuminance = ([r, g, b]: readonly [number, number, number]) => {
+  const [nr, ng, nb] = [r, g, b].map((value) => {
+    const normalized = value / 255;
+    return normalized <= 0.04045
+      ? normalized / 12.92
+      : ((normalized + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * nr + 0.7152 * ng + 0.0722 * nb;
+};
+
+const contrastRatio = (
+  foreground: readonly [number, number, number],
+  background: readonly [number, number, number]
+) => {
+  const l1 = relativeLuminance(foreground);
+  const l2 = relativeLuminance(background);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+};
+
 const textColor = (word: Locator) =>
   word.evaluate((el) => getComputedStyle(el).color);
 
@@ -84,6 +103,74 @@ test("hovering a category temporarily replaces a pinned comparison", async ({
   expect(await textColor(word)).toBe(plain);
   await page.mouse.up();
   await expect(backend).toHaveAttribute("aria-pressed", "true");
+});
+
+test("faded skill buttons maintain WCAG AA contrast in light and dark themes and stable filter heights", async ({
+  page,
+}) => {
+  const section = page.locator("#skills");
+  const messaging = section.getByRole("button", {
+    exact: true,
+    name: "messaging",
+  });
+  await messaging.click();
+  await expect(messaging).toHaveAttribute("aria-pressed", "true");
+
+  const measureFadedContrast = async (scheme: "dark" | "light") => {
+    await page.emulateMedia({ colorScheme: scheme });
+    const colors = await section.evaluate((root) => {
+      const fadedWord = root.querySelector<HTMLElement>(
+        'button[data-emphasis="faded"] > span'
+      );
+      if (!fadedWord) {
+        throw new Error("Missing faded skill word");
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = 1;
+      canvas.height = 1;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) {
+        throw new Error("Missing 2D canvas context");
+      }
+      const rawBackground = getComputedStyle(
+        document.documentElement
+      ).backgroundColor;
+      const rawForeground = getComputedStyle(fadedWord).color;
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = rawBackground;
+      context.fillRect(0, 0, 1, 1);
+      const [br = 0, bg = 0, bb = 0] = context.getImageData(0, 0, 1, 1).data;
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = rawBackground;
+      context.fillRect(0, 0, 1, 1);
+      context.fillStyle = rawForeground;
+      context.fillRect(0, 0, 1, 1);
+      const [fr = 0, fg = 0, fb = 0] = context.getImageData(0, 0, 1, 1).data;
+      return {
+        background: [br, bg, bb] as const,
+        foreground: [fr, fg, fb] as const,
+      };
+    });
+    return contrastRatio(colors.foreground, colors.background);
+  };
+
+  expect(
+    await measureFadedContrast("light"),
+    "light faded skill contrast"
+  ).toBeGreaterThanOrEqual(4.5);
+  expect(
+    await measureFadedContrast("dark"),
+    "dark faded skill contrast"
+  ).toBeGreaterThanOrEqual(4.5);
+
+  await page.setViewportSize({ height: 780, width: 320 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  const filterHeight = await messaging.evaluate(
+    (el) => el.getBoundingClientRect().height
+  );
+  expect(filterHeight).toBeLessThanOrEqual(40);
 });
 
 test("Escape dismisses an open preview before clearing a pinned skill category", async ({
