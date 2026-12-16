@@ -15,7 +15,7 @@
 
 @theme inline {
   --font-sans: OpenRunde, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: OpenMono, ui-monospace, monospace;
 
   --container-sidebar: 69rem;
 
@@ -55,9 +55,20 @@
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/JetBrainsMono-Variable.woff2") format("woff2");
-  font-weight: 100 800;
+  font-family: OpenMono;
+  src: url("/fonts/OpenMono-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: OpenMono;
+  src: url("/fonts/OpenMono-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
   font-display: swap;
 }
 

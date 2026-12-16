@@ -50,11 +50,11 @@ Three faces, each with one job (`app/globals.css`):
 - Exposure, static instance at `EXPO -10`, weight 400–500: the page title, the Open Graph title
   line, and the LinkedIn cover headings.
 - OpenRunde, 400 and 500: body text and all other headings.
-- JetBrains Mono: the metadata register. Navigation, roles, periods, metadata and action link labels
-  (entry links, download actions, footer document links), form labels, status output, and code all
-  use `mono-meta` or `font-mono`.
+- OpenMono, 400 and 500: the metadata register. Navigation, roles, periods, metadata and action link
+  labels (entry links, download actions, footer document links), form labels, status output, and
+  code all use `mono-meta` or `font-mono`.
 
-All four `@font-face` declarations use `font-display: swap`.
+All five `@font-face` declarations use `font-display: swap`.
 
 Page titles use 26px below `sm` and 48px from `sm` up, both with a line height of 1.2. Entry titles
 and body text use 15px. Entry titles use `font-medium` and body text uses regular weight with

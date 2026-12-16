@@ -527,7 +527,7 @@ const drawAsciiPixels = (
     context.clearRect(0, 0, cssWidth, cssHeight);
   }
 
-  context.font = `500 ${fontSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+  context.font = `500 ${fontSize.toFixed(1)}px OpenMono, ui-monospace, monospace`;
   context.textAlign = "center";
   context.textBaseline = "middle";
 
