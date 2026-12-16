@@ -42,8 +42,7 @@ const codeRegistry = {
   description: "A shadcn registry for sharing reusable code across projects.",
   githubHref: "https://github.com/hu553in/personal-website/tree/main/registry",
   href: "/registry",
-  licenseHref:
-    "https://github.com/hu553in/personal-website/blob/main/registry/LICENSE",
+  licenseHref: "https://github.com/hu553in/personal-website/blob/main/LICENSE",
   title: "shadcn registry",
 } as const;
 

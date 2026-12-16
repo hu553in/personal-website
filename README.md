@@ -92,7 +92,7 @@ For a manual deployment from an authenticated checkout, run `bun ci` and then `b
 - [Markdown version](https://hu553in.dev/index.md)
 - [shadcn registry](https://hu553in.dev/registry)
 - [shadcn registry Markdown version](https://hu553in.dev/registry.md)
-- [shadcn registry MIT license](registry/LICENSE)
+- [MIT license](LICENSE)
 - [LinkedIn cover image](https://hu553in.dev/linkedin-cover-image)
 - [Open Graph image](https://hu553in.dev/open-graph-image)
 - [LLMs index](https://hu553in.dev/llms.txt)
