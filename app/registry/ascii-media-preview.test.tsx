@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as sounds from "@/lib/sounds";
 
-import type { AsciiMediaVariantKey } from "./ascii-media-documentation";
+import type { AsciiMediaPresetKey } from "./ascii-media-documentation";
 import {
   asciiMediaDocumentation,
   formatAsciiMediaUsage,
@@ -16,26 +16,13 @@ const installBlock = (
   <pre data-testid="install-code">{asciiMediaDocumentation.installCommand}</pre>
 );
 
-const usageBlocks: Readonly<Record<AsciiMediaVariantKey, React.ReactNode>> = {
-  "adaptive:dark": (
-    <pre data-testid="usage-code">
-      {formatAsciiMediaUsage("adaptive", "dark")}
-    </pre>
+const usageBlocks: Readonly<Record<AsciiMediaPresetKey, React.ReactNode>> = {
+  adaptive: (
+    <pre data-testid="usage-code">{formatAsciiMediaUsage("adaptive")}</pre>
   ),
-  "adaptive:same": (
-    <pre data-testid="usage-code">
-      {formatAsciiMediaUsage("adaptive", "same")}
-    </pre>
-  ),
-  "no-box:dark": (
-    <pre data-testid="usage-code">
-      {formatAsciiMediaUsage("no-box", "dark")}
-    </pre>
-  ),
-  "no-box:same": (
-    <pre data-testid="usage-code">
-      {formatAsciiMediaUsage("no-box", "same")}
-    </pre>
+  dark: <pre data-testid="usage-code">{formatAsciiMediaUsage("dark")}</pre>,
+  "no-box": (
+    <pre data-testid="usage-code">{formatAsciiMediaUsage("no-box")}</pre>
   ),
 };
 
@@ -75,7 +62,7 @@ describe(AsciiMediaPreview, () => {
     vi.restoreAllMocks();
   });
 
-  it("defaults to install, preserves active tab on option changes, links source, and updates usage code live", () => {
+  it("starts pinned on adaptive, updates usage code across the three presets, and preserves active tab", () => {
     render(
       <AsciiMediaPreview
         installBlock={installBlock}
@@ -86,53 +73,54 @@ describe(AsciiMediaPreview, () => {
     const installTab = screen.getByRole("tab", { name: "install" });
     const useTab = screen.getByRole("tab", { name: "use" });
     const sourceLink = screen.getByRole("link", { name: "ASCII media source" });
-    const modeGroup = screen.getByRole("radiogroup", { name: "mode" });
-    const fullFrameGroup = screen.getByRole("radiogroup", {
-      name: "full frame",
+    const asciiToggle = screen.getByRole("button", { name: "ASCII mode" });
+    const presetGroup = screen.getByRole("group", {
+      name: "ASCII preview presets",
     });
-    const adaptive = screen.getByRole("radio", { name: "adaptive" });
-    const noBox = screen.getByRole("radio", { name: "no-box" });
-    const matchMode = screen.getByRole("radio", { name: "match mode" });
-    const dark = screen.getByRole("radio", { name: "dark" });
+    const adaptive = screen.getByRole("button", { name: "adaptive" });
+    const noBox = screen.getByRole("button", { name: "no-box" });
+    const dark = screen.getByRole("button", { name: "dark" });
 
-    expect(modeGroup.contains(adaptive)).toBeTruthy();
-    expect(fullFrameGroup.contains(dark)).toBeTruthy();
+    expect(presetGroup.contains(adaptive)).toBeTruthy();
+    expect(presetGroup.contains(noBox)).toBeTruthy();
+    expect(presetGroup.contains(dark)).toBeTruthy();
     expect(installTab.getAttribute("aria-selected")).toBe("true");
     expect(useTab.getAttribute("aria-selected")).toBe("false");
     expect(sourceLink.getAttribute("href")).toBe(
       asciiMediaDocumentation.sourceHref
     );
-    expect(adaptive.getAttribute("aria-checked")).toBe("true");
-    expect(matchMode.getAttribute("aria-checked")).toBe("true");
-    expect(adaptive.closest("label")?.dataset["cuelumeSelect"]).toBe("");
-    expect(adaptive.dataset["cuelumeSelect"]).toBeUndefined();
+    expect(asciiToggle.getAttribute("aria-pressed")).toBe("true");
+    expect(adaptive.getAttribute("aria-pressed")).toBe("true");
+    expect(noBox.getAttribute("aria-pressed")).toBe("false");
+    expect(dark.getAttribute("aria-pressed")).toBe("false");
+    expect(adaptive.dataset["cuelumeSelect"]).toBe("");
+    expect(screen.queryByRole("status")).toBeNull();
 
     fireEvent.click(noBox);
     expect(installTab.getAttribute("aria-selected")).toBe("true");
-    expect(noBox.getAttribute("aria-checked")).toBe("true");
+    expect(noBox.getAttribute("aria-pressed")).toBe("true");
+    expect(adaptive.getAttribute("aria-pressed")).toBe("false");
+    expect(asciiToggle.getAttribute("aria-pressed")).toBe("true");
 
     fireEvent.click(useTab);
     expect(useTab.getAttribute("aria-selected")).toBe("true");
-
     expect(getUsageCode()).toContain('mode="no-box"');
     expect(getUsageCode()).toContain('fullBackground="same"');
+    expect(getUsageCode()).toMatch(/^\s*defaultPinned\s*$/mu);
 
     fireEvent.click(dark);
-    expect(dark.getAttribute("aria-checked")).toBe("true");
-    expect(matchMode.getAttribute("aria-checked")).toBe("false");
+    expect(dark.getAttribute("aria-pressed")).toBe("true");
+    expect(noBox.getAttribute("aria-pressed")).toBe("false");
     expect(getUsageCode()).toContain('mode="no-box"');
     expect(getUsageCode()).toContain('fullBackground="dark"');
 
     fireEvent.click(adaptive);
-    expect(getUsageCode()).toContain('mode="adaptive"');
-    expect(getUsageCode()).toContain('fullBackground="dark"');
-
-    fireEvent.click(matchMode);
+    expect(adaptive.getAttribute("aria-pressed")).toBe("true");
     expect(getUsageCode()).toContain('mode="adaptive"');
     expect(getUsageCode()).toContain('fullBackground="same"');
   });
 
-  it("shows contextual hints when a setting change is hidden by current ASCII state", () => {
+  it("syncs preset deselection and in-frame ASCII toggle without losing the active preset", () => {
     render(
       <AsciiMediaPreview
         installBlock={installBlock}
@@ -140,33 +128,35 @@ describe(AsciiMediaPreview, () => {
       />
     );
 
-    const status = screen.getByRole("status");
     const asciiToggle = screen.getByRole("button", { name: "ASCII mode" });
-    const adaptive = screen.getByRole("radio", { name: "adaptive" });
-    const noBox = screen.getByRole("radio", { name: "no-box" });
-    const matchMode = screen.getByRole("radio", { name: "match mode" });
-    const dark = screen.getByRole("radio", { name: "dark" });
+    const adaptive = screen.getByRole("button", { name: "adaptive" });
+    const dark = screen.getByRole("button", { name: "dark" });
 
-    expect(status.textContent).toBe("");
-
+    fireEvent.click(screen.getByRole("tab", { name: "use" }));
     fireEvent.click(dark);
-    expect(status.textContent).toBe("Press ASCII for the full frame.");
+    expect(dark.getAttribute("aria-pressed")).toBe("true");
 
+    // Clicking the active preset deselects it and unpins full-frame ASCII.
+    fireEvent.click(dark);
+    expect(asciiToggle.getAttribute("aria-pressed")).toBe("false");
+    expect(dark.getAttribute("aria-pressed")).toBe("false");
+    expect(adaptive.getAttribute("aria-pressed")).toBe("false");
+    expect(getUsageCode()).toContain('fullBackground="dark"');
+
+    // Re-pinning via the in-frame ASCII toggle restores the remembered preset.
     fireEvent.click(asciiToggle);
     expect(asciiToggle.getAttribute("aria-pressed")).toBe("true");
-    expect(status.textContent).toBe("");
+    expect(dark.getAttribute("aria-pressed")).toBe("true");
 
-    fireEvent.click(noBox);
-    expect(status.textContent).toBe("Choose match mode to see changes.");
-
-    fireEvent.click(matchMode);
-    expect(status.textContent).toBe("");
-
-    fireEvent.click(adaptive);
-    expect(status.textContent).toBe("");
+    // Unpinning via the in-frame ASCII toggle clears preset selection; any preset click re-pins.
+    fireEvent.click(asciiToggle);
+    expect(dark.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(dark);
+    expect(asciiToggle.getAttribute("aria-pressed")).toBe("true");
+    expect(dark.getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("omits the ASCII hint when canvas is unavailable", () => {
+  it("handles unavailable canvas gracefully while still updating usage code", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     render(
       <AsciiMediaPreview
@@ -176,11 +166,17 @@ describe(AsciiMediaPreview, () => {
     );
 
     expect(screen.queryByRole("button", { name: "ASCII mode" })).toBeNull();
-    fireEvent.click(screen.getByRole("radio", { name: "dark" }));
-    expect(screen.getByRole("status").textContent).toBe("");
+    const adaptive = screen.getByRole("button", { name: "adaptive" });
+    const dark = screen.getByRole("button", { name: "dark" });
+    expect(adaptive.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(screen.getByRole("tab", { name: "use" }));
+    fireEvent.click(dark);
+    expect(dark.getAttribute("aria-pressed")).toBe("false");
+    expect(getUsageCode()).toContain('fullBackground="dark"');
   });
 
-  it("plays select cues on arrow-key navigation across ASCII radios and code tabs", () => {
+  it("supports roving focus across presets and plays select cues on arrow-key code tab navigation", () => {
     const playSpy = vi.spyOn(sounds, "play").mockImplementation(() => {});
     render(
       <AsciiMediaPreview
@@ -189,13 +185,13 @@ describe(AsciiMediaPreview, () => {
       />
     );
 
-    const adaptive = screen.getByRole("radio", { name: "adaptive" });
+    const adaptive = screen.getByRole("button", { name: "adaptive" });
+    const noBox = screen.getByRole("button", { name: "no-box" });
     adaptive.focus();
     fireEvent.keyDown(adaptive, { key: "ArrowRight" });
-    expect(playSpy).toHaveBeenCalledWith("select", {
-      direction: "forward",
-      input: "keyboard",
-    });
+    expect(document.activeElement).toBe(noBox);
+    expect(adaptive.getAttribute("aria-pressed")).toBe("true");
+    expect(noBox.getAttribute("aria-pressed")).toBe("false");
 
     playSpy.mockClear();
     const installTab = screen.getByRole("tab", { name: "install" });

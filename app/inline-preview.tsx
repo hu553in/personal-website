@@ -375,7 +375,7 @@ const ListPreview = ({
   const linkFocusProps = usePopoverLinkFocus(triggerRef);
 
   return (
-    <div className="flex flex-col gap-3 px-3 py-2.5">
+    <div className="flex flex-col gap-4 px-3 py-2.5">
       {preview.groups.map((group) => (
         <div className="flex flex-col gap-1.5" key={group.label}>
           <p className="text-muted-foreground font-mono text-[11px] leading-snug">
@@ -390,7 +390,7 @@ const ListPreview = ({
               >
                 <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
                   <Link
-                    className="text-foreground/75 scroll-my-[max(6px,0.375rem)] text-[13px] leading-snug"
+                    className="text-foreground/90 decoration-muted-foreground/80 dark:decoration-muted-foreground/60 scroll-my-[max(6px,0.375rem)] text-[13px] leading-snug underline-offset-[3px]"
                     href={item.href}
                     {...linkFocusProps}
                   >

@@ -382,7 +382,8 @@ describe(AsciiMedia, () => {
         onPinnedChange={onPinnedChange}
         src="/sample.webp"
         width={600}
-      />
+      />,
+      { reactStrictMode: true }
     );
 
     expect(screen.queryByRole("button", { name: "ASCII mode" })).toBeNull();
@@ -474,5 +475,82 @@ describe(AsciiMedia, () => {
     canvasMock.resetMetrics();
     fireEvent.seeked(video);
     expect(canvasMock.sampledSources.at(-1)).toBe("VIDEO");
+  });
+
+  it("supports controlled pinned state and notifies onPinnedChange without overriding external control", () => {
+    const onPinnedChange = vi.fn();
+    const { container, rerender } = render(
+      <AsciiMedia
+        alt="Controlled art"
+        height={300}
+        onPinnedChange={onPinnedChange}
+        pinned
+        src="/controlled.webp"
+        width={600}
+      />
+    );
+    const root = container.firstElementChild as HTMLDivElement;
+    const canvas = container.querySelector("canvas") as HTMLCanvasElement;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(
+      makeRect(0, 0, 600, 300)
+    );
+    markPosterReady(container);
+    fireEvent.load(container.querySelector("img") as HTMLImageElement);
+
+    const toggle = screen.getByRole("button", { name: "ASCII mode" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(canvas.dataset["asciiState"]).toBe("full");
+    expect(onPinnedChange).not.toHaveBeenCalled();
+
+    fireEvent.click(toggle);
+    expect(onPinnedChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+
+    onPinnedChange.mockClear();
+    rerender(
+      <AsciiMedia
+        alt="Controlled art"
+        height={300}
+        onPinnedChange={onPinnedChange}
+        pinned={false}
+        src="/controlled.webp"
+        width={600}
+      />
+    );
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(onPinnedChange).not.toHaveBeenCalled();
+
+    fireEvent.click(toggle);
+    expect(onPinnedChange).toHaveBeenCalledExactlyOnceWith(true);
+
+    onPinnedChange.mockClear();
+    rerender(
+      <AsciiMedia
+        alt="Controlled art"
+        fullBackground="same"
+        height={300}
+        mode="adaptive"
+        onPinnedChange={onPinnedChange}
+        pinned
+        src="/controlled.webp"
+        width={600}
+      />
+    );
+    fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    expect(onPinnedChange).toHaveBeenCalledExactlyOnceWith(false);
+
+    rerender(
+      <AsciiMedia
+        alt="Controlled art"
+        fullBackground="dark"
+        height={300}
+        mode="no-box"
+        onPinnedChange={onPinnedChange}
+        pinned
+        src="/controlled.webp"
+        width={600}
+      />
+    );
+    expect(onPinnedChange).toHaveBeenCalledExactlyOnceWith(false);
   });
 });

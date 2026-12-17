@@ -78,11 +78,11 @@ GitHub high-contrast syntax colors.
 
 Dividers, navigation borders, and preview frames use ink overlays, `black/10` in light and
 `white/10` in dark; code blocks, tab lists, and character-limit tooltips use `--border`, and text
-inputs and radio controls use muted borders. Body text uses `text-foreground/75`. Metadata, category
-section headings, inactive navigation, and icon buttons use `text-muted-foreground` (or
-`text-foreground/65` on `bg-muted` in light mode to preserve 4.5:1 contrast on tabs and line
-numbers). Page titles, the handle, registry component headings, entry titles, and active or hovered
-links use `text-foreground`.
+inputs use muted borders. Body text uses `text-foreground/75`. Metadata, category section headings,
+inactive navigation, and icon buttons use `text-muted-foreground` (or `text-foreground/65` on
+`bg-muted` in light mode to preserve 4.5:1 contrast on tabs and line numbers). Page titles, the
+handle, registry component headings, entry titles, and active or hovered links use
+`text-foreground`.
 
 The browser chrome follows the theme: `theme-color` meta tags are media-based and rewritten on
 manual switches (`app/theme-toggle.tsx`).
@@ -116,19 +116,20 @@ Page navigation lives in a `w-44` sidebar when the page container reaches the `s
 header with a floating panel capped at `50dvh`.
 
 Navigation rows are `min-h-[40px]`; page-chrome icon buttons are `size-[32px]`; segmented tab lists
-are `h-[32px]`; the copy button inside code blocks is `size-[24px]`. Corners are `rounded-sm`. Code
-blocks, the copy button, tab lists, inline previews, and character-limit tooltips use `rounded-md`.
-Inline previews and character-limit tooltips also use `shadow-sm` and an `8px` offset.
+are `h-[32px]`; toggle-group items are `min-h-[32px]` with `px-[8px]`; the copy button inside code
+blocks is `size-[24px]`. Corners are `rounded-sm`. Code blocks, the copy button, tab lists, inline
+previews, and character-limit tooltips use `rounded-md`. Inline previews and character-limit
+tooltips also use `shadow-sm` and an `8px` offset.
 
 ## Links and focus
 
 In `components/link.tsx`, `inline` links in prose and standalone registry links have a muted
-underline with offset 4, reduced to 3px on the hero overlay. `quiet` links in metadata and
-navigation change color on hover. Any `http` href opens in a new tab with `rel="noreferrer"`.
-Preview triggers (`app/inline-preview.tsx`) use the same two button variants. `inline` prose
-triggers have the muted underline, and `quiet` project metadata triggers change color on hover.
-Hover to preview, click to pin, or tap to toggle. The popover opens above the trigger when space
-allows.
+underline with offset 4, reduced to 3px on the hero overlay and inside compact list popovers.
+`quiet` links in metadata and navigation change color on hover. Any `http` href opens in a new tab
+with `rel="noreferrer"`. Preview triggers (`app/inline-preview.tsx`) use the same two button
+variants. `inline` prose triggers have the muted underline, and `quiet` project metadata triggers
+change color on hover. Hover to preview, click to pin, or tap to toggle. The popover opens above the
+trigger when space allows.
 
 Focus is always `focus-visible:outline-ring` at 2px with a 2px offset; navigation rows use a
 negative offset so the ring stays inside the row, and hero media overlay controls pair
@@ -137,8 +138,8 @@ negative offset so the ring stays inside the row, and hero media overlay control
 In the skills cloud, hovering over a word magnifies nearby words. With no category selected, it also
 dims other categories slightly. Hover or focus a category to dim the others further while staying at
 or above `text-muted-foreground` contrast. Click or tap a word or category to select that category
-(the active category filter uses an underline with a 6px offset). Select it again, choose `all`, or
-press Escape to clear the selection.
+(the active category filter uses an underline with a 4px offset, matching links and active toggle
+presets). Select it again, choose `all`, or press Escape to clear the selection.
 
 Icon-only controls carry an `aria-label` and a `title`; the title may name the next action where the
 state flips (`mute sounds`, `enable sounds`). Icons are `aria-hidden`, `size-[16px]` inside
@@ -182,11 +183,11 @@ other transitions affect color only.
 
 Interface sounds come from `cuelume` (`lib/sounds.ts`). They are off by default, stored under the
 `interface-sounds` localStorage key, and play at volume 0.2. `tap` on links, inline preview
-triggers, and `back to top`, `select` on skill names, category filters, ASCII preview mode
-selectors, registry code tabs, and section navigation rows (with `direction: "back"` when Escape
-clears a pinned skill category), `toggle` on the theme and ASCII toggles, subtle `open` / `close` on
-the mobile navigation disclosure, and `success` on copy and LinkedIn cover export. Enabling sound
-calls `unlock()` and plays one `toggle` as confirmation.
+triggers, and `back to top`, `select` on skill names, category filters, ASCII preview presets,
+registry code tabs, and section navigation rows (with `direction: "back"` when Escape clears a
+pinned skill category), `toggle` on the theme and ASCII toggles, subtle `open` / `close` on the
+mobile navigation disclosure, and `success` on copy and LinkedIn cover export. Enabling sound calls
+`unlock()` and plays one `toggle` as confirmation.
 
 ## Theme
 

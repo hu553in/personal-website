@@ -2,9 +2,7 @@
 
 import type { ComponentProps, RefObject } from "react";
 import {
-  useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -53,15 +51,13 @@ type AsciiMediaProps = Omit<ComponentProps<"div">, "children" | "ref"> & {
   mode?: AsciiMode;
   onPinnedChange?: (pinned: boolean) => void;
   pauseLabel?: string;
+  pinned?: boolean;
   playLabel?: string;
   showAsciiTitle?: string;
   src: string;
   video?: string | readonly AsciiVideoSource[];
   width: number;
 };
-
-const useClientLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const emptySubscribe = () => () => {
   // Hydration state never changes after mount.
@@ -286,7 +282,10 @@ const AsciiMediaStage = ({
   videoSources,
   width,
   ...props
-}: Omit<AsciiMediaProps, "defaultPinned" | "onPinnedChange" | "video"> & {
+}: Omit<
+  AsciiMediaProps,
+  "defaultPinned" | "onPinnedChange" | "pinned" | "video"
+> & {
   asciiLabel: string;
   asciiPinned: boolean;
   autoPlay: boolean;
@@ -318,6 +317,7 @@ const AsciiMediaStage = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const asciiToggleRef = useRef<HTMLButtonElement>(null);
   const controllerRef = useRef<AsciiMediaController | null>(null);
+  const notifiedUnavailableRef = useRef(false);
 
   const hasVideo = videoSources.length > 0;
   const showVideo = hydrated && hasVideo && !reducedMotion && !failed;
@@ -337,9 +337,6 @@ const AsciiMediaStage = ({
     }
     const handlePosterError = () => {
       setPosterFailed(true);
-      if (!showVideo) {
-        updatePinned(false);
-      }
     };
     const handlePosterLoad = () => {
       setPosterFailed(false);
@@ -353,13 +350,22 @@ const AsciiMediaStage = ({
       poster.removeEventListener("error", handlePosterError);
       poster.removeEventListener("load", handlePosterLoad);
     };
-  }, [hydrated, showVideo, updatePinned]);
+  }, [hydrated]);
+
+  useEffect(() => {
+    if (!hydrated || canRenderAscii || !asciiPinned) {
+      notifiedUnavailableRef.current = false;
+      return;
+    }
+    if (notifiedUnavailableRef.current) {
+      return;
+    }
+    notifiedUnavailableRef.current = true;
+    updatePinned(false);
+  }, [asciiPinned, canRenderAscii, hydrated, updatePinned]);
 
   useEffect(() => {
     if (!canRenderAscii) {
-      if (hydrated && !canvasAsciiSupported) {
-        updatePinned(false);
-      }
       return;
     }
 
@@ -375,7 +381,6 @@ const AsciiMediaStage = ({
       container,
       controlsRef,
       onUnavailable: () => {
-        updatePinned(false);
         setAsciiUnavailable(true);
       },
       posterRef,
@@ -389,7 +394,7 @@ const AsciiMediaStage = ({
         controllerRef.current = null;
       }
     };
-  }, [canRenderAscii, canvasAsciiSupported, hydrated, updatePinned]);
+  }, [canRenderAscii]);
 
   useEffect(() => {
     if (!canRenderAscii) {
@@ -455,12 +460,7 @@ const AsciiMediaStage = ({
           autoPlay={autoPlay}
           height={height}
           loop={loop}
-          onError={() => {
-            setFailed(true);
-            if (posterFailed) {
-              updatePinned(false);
-            }
-          }}
+          onError={() => setFailed(true)}
           onPlayingChange={setPlaying}
           onVideoChange={() => controllerRef.current?.onVideoChange()}
           poster={src}
@@ -525,28 +525,33 @@ const AsciiMedia = ({
   mode = "adaptive",
   onPinnedChange,
   pauseLabel = "pause animation",
+  pinned,
   playLabel = "play animation",
   showAsciiTitle = "show ASCII mode",
   src,
   video,
   ...props
 }: AsciiMediaProps) => {
-  const [asciiPinned, setAsciiPinned] = useState(defaultPinned);
-  const pinnedRef = useRef(defaultPinned);
-  const onPinnedChangeRef = useRef(onPinnedChange);
+  const isControlled = pinned !== undefined;
+  const [uncontrolledPinned, setUncontrolledPinned] = useState(defaultPinned);
+  const asciiPinned = isControlled ? pinned : uncontrolledPinned;
+  const uncontrolledPinnedRef = useRef(defaultPinned);
 
-  useClientLayoutEffect(() => {
-    onPinnedChangeRef.current = onPinnedChange;
-  }, [onPinnedChange]);
-
-  const updatePinned = useCallback((next: boolean) => {
-    if (pinnedRef.current === next) {
+  const updatePinned = (next: boolean) => {
+    if (isControlled) {
+      if (pinned === next) {
+        return;
+      }
+      onPinnedChange?.(next);
       return;
     }
-    pinnedRef.current = next;
-    setAsciiPinned(next);
-    onPinnedChangeRef.current?.(next);
-  }, []);
+    if (uncontrolledPinnedRef.current === next) {
+      return;
+    }
+    uncontrolledPinnedRef.current = next;
+    setUncontrolledPinned(next);
+    onPinnedChange?.(next);
+  };
 
   const videoSources = normalizeVideoSources(video);
   const mediaKey = [

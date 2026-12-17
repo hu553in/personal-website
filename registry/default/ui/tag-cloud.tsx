@@ -358,7 +358,7 @@ const TagCloudFilters = ({
           {...restFilterProps}
           aria-pressed={pinned === filter.value}
           className={cn(
-            "focus-visible:outline-ring data-active:text-foreground min-h-[34px] cursor-pointer touch-manipulation rounded-sm px-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:font-medium aria-pressed:underline aria-pressed:underline-offset-[6px] motion-safe:transition-colors motion-reduce:transition-none @max-[530.5px]/cloud:min-h-[36px] @max-[530.5px]/cloud:px-[7px] @max-[289.5px]/cloud:px-[5px]",
+            "focus-visible:outline-ring data-active:text-foreground min-h-[32px] cursor-pointer touch-manipulation rounded-sm px-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:font-medium aria-pressed:underline aria-pressed:underline-offset-4 motion-safe:transition-colors motion-reduce:transition-none @max-[530.5px]/cloud:min-h-[36px] @max-[530.5px]/cloud:px-[7px] @max-[289.5px]/cloud:px-[5px]",
             customClassName
           )}
           data-active={active === filter.value || undefined}

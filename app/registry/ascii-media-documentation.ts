@@ -6,17 +6,43 @@ import type {
 import { site } from "../site-data";
 import type { DocumentationParagraph } from "./documentation-primitives";
 
-type AsciiMediaVariantKey = `${AsciiMode}:${AsciiFullBackground}`;
+const asciiMediaPresets = {
+  adaptive: {
+    fullBackground: "same",
+    label: "adaptive",
+    mode: "adaptive",
+  },
+  "no-box": {
+    fullBackground: "same",
+    label: "no-box",
+    mode: "no-box",
+  },
+  dark: {
+    fullBackground: "dark",
+    label: "dark",
+    mode: "no-box",
+  },
+} as const satisfies Readonly<
+  Record<
+    string,
+    Readonly<{
+      fullBackground: AsciiFullBackground;
+      label: string;
+      mode: AsciiMode;
+    }>
+  >
+>;
 
-const getAsciiMediaVariantKey = (
-  mode: AsciiMode,
-  fullBackground: AsciiFullBackground
-): AsciiMediaVariantKey => `${mode}:${fullBackground}`;
+type AsciiMediaPresetKey = keyof typeof asciiMediaPresets;
 
-const formatAsciiMediaUsage = (
-  mode: AsciiMode = "adaptive",
-  fullBackground: AsciiFullBackground = "same"
-) => `'use client';
+const asciiMediaPresetKeys = Object.keys(
+  asciiMediaPresets
+) as readonly AsciiMediaPresetKey[];
+
+const formatAsciiMediaUsage = (presetKey: AsciiMediaPresetKey = "adaptive") => {
+  const { fullBackground, mode } = asciiMediaPresets[presetKey];
+
+  return `'use client';
 
 import { AsciiMedia } from '@/components/ui/ascii-media';
 
@@ -25,6 +51,8 @@ import { AsciiMedia } from '@/components/ui/ascii-media';
   mode="${mode}"
   /* Full-frame backdrop: "same" (matches mode) or "dark". */
   fullBackground="${fullBackground}"
+  /* Omit defaultPinned to start on the original media with hover trail. */
+  defaultPinned
   /* Same-origin image or poster; omit video for image-only mode. */
   src="/hero.webp"
   alt="Animated scene"
@@ -35,10 +63,8 @@ import { AsciiMedia } from '@/components/ui/ascii-media';
     { src: '/hero.webm', type: 'video/webm' },
     { src: '/hero.mp4', type: 'video/mp4' },
   ]}
-  /* Optional initial pinned state and synchronous toggle callback. */
-  defaultPinned={false}
-  onPinnedChange={(_pinned) => {}}
 />;`;
+};
 
 const theming = {
   background: "--ascii-media-background",
@@ -68,7 +94,8 @@ const asciiMediaDocumentation = {
 
 export {
   asciiMediaDocumentation,
+  asciiMediaPresetKeys,
+  asciiMediaPresets,
   formatAsciiMediaUsage,
-  getAsciiMediaVariantKey,
 };
-export type { AsciiMediaVariantKey };
+export type { AsciiMediaPresetKey };

@@ -1,6 +1,6 @@
 import { CodeBlock } from "@/components/code-block";
 
-import type { AsciiMediaVariantKey } from "./ascii-media-documentation";
+import type { AsciiMediaPresetKey } from "./ascii-media-documentation";
 import {
   asciiMediaDocumentation,
   formatAsciiMediaUsage,
@@ -9,31 +9,24 @@ import { AsciiMediaPreview } from "./ascii-media-preview";
 import { RegistryDemoSection } from "./documentation-primitives";
 
 const AsciiMediaDemo = () => {
-  const usageBlocks: Readonly<Record<AsciiMediaVariantKey, React.ReactNode>> = {
-    "adaptive:dark": (
+  const usageBlocks: Readonly<Record<AsciiMediaPresetKey, React.ReactNode>> = {
+    adaptive: (
       <CodeBlock
-        code={formatAsciiMediaUsage("adaptive", "dark")}
+        code={formatAsciiMediaUsage("adaptive")}
         language="tsx"
         lineNumbers
       />
     ),
-    "adaptive:same": (
+    dark: (
       <CodeBlock
-        code={formatAsciiMediaUsage("adaptive", "same")}
+        code={formatAsciiMediaUsage("dark")}
         language="tsx"
         lineNumbers
       />
     ),
-    "no-box:dark": (
+    "no-box": (
       <CodeBlock
-        code={formatAsciiMediaUsage("no-box", "dark")}
-        language="tsx"
-        lineNumbers
-      />
-    ),
-    "no-box:same": (
-      <CodeBlock
-        code={formatAsciiMediaUsage("no-box", "same")}
+        code={formatAsciiMediaUsage("no-box")}
         language="tsx"
         lineNumbers
       />

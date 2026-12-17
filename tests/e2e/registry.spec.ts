@@ -54,16 +54,24 @@ test("the registry page renders interactive tabs, ASCII controls, and character-
     asciiSection.getByRole("tab", { name: "install" })
   ).toHaveAttribute("aria-selected", "true");
 
-  const darkRadio = asciiSection.getByRole("radio", { name: "dark" });
-  await darkRadio.click();
-  await expect(asciiSection.getByRole("status")).toHaveText(
-    "Press ASCII for the full frame."
-  );
+  const adaptivePreset = asciiSection.getByRole("button", { name: "adaptive" });
+  const darkPreset = asciiSection.getByRole("button", { name: "dark" });
+  const asciiToggle = asciiSection.getByRole("button", { name: "ASCII mode" });
+  await expect(adaptivePreset).toHaveAttribute("aria-pressed", "true");
+  await expect(asciiToggle).toHaveAttribute("aria-pressed", "true");
 
-  await asciiSection.getByRole("radio", { name: "adaptive" }).focus();
-  await page.keyboard.press("Tab");
-  await expect(darkRadio).toBeFocused();
-  await expect(darkRadio).toHaveCSS("outline-style", "solid");
+  await darkPreset.click();
+  await expect(darkPreset).toHaveAttribute("aria-pressed", "true");
+  await expect(asciiToggle).toHaveAttribute("aria-pressed", "true");
+
+  await darkPreset.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(adaptivePreset).toBeFocused();
+  await expect(adaptivePreset).toHaveCSS("outline-style", "solid");
+
+  await darkPreset.click();
+  await expect(darkPreset).toHaveAttribute("aria-pressed", "false");
+  await expect(asciiToggle).toHaveAttribute("aria-pressed", "false");
 
   await asciiSection.getByRole("tab", { name: "use" }).click();
   await expect(asciiSection.locator("pre:visible")).toContainText(
