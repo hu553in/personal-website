@@ -44,12 +44,14 @@ test.describe("hero ASCII lens with motion", () => {
 
     const canvas = page.locator("canvas[data-ascii-state]");
     const asciiToggle = page.getByRole("button", { name: "ASCII mode" });
+    const registryLink = page.locator('a[href="/registry#ascii-media"]');
     const heroBox = await page.locator("main img").first().boundingBox();
     expect(heroBox).not.toBeNull();
 
     await expect(canvas).toHaveAttribute("data-ascii-state", "hidden");
     await expect(canvas).toHaveCSS("opacity", "0");
     await expect(asciiToggle).toHaveAttribute("aria-pressed", "false");
+    await expect(registryLink).toBeHidden();
 
     // Sweep across the eclipse center: painted cells near the pointer, transparent far corner.
     await page.mouse.move(
@@ -91,6 +93,7 @@ test.describe("hero ASCII lens with motion", () => {
     // Clicking pins full-frame ASCII via a cellular reveal wave covering even the far corner.
     await asciiToggle.click();
     await expect(asciiToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(registryLink).toBeVisible();
     await expect(canvas).toHaveAttribute("data-ascii-state", "full");
     await expect(canvas).toBeVisible();
     await expect(canvas).toHaveCSS("opacity", "1");
@@ -101,6 +104,7 @@ test.describe("hero ASCII lens with motion", () => {
     // Clicking again collapses the wave cleanly back to hidden.
     await asciiToggle.click();
     await expect(asciiToggle).toHaveAttribute("aria-pressed", "false");
+    await expect(registryLink).toBeHidden();
     await expect(canvas).toHaveAttribute("data-ascii-state", "hidden");
     await expect(canvas).toHaveCSS("opacity", "0");
   });
@@ -117,9 +121,11 @@ test.describe("hero ASCII mode under reduced motion", () => {
 
     const canvas = page.locator("canvas[data-ascii-state]");
     const asciiToggle = page.getByRole("button", { name: "ASCII mode" });
+    const registryLink = page.locator('a[href="/registry#ascii-media"]');
     const heroBox = await page.locator("main img").first().boundingBox();
     expect(heroBox).not.toBeNull();
 
+    await expect(registryLink).toBeHidden();
     await page.mouse.move(
       (heroBox?.x ?? 0) + (heroBox?.width ?? 0) * 0.5,
       (heroBox?.y ?? 0) + (heroBox?.height ?? 0) * 0.45
@@ -131,6 +137,7 @@ test.describe("hero ASCII mode under reduced motion", () => {
 
     await asciiToggle.click();
     await expect(asciiToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(registryLink).toBeVisible();
     await expect(canvas).toHaveAttribute("data-ascii-state", "full");
     await expect(canvas).toBeVisible();
     await expect(canvas).toHaveCSS("opacity", "1");

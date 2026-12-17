@@ -212,4 +212,38 @@ describe("LinkedIn cover image editor", () => {
     ).resolves.toBeDefined();
     expect(screenshotMock.domToPng).toHaveBeenCalledTimes(2);
   });
+
+  it("shows live character limit indicators for all fields and links to the registry component", () => {
+    render(<LinkedInCoverImageEditor />);
+
+    const registryLink = screen.getByRole("link", {
+      name: "Character limit indicator",
+    });
+    expect(registryLink.getAttribute("href")).toBe(
+      "/registry#character-limit-indicator"
+    );
+
+    expect(
+      screen.getAllByRole("button", { name: /allowed characters/u })
+    ).toHaveLength(5);
+
+    const roleInput = screen.getByLabelText("role") as HTMLInputElement;
+    expect(
+      screen.getByRole("button", {
+        name: `used ${String(roleInput.value.length)} of 60 allowed characters`,
+      })
+    ).toBeTruthy();
+
+    fireEvent.input(roleInput, { target: { value: "a".repeat(60) } });
+    expect(
+      screen.getByRole("button", {
+        name: "used 60 of 60 allowed characters",
+      }).dataset["state"]
+    ).toBe("full");
+
+    fireEvent.input(roleInput, { target: { value: "" } });
+    expect(
+      screen.getAllByRole("button", { name: /allowed characters/u })
+    ).toHaveLength(4);
+  });
 });

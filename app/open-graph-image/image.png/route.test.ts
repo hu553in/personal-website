@@ -35,8 +35,8 @@ describe("Open Graph editor export", () => {
 
   it("rejects unbounded text", () => {
     for (const query of [
-      `title=${"a".repeat(121)}`,
-      `description=${"a".repeat(241)}`,
+      `title=${"a".repeat(81)}`,
+      `description=${"a".repeat(201)}`,
     ]) {
       expect(
         GET(

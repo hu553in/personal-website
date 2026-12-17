@@ -27,7 +27,7 @@ const Link = ({
       {...props}
       className={cn(buttonClassName, linkClassNames[variant], className)}
       href={href}
-      data-cuelume-toggle="tick"
+      data-cuelume-tap=""
       rel={opensInNewTab ? "noreferrer" : undefined}
       target={opensInNewTab ? "_blank" : target}
     >

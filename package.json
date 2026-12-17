@@ -15,6 +15,7 @@
     "build:registry": "shadcn build",
     "start": "vite preview",
     "deploy": "bun build:registry && vinext-cloudflare deploy",
+    "deps:yolo": "bun update -i --minimum-release-age=0 && rm bun.lock && bun i --minimum-release-age=0 && bun dedupe --check",
     "test": "vitest run",
     "test:coverage": "bun run test --coverage",
     "lint": "bun fmt --check && oxlint && stylelint --max-warnings 0 --ignore-path .gitignore 'app/**/*.css' && shfmt -d scripts/*.sh && bunx --minimum-release-age 259200 shellcheck scripts/*.sh",
@@ -31,6 +32,8 @@
     "prepare": "if [ -n \"${CI:-}\" ] || [ \"${LEFTHOOK:-}\" = \"0\" ]; then exit 0; fi; lefthook install"
   },
   "dependencies": {
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/react": "^1.1.11",
     "@shikijs/core": "^4.6.1",
     "@shikijs/engine-javascript": "^4.6.1",
     "@shikijs/langs": "^4.6.1",
@@ -40,16 +43,14 @@
     "@vinext/cloudflare": "^1.5.1",
     "cn": "^0.5.2",
     "cuelume": "^0.2.10",
-    "lucide-react": "^1.92.0",
     "modern-screenshot": "^4.7.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-icons": "^5.7.0",
     "react-server-dom-webpack": "^19.3.1",
     "vinext": "^1.4.9"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.3",
+    "@cloudflare/vite-plugin": "2.1.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -62,9 +63,9 @@
     "@vitest/coverage-v8": "^5.1.2",
     "cf": "1.1.0",
     "happy-dom": "^21.0.4",
-    "knip": "^6.56.0",
+    "knip": "^6.56.2",
     "lefthook": "^2.3.3",
-    "next": "^16.5.1",
+    "next": "^16.5.3",
     "oxc-transform-react": "^0.163.0",
     "oxlint": "^1.98.0",
     "playwright": "^1.66.0",
@@ -79,10 +80,10 @@
   },
   "overrides": {
     "@ts-morph/common": {
-      "minimatch": "^11.0.9"
+      "minimatch": "^11.0.13"
     },
     "satori": {
-      "fflate": "^0.7.5"
+      "fflate": "^0.8.4"
     }
   },
   "engines": {

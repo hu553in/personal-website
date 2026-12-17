@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { usePageLocation } from "./use-page-location";
 
 type PageNavigationItem = Readonly<{
   id: string;
+  sidebarTitle?: string;
   title: string;
 }>;
 
@@ -27,6 +29,7 @@ type PageNavigationPanelProps = Readonly<{
   activeId: string | null;
   items: readonly PageNavigationItem[];
   onBackToTop: () => void;
+  useSidebarTitle?: boolean;
 }>;
 
 const titleTopClassNames = {
@@ -166,6 +169,7 @@ const PageNavigationPanel = ({
   activeId,
   items,
   onBackToTop,
+  useSidebarTitle = false,
 }: PageNavigationPanelProps) => {
   const revealId = activeId ?? items[0]?.id ?? null;
 
@@ -177,19 +181,26 @@ const PageNavigationPanel = ({
       >
         {items.map((item) => {
           const isActive = item.id === activeId;
+          const visibleTitle =
+            useSidebarTitle && item.sidebarTitle
+              ? item.sidebarTitle
+              : item.title;
 
           return (
             <li key={item.id}>
               <a
                 ref={item.id === revealId ? revealCurrentLink : undefined}
                 aria-current={isActive ? "location" : undefined}
+                aria-label={
+                  visibleTitle === item.title ? undefined : item.title
+                }
                 className={cn(
                   navigationRowClassName,
                   isActive
                     ? "text-foreground font-medium"
                     : "text-muted-foreground hover:text-foreground"
                 )}
-                data-cuelume-toggle="tick"
+                data-cuelume-select=""
                 data-page-navigation-link=""
                 href={`#${item.id}`}
                 onFocus={(event) => {
@@ -207,7 +218,7 @@ const PageNavigationPanel = ({
                     <span className="inline-block rotate-90">↑</span>
                   ) : null}
                 </span>
-                <span className="min-w-0 wrap-break-word">{item.title}</span>
+                <span className="min-w-0 wrap-break-word">{visibleTitle}</span>
               </a>
             </li>
           );
@@ -220,7 +231,7 @@ const PageNavigationPanel = ({
               navigationRowClassName,
               "text-muted-foreground hover:text-foreground w-full cursor-pointer text-left"
             )}
-            data-cuelume-toggle="tick"
+            data-cuelume-tap=""
             onClick={onBackToTop}
           >
             <span aria-hidden="true">↑</span>
@@ -410,28 +421,19 @@ const PageNavigation = ({
     return null;
   }
 
-  const panel = (
-    <PageNavigationPanel
-      activeId={activeId}
-      items={items}
-      onBackToTop={() => {
-        const mobileNav = mobileNavRef.current;
-        const header = mobileNav?.closest("main")?.querySelector("header");
-        const triggerBottomAtTop =
-          mobileNav && header
-            ? header.getBoundingClientRect().bottom +
-              window.scrollY +
-              mobileNav.getBoundingClientRect().height
-            : Infinity;
-        const triggerFitsAtTop =
-          isMobileOpen && triggerBottomAtTop <= window.innerHeight;
-        navigateTo(
-          null,
-          triggerFitsAtTop ? null : document.querySelector("main")
-        );
-      }}
-    />
-  );
+  const handleBackToTop = () => {
+    const mobileNav = mobileNavRef.current;
+    const header = mobileNav?.closest("main")?.querySelector("header");
+    const triggerBottomAtTop =
+      mobileNav && header
+        ? header.getBoundingClientRect().bottom +
+          window.scrollY +
+          mobileNav.getBoundingClientRect().height
+        : Infinity;
+    const triggerFitsAtTop =
+      isMobileOpen && triggerBottomAtTop <= window.innerHeight;
+    navigateTo(null, triggerFitsAtTop ? null : document.querySelector("main"));
+  };
 
   return (
     <>
@@ -446,7 +448,12 @@ const PageNavigation = ({
             titleTopClassNames[titlePosition]
           )}
         >
-          {panel}
+          <PageNavigationPanel
+            activeId={activeId}
+            items={items}
+            onBackToTop={handleBackToTop}
+            useSidebarTitle
+          />
         </div>
       </nav>
 
@@ -475,8 +482,11 @@ const PageNavigation = ({
           modal={false}
         >
           <PopoverTrigger
-            data-cuelume-toggle="toggle"
-            className="focus-visible:outline-ring flex min-h-[40px] w-full cursor-pointer scroll-mt-[calc(var(--page-scroll-padding-top,0px)*-1)] scroll-mb-[9px] items-center gap-2 rounded-sm px-[6px] font-mono text-[13px] leading-snug focus-visible:outline-2 focus-visible:-outline-offset-2"
+            {...(isMobileOpen
+              ? { "data-cuelume-close": "" }
+              : { "data-cuelume-open": "" })}
+            data-cuelume-emphasis="subtle"
+            className="focus-visible:outline-ring flex min-h-[40px] w-full cursor-pointer -scroll-mt-(--page-scroll-padding-top,0px) scroll-mb-[9px] items-center gap-2 rounded-sm px-[6px] font-mono text-[13px] leading-snug focus-visible:outline-2 focus-visible:-outline-offset-2"
             onFocus={(event) => {
               if (event.currentTarget.matches(":focus-visible")) {
                 event.currentTarget.scrollIntoView({
@@ -490,13 +500,14 @@ const PageNavigation = ({
             <span className="min-w-0 flex-1 truncate text-right font-medium">
               {items.find((item) => item.id === activeId)?.title}
             </span>
-            <ChevronDown
+            <HugeiconsIcon
               aria-hidden="true"
               className={cn(
                 "text-muted-foreground size-[14px] shrink-0 transition-transform duration-150 motion-reduce:transition-none",
                 isMobileOpen ? "rotate-180" : undefined
               )}
-              strokeWidth={1.5}
+              icon={ArrowDown01Icon}
+              strokeWidth={1.75}
             />
           </PopoverTrigger>
           <PopoverContent
@@ -510,7 +521,11 @@ const PageNavigation = ({
             initialFocus="none"
             sideOffset={0}
           >
-            {panel}
+            <PageNavigationPanel
+              activeId={activeId}
+              items={items}
+              onBackToTop={handleBackToTop}
+            />
           </PopoverContent>
         </Popover>
       </nav>

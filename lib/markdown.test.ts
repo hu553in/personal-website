@@ -9,7 +9,10 @@ import { GET as getLlmsFull } from "@/app/llms-full.txt/route";
 import { GET as getLlmsIndex } from "@/app/llms.txt/route";
 import { featuredProjects, projectGroups } from "@/app/profile-data";
 import { GET as getRegistryMarkdown } from "@/app/registry.md/route";
+import { asciiMediaDocumentation } from "@/app/registry/ascii-media-documentation";
+import { characterLimitIndicatorDocumentation } from "@/app/registry/character-limit-indicator-documentation";
 import { cometProgressDocumentation } from "@/app/registry/comet-progress-documentation";
+import { tagCloudDocumentation } from "@/app/registry/tag-cloud-documentation";
 import {
   codeRegistry,
   identity,
@@ -44,10 +47,19 @@ describe("generated Markdown and llms text routes", () => {
     expect(profile).toContain(
       "I built calendar and location search in Next.js and cut a key API’s p99 latency from about 15 seconds to 500 ms."
     );
+    expect(profile).toContain(
+      "2. Writing the rules for how AI agents argue over my code."
+    );
     expect(profile).toContain("Borya the Welsh Corgi, voomy’s third founder.");
     expect(profile).not.toContain("raw.githubusercontent.com");
     expect(profile).not.toContain("voomy.tv/opengraph-image");
-    expect(profile).toContain("*with my wife, always*");
+    expect(profile).toContain(
+      [
+        "9. An unreasonable amount of time watching movies, series, and obscure Twitch streams\u00A0— *with my wife, always*.",
+        "   - **top movies**: [Inception](https://www.themoviedb.org/movie/27205) (2010; + most of Nolan), [The Matrix](https://www.themoviedb.org/collection/2344) (1999–2021), [Dune](https://www.themoviedb.org/collection/726871) (2021–2026), [Harry Potter](https://www.themoviedb.org/collection/1241) (2001–2011), [The Lord of the Rings](https://www.themoviedb.org/collection/119) (2001–2003)",
+        "   - **top series**: [Mr. Robot](https://www.themoviedb.org/tv/62560) (2015–2019), [Dark](https://www.themoviedb.org/tv/70523) (2017–2020), [Breaking Bad](https://www.themoviedb.org/tv/1396) (2008–2013), [Better Call Saul](https://www.themoviedb.org/tv/60059) (2015–2022), [Stranger Things](https://www.themoviedb.org/tv/66732) (2016–2025), [Loki](https://www.themoviedb.org/tv/84958) (2021–2023; + a lot of Marvel)",
+      ].join("\n")
+    );
     expect(profile).toContain(`${site.url}${codeRegistry.href}.md`);
     expect(profile).toContain(
       `[linkedin cover](${site.url}${linkedInCoverImage.href})`
@@ -125,6 +137,9 @@ describe("generated Markdown and llms text routes", () => {
     expect(registry).not.toMatch(/\]\(\//u);
     expect(registry).toContain(`## ${cometProgressDocumentation.title}`);
     expect(registry).toContain(
+      `[source](${cometProgressDocumentation.sourceHref})`
+    );
+    expect(registry).toContain(
       `\`${cometProgressDocumentation.theming.active}\``
     );
     expect(registry).toContain(
@@ -132,6 +147,42 @@ describe("generated Markdown and llms text routes", () => {
     );
     expect(registry).toContain(
       `\`\`\`tsx\n${cometProgressDocumentation.usage}\n\`\`\``
+    );
+    expect(registry).toContain(`## ${tagCloudDocumentation.title}`);
+    expect(registry).toContain(`[source](${tagCloudDocumentation.sourceHref})`);
+    expect(registry).toContain(
+      `\`\`\`bash\n${tagCloudDocumentation.installCommand}\n\`\`\``
+    );
+    expect(registry).toContain(
+      `\`\`\`tsx\n${tagCloudDocumentation.usage}\n\`\`\``
+    );
+    expect(registry).toContain(`## ${asciiMediaDocumentation.title}`);
+    expect(registry).toContain(
+      `[source](${asciiMediaDocumentation.sourceHref})`
+    );
+    expect(registry).toContain(
+      `\`${asciiMediaDocumentation.theming.background}\``
+    );
+    expect(registry).toContain(
+      `\`\`\`bash\n${asciiMediaDocumentation.installCommand}\n\`\`\``
+    );
+    expect(registry).toContain(
+      `\`\`\`tsx\n${asciiMediaDocumentation.usage}\n\`\`\``
+    );
+    expect(registry).toContain(
+      `## ${characterLimitIndicatorDocumentation.title}`
+    );
+    expect(registry).toContain(
+      `[source](${characterLimitIndicatorDocumentation.sourceHref})`
+    );
+    expect(registry).toContain(
+      `\`${characterLimitIndicatorDocumentation.theming.limit}\``
+    );
+    expect(registry).toContain(
+      `\`\`\`bash\n${characterLimitIndicatorDocumentation.installCommand}\n\`\`\``
+    );
+    expect(registry).toContain(
+      `\`\`\`tsx\n${characterLimitIndicatorDocumentation.usage}\n\`\`\``
     );
   });
 

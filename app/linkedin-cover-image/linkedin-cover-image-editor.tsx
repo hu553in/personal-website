@@ -3,12 +3,19 @@
 import { useRef, useState } from "react";
 
 import { ImageDownloadLinks } from "@/components/image-download-links";
+import { Link } from "@/components/link";
 import { Section } from "@/components/section";
 import { Field, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { play } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
+import { CharacterLimitIndicator } from "@/registry/default/ui/character-limit-indicator";
+
+import { characterLimitIndicatorDocumentation } from "../registry/character-limit-indicator-documentation";
+import { codeRegistry } from "../site-data";
+
+const characterLimitIndicatorHref = `${codeRegistry.href}#${characterLimitIndicatorDocumentation.id}`;
 
 const coverImageSize = {
   height: 396,
@@ -35,7 +42,13 @@ const initialCopy = {
 
 type CoverImageCopy = Record<keyof typeof initialCopy, string>;
 
-const fields = ["role", "specialty", "expertise", "stack", "website"] as const;
+const fields = [
+  { key: "role", maxLength: 60 },
+  { key: "specialty", maxLength: 70 },
+  { key: "expertise", maxLength: 160 },
+  { key: "stack", maxLength: 160 },
+  { key: "website", maxLength: 160 },
+] as const;
 
 const fonts = [
   {
@@ -280,17 +293,36 @@ const LinkedInCoverImageEditor = () => {
 
       <Separator />
 
-      <Section title="text">
+      <Section
+        action={
+          <Link
+            className="mono-meta leading-snug"
+            href={characterLimitIndicatorHref}
+          >
+            {characterLimitIndicatorDocumentation.title}
+          </Link>
+        }
+        title="text"
+      >
         <FieldSet legend="LinkedIn cover image text">
           {fields.map((field) => (
-            <Field key={field} label={field}>
-              <Input
-                disabled={rendering}
-                inputMode={field === "website" ? "url" : "text"}
-                name={field}
-                onValueChange={(value) => updateCopy(field, value)}
-                value={copy[field]}
-              />
+            <Field key={field.key} label={field.key}>
+              <div className="relative">
+                <Input
+                  className="pr-[36px]"
+                  disabled={rendering}
+                  inputMode={field.key === "website" ? "url" : "text"}
+                  maxLength={field.maxLength}
+                  name={field.key}
+                  onValueChange={(value) => updateCopy(field.key, value)}
+                  value={copy[field.key]}
+                />
+                <CharacterLimitIndicator
+                  className="absolute top-1/2 right-[4px] -translate-y-1/2"
+                  currentLength={copy[field.key].length}
+                  maxLength={field.maxLength}
+                />
+              </div>
             </Field>
           ))}
         </FieldSet>

@@ -13,12 +13,12 @@ describe.each([
   [
     "profile",
     getProfileImage,
-    "e8f0e61c619e0c950c1253ec0f14048e2b7950d7e4177f6a67b5f52e651fbab3",
+    "ed9b2094aabfebb1fc0f3ea773cf308ac3ac4d9bb15a5e7a5a52b46a28872fd6",
   ],
   [
     "registry",
     getRegistryImage,
-    "f2f6a899dcb1bb6759a6229413f1fdd2be432224c3396ce199eed8df9ee5f8a1",
+    "b969cb47dd83a899e3e0e62b089d69dc56f5246e8cbaae1b54fcc38240fe611e",
   ],
 ])("%s Open Graph image", (_name, getImage, expectedHash) => {
   it("renders the public PNG contract", async () => {

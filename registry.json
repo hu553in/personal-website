@@ -20,6 +20,72 @@
           "type": "registry:hook"
         }
       ]
+    },
+    {
+      "name": "tag-cloud",
+      "type": "registry:ui",
+      "title": "Tag cloud",
+      "description": "An elliptical monospace tag cloud with a proximity hover lens and accessible category filters.",
+      "author": "Ruslan Khasanshin",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/tag-cloud.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "lib/tag-cloud-layout.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "hooks/use-reduced-motion.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "ascii-media",
+      "type": "registry:ui",
+      "title": "ASCII media",
+      "description": "An image and video frame with a whole-cell ASCII hover trail, cellular reveal wave, and full-frame toggle.",
+      "author": "Ruslan Khasanshin",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/ascii-media.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "lib/ascii-media-controller.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "lib/ascii-media-runtime.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "lib/ascii-media-renderer.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "hooks/use-reduced-motion.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "character-limit-indicator",
+      "type": "registry:ui",
+      "title": "Character limit indicator",
+      "description": "A compact circular character-limit ring that hides when empty, turns destructive at capacity, and reveals the exact count on hover, tap, or keyboard activation.",
+      "author": "Ruslan Khasanshin",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/character-limit-indicator.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

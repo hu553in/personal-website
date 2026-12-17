@@ -16,6 +16,7 @@ const audio = vi.hoisted(() => ({
   play: vi.fn(),
   setEnabled: vi.fn(),
   setVolume: vi.fn(),
+  unlock: vi.fn(() => Promise.resolve(true)),
 }));
 
 vi.mock(import("cuelume"), () => audio);
@@ -43,12 +44,14 @@ describe("interface sounds", () => {
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     expect(window.localStorage.getItem("interface-sounds")).toBe("true");
     expect(audio.setEnabled).toHaveBeenLastCalledWith(true);
+    expect(audio.unlock).toHaveBeenCalledOnce();
     expect(audio.play).toHaveBeenCalledExactlyOnceWith("toggle");
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
     expect(window.localStorage.getItem("interface-sounds")).toBe("false");
     expect(audio.setEnabled).toHaveBeenLastCalledWith(false);
+    expect(audio.unlock).toHaveBeenCalledOnce();
     expect(audio.play).toHaveBeenCalledOnce();
   });
 

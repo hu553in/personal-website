@@ -8,7 +8,8 @@ import {
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createHeroAsciiController } from "./hero-ascii-controller";
+import { createAsciiMediaController } from "@/lib/ascii-media-controller";
+
 import { HeroMedia } from "./hero-media";
 
 let reducedMotion = false;
@@ -119,6 +120,9 @@ const installCanvasMock = () => {
   };
 };
 
+const getHeroStage = (container: HTMLElement) =>
+  container.querySelector('[data-slot="ascii-media"]') as HTMLDivElement;
+
 const markPosterReady = (container: HTMLElement) => {
   const poster = container.querySelector("img") as HTMLImageElement;
   Object.defineProperty(poster, "complete", {
@@ -160,12 +164,17 @@ describe(HeroMedia, () => {
       false
     );
     vi.spyOn(window, "matchMedia").mockImplementation(
-      () =>
+      (query: string) =>
         ({
           addEventListener: (_event: string, listener: () => void) => {
-            notifyMotionChange = listener;
+            if (query === "(prefers-reduced-motion: reduce)") {
+              notifyMotionChange = listener;
+            }
           },
-          matches: reducedMotion,
+          matches:
+            query === "(prefers-reduced-motion: reduce)"
+              ? reducedMotion
+              : false,
           removeEventListener,
         }) as unknown as MediaQueryList
     );
@@ -187,6 +196,9 @@ describe(HeroMedia, () => {
     expect(doc.querySelector("video")).toBeNull();
     expect(doc.querySelector("canvas")).toBeNull();
     expect(doc.querySelector("button")).toBeNull();
+    const registryLink = doc.querySelector('a[href="/registry#ascii-media"]');
+    expect(registryLink?.textContent).toBe("ASCII media");
+    expect(registryLink?.querySelector("svg")).toBeNull();
   });
 
   it("reuses the exact poster asset URL for both img and video", () => {
@@ -357,7 +369,7 @@ describe(HeroMedia, () => {
   it("enables instant ASCII toggle under reduced motion while ignoring hover", () => {
     reducedMotion = true;
     const { container } = render(<HeroMedia />);
-    const hero = container.firstElementChild as HTMLDivElement;
+    const hero = getHeroStage(container);
     const canvas = container.querySelector("canvas") as HTMLCanvasElement;
     const toggle = screen.getByRole("button", { name: "ASCII mode" });
     markPosterReady(container);
@@ -443,7 +455,7 @@ describe(HeroMedia, () => {
     const raf = createRafQueue();
     canvasMock = installCanvasMock();
     const { container: secondContainer } = render(<HeroMedia />);
-    const hero = secondContainer.firstElementChild as HTMLDivElement;
+    const hero = getHeroStage(secondContainer);
     const video = secondContainer.querySelector("video") as HTMLVideoElement & {
       cancelVideoFrameCallback?: (handle: number) => void;
       requestVideoFrameCallback?: (callback: () => void) => number;
@@ -480,7 +492,7 @@ describe(HeroMedia, () => {
   it("paints a trail, reverses mid-wave, ignores fast double-clicks before first rAF, and cancels video frames on unmount", () => {
     const raf = createRafQueue();
     const { container, unmount } = render(<HeroMedia />);
-    const hero = container.firstElementChild as HTMLDivElement;
+    const hero = getHeroStage(container);
     const video = container.querySelector("video") as HTMLVideoElement & {
       cancelVideoFrameCallback?: (handle: number) => void;
       requestVideoFrameCallback?: (callback: () => void) => number;
@@ -606,7 +618,7 @@ describe(HeroMedia, () => {
     vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
 
     const { container } = render(<HeroMedia />);
-    const hero = container.firstElementChild as HTMLDivElement;
+    const hero = getHeroStage(container);
     const video = container.querySelector("video") as HTMLVideoElement;
     const canvas = container.querySelector("canvas") as HTMLCanvasElement;
     markPosterReady(container);
@@ -756,7 +768,7 @@ describe(HeroMedia, () => {
   it("redraws from the poster and cancels video frames when an active video errors mid-ASCII", () => {
     const raf = createRafQueue();
     const { container } = render(<HeroMedia />);
-    const hero = container.firstElementChild as HTMLDivElement;
+    const hero = getHeroStage(container);
     const video = container.querySelector("video") as HTMLVideoElement & {
       cancelVideoFrameCallback?: (handle: number) => void;
       requestVideoFrameCallback?: (callback: () => void) => number;
@@ -793,7 +805,7 @@ describe(HeroMedia, () => {
   it("does not poll while video lacks future frames without rVFC, and starts tracking once video plays", () => {
     const raf = createRafQueue();
     const { container } = render(<HeroMedia />);
-    const hero = container.firstElementChild as HTMLDivElement;
+    const hero = getHeroStage(container);
     const video = container.querySelector("video") as HTMLVideoElement;
     const canvas = container.querySelector("canvas") as HTMLCanvasElement;
     const toggle = screen.getByRole("button", { name: "ASCII mode" });
@@ -855,7 +867,7 @@ describe(HeroMedia, () => {
   it("keeps lens aligned across same-grid and offset resizes, preserves collapsing waves, and avoids phantom strokes", () => {
     const raf = createRafQueue();
     const { container } = render(<HeroMedia />);
-    const hero = container.firstElementChild as HTMLDivElement;
+    const hero = getHeroStage(container);
     const video = container.querySelector("video") as HTMLVideoElement;
     const canvas = container.querySelector("canvas") as HTMLCanvasElement;
     const toggle = screen.getByRole("button", { name: "ASCII mode" });
@@ -950,14 +962,14 @@ describe(HeroMedia, () => {
       raf.flushUntilIdle(6100, 32);
     });
     rectTop = -0.5;
-    fireEvent(window, new Event("scroll"));
+    fireEvent(hero.parentElement ?? window, new Event("scroll"));
     expect(raf.pendingCount()).toBe(0);
     rectTop = -1;
-    fireEvent(window, new Event("scroll"));
+    fireEvent(hero.parentElement ?? window, new Event("scroll"));
     expect(raf.pendingCount()).toBe(1);
     for (let step = 3; step <= 120; step += 1) {
       rectTop = -step * 0.5;
-      fireEvent(window, new Event("scroll"));
+      fireEvent(hero.parentElement ?? window, new Event("scroll"));
     }
     act(() => {
       raf.flushUntilIdle(9000, 32);
@@ -1048,7 +1060,7 @@ describe(HeroMedia, () => {
     });
     markVideoReady(video, { paused: true });
 
-    const controller = createHeroAsciiController({
+    const controller = createAsciiMediaController({
       asciiToggleRef: { current: toggle },
       canvas,
       container,
@@ -1058,6 +1070,8 @@ describe(HeroMedia, () => {
     });
 
     controller.update({
+      fullBackground: "same",
+      mode: "adaptive",
       pinned: false,
       reducedMotion: false,
       showVideo: false,
@@ -1085,18 +1099,36 @@ describe(HeroMedia, () => {
     expect(canvas.dataset["asciiState"]).toBe("hidden");
 
     // Pinning without a source stays hidden, then automatically sweeps to full once video becomes available.
-    controller.update({ pinned: true, reducedMotion: false, showVideo: false });
+    controller.update({
+      fullBackground: "same",
+      mode: "adaptive",
+      pinned: true,
+      reducedMotion: false,
+      showVideo: false,
+    });
     expect(canvas.dataset["asciiState"]).toBe("hidden");
     expect(raf.pendingCount()).toBe(0);
 
-    controller.update({ pinned: true, reducedMotion: false, showVideo: true });
+    controller.update({
+      fullBackground: "same",
+      mode: "adaptive",
+      pinned: true,
+      reducedMotion: false,
+      showVideo: true,
+    });
     raf.flushUntilIdle(100, 32);
     expect(canvas.dataset["asciiState"]).toBe("full");
 
     // Losing the poster while pinned, reloading it in a hidden tab, then returning must resume full ASCII.
     let hidden = false;
     vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
-    controller.update({ pinned: true, reducedMotion: false, showVideo: false });
+    controller.update({
+      fullBackground: "same",
+      mode: "adaptive",
+      pinned: true,
+      reducedMotion: false,
+      showVideo: false,
+    });
     expect(canvas.dataset["asciiState"]).toBe("hidden");
 
     hidden = true;
@@ -1121,6 +1153,8 @@ describe(HeroMedia, () => {
     });
     fireEvent.error(poster);
     controller.update({
+      fullBackground: "same",
+      mode: "adaptive",
       pinned: false,
       reducedMotion: false,
       showVideo: false,

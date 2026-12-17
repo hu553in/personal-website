@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -69,12 +70,19 @@ const CodeBlockCopyButton = ({ code }: { code: string }) => {
         }}
       >
         {copied ? (
-          <Check
+          <HugeiconsIcon
             aria-hidden="true"
             className="size-[12px] text-emerald-600 dark:text-emerald-400"
+            icon={Tick02Icon}
+            strokeWidth={2}
           />
         ) : (
-          <Copy aria-hidden="true" className="size-[12px]" />
+          <HugeiconsIcon
+            aria-hidden="true"
+            className="size-[12px]"
+            icon={Copy01Icon}
+            strokeWidth={2}
+          />
         )}
       </Button>
       <span aria-live="polite" className="sr-only">

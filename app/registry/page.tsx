@@ -11,8 +11,14 @@ import { Separator } from "@/components/ui/separator";
 import { createSocialMetadata } from "../metadata";
 import { PageNavigation } from "../page-navigation";
 import { codeRegistry, identity, registrySocialImage } from "../site-data";
+import { AsciiMediaDemo } from "./ascii-media-demo";
+import { asciiMediaDocumentation } from "./ascii-media-documentation";
+import { CharacterLimitIndicatorDemo } from "./character-limit-indicator-demo";
+import { characterLimitIndicatorDocumentation } from "./character-limit-indicator-documentation";
 import { CometProgressDemo } from "./comet-progress-demo";
 import { cometProgressDocumentation } from "./comet-progress-documentation";
+import { TagCloudDemo } from "./tag-cloud-demo";
+import { tagCloudDocumentation } from "./tag-cloud-documentation";
 
 const registryLinks = [
   {
@@ -31,6 +37,22 @@ const registryItems = [
     content: <CometProgressDemo />,
     id: cometProgressDocumentation.id,
     title: cometProgressDocumentation.title,
+  },
+  {
+    content: <TagCloudDemo />,
+    id: tagCloudDocumentation.id,
+    title: tagCloudDocumentation.title,
+  },
+  {
+    content: <AsciiMediaDemo />,
+    id: asciiMediaDocumentation.id,
+    title: asciiMediaDocumentation.title,
+  },
+  {
+    content: <CharacterLimitIndicatorDemo />,
+    id: characterLimitIndicatorDocumentation.id,
+    sidebarTitle: "Character limit",
+    title: characterLimitIndicatorDocumentation.title,
   },
 ] as const;
 
@@ -59,7 +81,11 @@ const RegistryPage = () => (
     </PageHeader>
 
     <PageNavigation
-      items={registryItems.map(({ id, title }) => ({ id, title }))}
+      items={registryItems.map((item) => ({
+        id: item.id,
+        title: item.title,
+        ...("sidebarTitle" in item ? { sidebarTitle: item.sidebarTitle } : {}),
+      }))}
       titlePosition="after-home-link"
     />
 

@@ -5,39 +5,39 @@ import type {
   AsciiSource,
   AsciiVisualState,
   LensPoint,
-} from "./hero-ascii";
+} from "./ascii-media-renderer";
 import {
   applyRevealWave,
   createAsciiField,
+  defaultAsciiBackground,
+  defaultFontFamily,
   getAsciiGrid,
   getCoverRadius,
-  getWaveSpeed,
   isSourceReady,
   renderAsciiFrame,
   sampleAsciiSource,
   stampBrushStroke,
   stepAsciiTrail,
-} from "./hero-ascii";
+} from "./ascii-media-renderer";
+import type {
+  AsciiMediaState,
+  RevealWave,
+  Size,
+  VideoFrameHost,
+} from "./ascii-media-runtime";
+import {
+  createVideoFrameScheduler,
+  enqueuePendingPoint,
+  isInsideControls,
+  isPosterBroken,
+  observeAsciiMediaEnvironment,
+  readContainerStyles,
+  resolveToggleOrigin,
+  sizeChangeEpsilon,
+  stepRevealWave,
+} from "./ascii-media-runtime";
 
-type VideoFrameHost = HTMLVideoElement & {
-  cancelVideoFrameCallback?: (handle: number) => void;
-  requestVideoFrameCallback?: (callback: () => void) => number;
-};
-
-interface RevealWave {
-  expanding: boolean;
-  maxRadius: number;
-  origin: LensPoint;
-  radius: number;
-}
-
-type HeroAsciiState = Readonly<{
-  pinned: boolean;
-  reducedMotion: boolean;
-  showVideo: boolean;
-}>;
-
-interface HeroAsciiControllerOptions {
+interface AsciiMediaControllerOptions {
   asciiToggleRef: RefObject<HTMLButtonElement | null>;
   canvas: HTMLCanvasElement;
   container: HTMLDivElement;
@@ -47,21 +47,17 @@ interface HeroAsciiControllerOptions {
   videoRef: RefObject<HTMLVideoElement | null>;
 }
 
-interface HeroAsciiController {
+interface AsciiMediaController {
   dispose: () => void;
   onPointerCancel: (event: React.PointerEvent<HTMLDivElement>) => void;
   onPointerEnter: (event: React.PointerEvent<HTMLDivElement>) => void;
   onPointerLeave: (event: React.PointerEvent<HTMLDivElement>) => void;
   onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => void;
   onVideoChange: () => void;
-  update: (next: HeroAsciiState) => void;
+  update: (next: AsciiMediaState) => void;
 }
 
-const fallbackVideoFrameIntervalMs = 32;
-const maxPendingStrokePoints = 64;
-const sizeChangeEpsilon = 0.5;
-
-const createHeroAsciiController = ({
+const createAsciiMediaController = ({
   asciiToggleRef,
   canvas,
   container,
@@ -69,12 +65,16 @@ const createHeroAsciiController = ({
   onUnavailable,
   posterRef,
   videoRef,
-}: HeroAsciiControllerOptions): HeroAsciiController => {
-  let state: HeroAsciiState = {
+}: AsciiMediaControllerOptions): AsciiMediaController => {
+  let state: AsciiMediaState = {
+    fullBackground: "same",
+    mode: "adaptive",
     pinned: false,
     reducedMotion: false,
     showVideo: false,
   };
+  let initialized = false;
+  let snapOnReconcile = false;
   let disposed = false;
   let unavailable = false;
   let posterFailed = false;
@@ -85,38 +85,32 @@ const createHeroAsciiController = ({
   const pendingPoints: (LensPoint | null)[] = [];
   let clientPointer: LensPoint | null = null;
   let sampleCanvas: HTMLCanvasElement | null = null;
-  let containerRect: DOMRect | null = null;
-  let size = { height: 0, width: 0 };
-  let fieldSize = { height: 0, width: 0 };
+  let size: Size = { height: 0, width: 0 };
+  let fieldSize: Size = { height: 0, width: 0 };
   let lastRenderedGeometry = { dpr: 0, height: 0, width: 0 };
   let field: AsciiField | null = null;
   let cachedPixels: Uint8ClampedArray | null = null;
   let pixelsDirty = true;
   let visualState: AsciiVisualState | null = null;
   let wave: RevealWave | null = null;
+  let backgroundColor = defaultAsciiBackground;
+  let fontFamily = defaultFontFamily;
 
   let animationFrame: number | null = null;
   let previousFrameTime: number | null = null;
   let resizeFrame: number | null = null;
 
-  let videoFrameHandle: number | null = null;
-  let videoFrameTarget: VideoFrameHost | null = null;
-  let fallbackVideoFrame: number | null = null;
-  let lastSampleAt = 0;
-
-  const isPosterBroken = () => {
-    if (posterFailed) {
-      return true;
-    }
-    const currentPoster = posterRef.current;
-    return Boolean(
-      currentPoster &&
-      currentPoster.complete &&
-      currentPoster.naturalWidth === 0
-    );
+  const syncComputedStyles = () => {
+    const next = readContainerStyles(container, canvas);
+    const changed =
+      next.backgroundColor !== backgroundColor ||
+      next.fontFamily !== fontFamily;
+    ({ backgroundColor, fontFamily } = next);
+    return changed;
   };
 
-  const hasMediaSource = () => state.showVideo || !isPosterBroken();
+  const hasMediaSource = () =>
+    state.showVideo || !isPosterBroken(posterRef.current, posterFailed);
 
   const isViewportActive = () =>
     !disposed &&
@@ -127,33 +121,15 @@ const createHeroAsciiController = ({
 
   const measure = () => {
     const rect = container.getBoundingClientRect();
-    containerRect = rect;
     if (rect.width > 0 && rect.height > 0) {
       size = { height: rect.height, width: rect.width };
     }
     return rect;
   };
 
-  const getContainerRect = () => containerRect ?? measure();
-
-  const getToggleOrigin = (): LensPoint => {
-    const rect = getContainerRect();
-    const toggleRect = asciiToggleRef.current?.getBoundingClientRect();
-    if (
-      toggleRect &&
-      toggleRect.width > 0 &&
-      rect.width > 0 &&
-      rect.height > 0
-    ) {
-      return {
-        x: toggleRect.left - rect.left + toggleRect.width / 2,
-        y: toggleRect.top - rect.top + toggleRect.height / 2,
-      };
-    }
-    return {
-      x: Math.max(0, size.width - 24),
-      y: Math.max(0, size.height - 24),
-    };
+  const getToggleOrigin = () => {
+    const rect = measure();
+    return resolveToggleOrigin(rect, asciiToggleRef.current, size);
   };
 
   const stampActiveHover = (activeField: AsciiField) => {
@@ -168,28 +144,6 @@ const createHeroAsciiController = ({
       size.height
     );
     lastStampedPoint = hoverPoint;
-    return true;
-  };
-
-  const pushPendingPoint = (point: LensPoint) => {
-    const previous =
-      pendingPoints.length > 0 ? pendingPoints.at(-1) : lastStampedPoint;
-    if (
-      previous &&
-      Math.abs(point.x - previous.x) <= sizeChangeEpsilon &&
-      Math.abs(point.y - previous.y) <= sizeChangeEpsilon
-    ) {
-      return false;
-    }
-    if (pendingPoints.length >= maxPendingStrokePoints) {
-      if (pendingPoints.at(-1) !== null) {
-        pendingPoints[pendingPoints.length - 1] = point;
-        return true;
-      }
-      pendingPoints.shift();
-      lastStampedPoint = null;
-    }
-    pendingPoints.push(point);
     return true;
   };
 
@@ -241,7 +195,7 @@ const createHeroAsciiController = ({
     if (size.width <= 0 || size.height <= 0) {
       measure();
     }
-    const grid = getAsciiGrid(size.width || 592);
+    const grid = getAsciiGrid(size.width || 592, size.height || undefined);
     const gridChanged =
       !field || field.cols !== grid.cols || field.rows !== grid.rows;
     const sizeChanged =
@@ -277,21 +231,26 @@ const createHeroAsciiController = ({
     canvas.style.visibility = visible ? "visible" : "hidden";
     canvas.dataset["asciiState"] = next;
     if (!visible) {
-      const context = canvas.getContext("2d");
-      context?.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     }
   };
 
   const getActiveSource = (): AsciiSource | null => {
     const video = videoRef.current;
+    const poster = posterRef.current;
+    const readyPoster = poster && isSourceReady(poster) ? poster : null;
     if (state.showVideo && video && isSourceReady(video)) {
+      if (
+        readyPoster &&
+        video.paused &&
+        video.currentTime === 0 &&
+        (video.played?.length ?? 0) === 0
+      ) {
+        return readyPoster;
+      }
       return video;
     }
-    const poster = posterRef.current;
-    if (poster && isSourceReady(poster)) {
-      return poster;
-    }
-    return null;
+    return readyPoster;
   };
 
   const stopAnimationLoop = () => {
@@ -302,16 +261,26 @@ const createHeroAsciiController = ({
     previousFrameTime = null;
   };
 
-  const stopVideoFrames = () => {
-    if (videoFrameHandle !== null && videoFrameTarget) {
-      videoFrameTarget.cancelVideoFrameCallback?.(videoFrameHandle);
-      videoFrameHandle = null;
-      videoFrameTarget = null;
+  const shouldTrackVideo = () => {
+    if (!isViewportActive() || !state.showVideo) {
+      return false;
     }
-    if (fallbackVideoFrame !== null) {
-      cancelAnimationFrame(fallbackVideoFrame);
-      fallbackVideoFrame = null;
+    if (
+      visualState === "hidden" &&
+      animationFrame === null &&
+      !wave &&
+      !state.pinned
+    ) {
+      return false;
     }
+    const video = videoRef.current;
+    return Boolean(
+      video &&
+      isSourceReady(video) &&
+      video.readyState >= 3 &&
+      !video.paused &&
+      !video.ended
+    );
   };
 
   const resetInteractionState = () => {
@@ -330,7 +299,7 @@ const createHeroAsciiController = ({
     pixelsDirty = true;
     lastRenderedGeometry = { dpr: 0, height: 0, width: 0 };
     stopAnimationLoop();
-    stopVideoFrames();
+    videoFrames.stop();
     setCanvasState("hidden");
   };
 
@@ -357,7 +326,7 @@ const createHeroAsciiController = ({
     if (sample.kind === "ok") {
       cachedPixels = sample.pixels;
       pixelsDirty = false;
-      lastSampleAt = now;
+      videoFrames.markSampled(now);
     }
     return cachedPixels;
   };
@@ -384,6 +353,12 @@ const createHeroAsciiController = ({
     }
 
     const dpr = window.devicePixelRatio || 1;
+    let phase: "full" | "lens" | "wave" = "lens";
+    if (fullFrame) {
+      phase = "full";
+    } else if (wave) {
+      phase = "wave";
+    }
     const rendered = renderAsciiFrame(
       canvas,
       pixels,
@@ -391,7 +366,14 @@ const createHeroAsciiController = ({
       size.width,
       size.height,
       dpr,
-      fullFrame ? undefined : activeField.heat
+      fullFrame ? undefined : activeField.heat,
+      {
+        backgroundColor,
+        fontFamily,
+        fullBackground: state.fullBackground,
+        mode: state.mode,
+        phase,
+      }
     );
     if (rendered) {
       lastRenderedGeometry = { dpr, height: size.height, width: size.width };
@@ -401,136 +383,42 @@ const createHeroAsciiController = ({
     return rendered;
   };
 
-  const shouldTrackVideo = () => {
-    if (!isViewportActive() || !state.showVideo) {
-      return false;
-    }
-    if (
-      visualState === "hidden" &&
-      animationFrame === null &&
-      !wave &&
-      !state.pinned
-    ) {
-      return false;
-    }
-    const video = videoRef.current;
-    return Boolean(
-      video &&
-      isSourceReady(video) &&
-      video.readyState >= 3 &&
-      !video.paused &&
-      !video.ended
-    );
-  };
-
-  const scheduleVideoFrames = () => {
-    if (!shouldTrackVideo()) {
-      stopVideoFrames();
-      return;
-    }
-
-    const video = videoRef.current as VideoFrameHost | null;
-    if (!video) {
-      stopVideoFrames();
-      return;
-    }
-
-    if (typeof video.requestVideoFrameCallback === "function") {
-      if (videoFrameHandle !== null && videoFrameTarget === video) {
-        return;
-      }
-      stopVideoFrames();
-      videoFrameTarget = video;
-      videoFrameHandle = video.requestVideoFrameCallback(() => {
-        videoFrameHandle = null;
-        videoFrameTarget = null;
-        if (!shouldTrackVideo()) {
-          return;
-        }
-        pixelsDirty = true;
-        // When rAF is idle (settled full-frame or stationary lens), draw directly on video frames.
-        if (
-          animationFrame === null &&
-          visualState &&
-          visualState !== "hidden"
-        ) {
-          drawCurrentFrame(visualState === "full", performance.now());
-        }
-        scheduleVideoFrames();
-      });
-      return;
-    }
-
-    // While the brush/wave rAF loop is active, it already polls at fallbackVideoFrameIntervalMs.
-    if (animationFrame !== null || fallbackVideoFrame !== null) {
-      return;
-    }
-
-    const tickFallback = (now: number) => {
-      fallbackVideoFrame = null;
-      if (!shouldTrackVideo() || animationFrame !== null) {
-        return;
-      }
-      if (
-        visualState &&
-        visualState !== "hidden" &&
-        now - lastSampleAt >= fallbackVideoFrameIntervalMs
-      ) {
+  const videoFrames = createVideoFrameScheduler({
+    getVideo: () => videoRef.current as VideoFrameHost | null,
+    isAnimating: () => animationFrame !== null,
+    onFallbackTick: (now) => {
+      if (visualState && visualState !== "hidden") {
         pixelsDirty = true;
         drawCurrentFrame(visualState === "full", now);
       }
-      if (shouldTrackVideo() && animationFrame === null) {
-        fallbackVideoFrame = requestAnimationFrame(tickFallback);
+    },
+    onVideoFrame: () => {
+      pixelsDirty = true;
+      if (animationFrame === null && visualState && visualState !== "hidden") {
+        drawCurrentFrame(visualState === "full", performance.now());
       }
-    };
-    fallbackVideoFrame = requestAnimationFrame(tickFallback);
+    },
+    shouldTrackVideo,
+  });
+
+  const redrawVisibleFrame = () => {
+    if (visualState && visualState !== "hidden" && isViewportActive()) {
+      drawCurrentFrame(visualState === "full", performance.now());
+    }
   };
 
-  const advanceWaveFrame = (
-    activeField: AsciiField,
-    activeWave: RevealWave,
-    elapsed: number
-  ): Readonly<{ keepAnimating: boolean; nextState: AsciiVisualState }> => {
-    const direction = activeWave.expanding ? 1 : -1;
-    activeWave.radius = Math.min(
-      activeWave.maxRadius,
-      Math.max(
-        0,
-        activeWave.radius +
-          direction * getWaveSpeed(activeWave.maxRadius) * elapsed
-      )
-    );
-    const { allFull, anyVisible } = applyRevealWave(
-      activeField,
-      activeWave.origin,
-      activeWave.radius,
-      activeWave.expanding,
-      size.width,
-      size.height
-    );
-
-    if (
-      activeWave.expanding &&
-      (allFull || activeWave.radius >= activeWave.maxRadius)
-    ) {
-      activeField.heat.fill(1);
-      wave = null;
-      return { keepAnimating: false, nextState: "full" };
-    }
-
-    if (!activeWave.expanding && (!anyVisible || activeWave.radius <= 0)) {
-      wave = null;
-      if (stampActiveHover(activeField)) {
-        return { keepAnimating: true, nextState: "lens" };
+  const snapFullFrame = () => {
+    const activeField = ensureField();
+    activeField.heat.fill(1);
+    pixelsDirty = true;
+    if (isViewportActive()) {
+      drawCurrentFrame(true, performance.now());
+      if (unavailable) {
+        return;
       }
-      activeField.heat.fill(0);
-      return { keepAnimating: false, nextState: "hidden" };
     }
-
-    if (!activeWave.expanding) {
-      stampActiveHover(activeField);
-    }
-    return { keepAnimating: true, nextState: "lens" };
+    setCanvasState("full");
+    videoFrames.schedule();
   };
 
   const advanceTrailFrame = (
@@ -550,10 +438,8 @@ const createHeroAsciiController = ({
 
     const activePoint =
       hovering && hoverPoint && !state.reducedMotion ? hoverPoint : null;
-    let strokePoints: readonly (LensPoint | null)[] = pendingPoints;
-    if (pendingPoints.length === 0 && activePoint) {
-      strokePoints = [activePoint];
-    }
+    const strokePoints: readonly (LensPoint | null)[] =
+      pendingPoints.length === 0 && activePoint ? [activePoint] : pendingPoints;
 
     const { anyVisible, changed } = stepAsciiTrail(
       activeField,
@@ -572,8 +458,6 @@ const createHeroAsciiController = ({
       return { changed, keepAnimating: false, nextState: "hidden" };
     }
 
-    // Keep animating while cooling without a pointer, until a positive elapsed step runs
-    // (including quantized rAF clocks), or while any cell's heat is still changing.
     return {
       changed,
       keepAnimating: !activePoint || isFirstFrame || elapsed <= 0 || changed,
@@ -594,13 +478,7 @@ const createHeroAsciiController = ({
     previousFrameTime = now;
 
     const activeField = ensureField();
-    const video = videoRef.current as VideoFrameHost | null;
-    if (
-      shouldTrackVideo() &&
-      video &&
-      typeof video.requestVideoFrameCallback !== "function" &&
-      now - lastSampleAt >= fallbackVideoFrameIntervalMs
-    ) {
+    if (shouldTrackVideo() && videoFrames.isFallbackSampleDue(now)) {
       pixelsDirty = true;
     }
 
@@ -609,11 +487,17 @@ const createHeroAsciiController = ({
     let shouldDraw = false;
 
     if (wave) {
-      ({ keepAnimating, nextState } = advanceWaveFrame(
+      const waveStep = stepRevealWave({
         activeField,
-        wave,
-        elapsed
-      ));
+        activeWave: wave,
+        elapsed,
+        size,
+        stampActiveHover,
+      });
+      if (waveStep.finished) {
+        wave = null;
+      }
+      ({ keepAnimating, nextState } = waveStep);
       shouldDraw = nextState !== "hidden";
     } else {
       const trail = advanceTrailFrame(activeField, elapsed, isFirstFrame);
@@ -637,23 +521,17 @@ const createHeroAsciiController = ({
       previousFrameTime = null;
     }
 
-    scheduleVideoFrames();
+    videoFrames.schedule();
   };
 
   const startAnimationLoop = () => {
     if (!isViewportActive() || animationFrame !== null) {
       return;
     }
-    if (fallbackVideoFrame !== null) {
-      cancelAnimationFrame(fallbackVideoFrame);
-      fallbackVideoFrame = null;
-    }
+    videoFrames.stopFallback();
     previousFrameTime = null;
     animationFrame = requestAnimationFrame(tickAnimation);
   };
-
-  const isInsideControls = (target: EventTarget | null) =>
-    target instanceof Node && Boolean(controlsRef.current?.contains(target));
 
   const enterHoverLens = () => {
     if (
@@ -691,7 +569,7 @@ const createHeroAsciiController = ({
     }
     setCanvasState("lens");
     startAnimationLoop();
-    scheduleVideoFrames();
+    videoFrames.schedule();
   };
 
   const stopHover = () => {
@@ -702,7 +580,6 @@ const createHeroAsciiController = ({
     hoverPoint = null;
     clientPointer = null;
     if (visualState === "lens" && !wave && !state.pinned) {
-      // Flush any buffered in-hero movement before lifting the pen so fast exits finish their stroke.
       if (pendingPoints.length > 0) {
         if (pendingPoints.at(-1) !== null) {
           pendingPoints.push(null);
@@ -717,12 +594,20 @@ const createHeroAsciiController = ({
     pendingPoints.length = 0;
   };
 
+  const pushPoint = (point: LensPoint) => {
+    const result = enqueuePendingPoint(pendingPoints, lastStampedPoint, point);
+    if (result.resetLastStamped) {
+      lastStampedPoint = null;
+    }
+    return result.queued;
+  };
+
   const syncPointerPosition = () => {
     if (!clientPointer || !hovering || !hasMediaSource()) {
       return;
     }
 
-    const rect = getContainerRect();
+    const rect = measure();
     const inside =
       clientPointer.x >= rect.left &&
       clientPointer.x <= rect.right &&
@@ -732,7 +617,11 @@ const createHeroAsciiController = ({
       ? document.elementFromPoint(clientPointer.x, clientPointer.y)
       : null;
 
-    if (!inside || isInsideControls(hit)) {
+    if (
+      !inside ||
+      (hit !== null && !container.contains(hit)) ||
+      isInsideControls(controlsRef.current, hit)
+    ) {
       stopHover();
       return;
     }
@@ -742,13 +631,13 @@ const createHeroAsciiController = ({
       y: clientPointer.y - rect.top,
     };
     hoverPoint = nextPoint;
-    if (!state.pinned && !wave && pushPendingPoint(nextPoint)) {
+    if (!state.pinned && !wave && pushPoint(nextPoint)) {
       startAnimationLoop();
     }
   };
 
   const applyPinnedTransition = (pinned: boolean) => {
-    measure();
+    snapOnReconcile = false;
     const origin = getToggleOrigin();
     const maxRadius = getCoverRadius(origin, size.width, size.height);
     const startRadius = wave
@@ -766,7 +655,7 @@ const createHeroAsciiController = ({
       };
       pixelsDirty = true;
       startAnimationLoop();
-      scheduleVideoFrames();
+      videoFrames.schedule();
       return;
     }
 
@@ -777,7 +666,7 @@ const createHeroAsciiController = ({
         enterHoverLens();
         return;
       }
-      scheduleVideoFrames();
+      videoFrames.schedule();
       return;
     }
 
@@ -789,7 +678,7 @@ const createHeroAsciiController = ({
     };
     pixelsDirty = true;
     startAnimationLoop();
-    scheduleVideoFrames();
+    videoFrames.schedule();
   };
 
   const reconcilePinnedState = () => {
@@ -804,18 +693,9 @@ const createHeroAsciiController = ({
       return false;
     }
 
-    if (state.reducedMotion) {
-      const activeField = ensureField();
-      activeField.heat.fill(1);
-      pixelsDirty = true;
-      if (isViewportActive()) {
-        drawCurrentFrame(true, performance.now());
-        if (unavailable) {
-          return true;
-        }
-      }
-      setCanvasState("full");
-      scheduleVideoFrames();
+    if (state.reducedMotion || snapOnReconcile) {
+      snapOnReconcile = false;
+      snapFullFrame();
       return true;
     }
 
@@ -823,69 +703,66 @@ const createHeroAsciiController = ({
     return true;
   };
 
-  const update = (next: HeroAsciiState) => {
+  const update = (next: AsciiMediaState) => {
     if (unavailable) {
       return;
     }
+    const firstUpdate = !initialized;
+    initialized = true;
     const previous = state;
     state = next;
     const pinnedChanged = next.pinned !== previous.pinned;
     const showVideoChanged = next.showVideo !== previous.showVideo;
+    const styleChanged =
+      next.mode !== previous.mode ||
+      next.fullBackground !== previous.fullBackground;
 
     if (showVideoChanged) {
-      stopVideoFrames();
+      videoFrames.stop();
       pixelsDirty = true;
     }
-
+    if (!next.pinned) {
+      snapOnReconcile = false;
+    }
     if (next.reducedMotion) {
       resetInteractionState();
       stopAnimationLoop();
-
-      const activeField = ensureField();
       if (next.pinned && hasMediaSource()) {
-        activeField.heat.fill(1);
-        pixelsDirty = true;
-        if (isViewportActive()) {
-          drawCurrentFrame(true, performance.now());
-          if (unavailable) {
-            return;
-          }
-        }
-        setCanvasState("full");
-      } else {
-        activeField.heat.fill(0);
-        setCanvasState("hidden");
+        snapFullFrame();
+        return;
       }
-      scheduleVideoFrames();
+      ensureField().heat.fill(0);
+      setCanvasState("hidden");
+      videoFrames.schedule();
       return;
     }
-
     if (!hasMediaSource()) {
+      if (firstUpdate && next.pinned) {
+        snapOnReconcile = true;
+      }
       clearNoSource();
       return;
     }
-
+    if (firstUpdate && next.pinned) {
+      snapFullFrame();
+      return;
+    }
     if (pinnedChanged) {
       applyPinnedTransition(next.pinned);
       return;
     }
-
     if (reconcilePinnedState()) {
       return;
     }
-
-    if (showVideoChanged) {
-      if (visualState && visualState !== "hidden" && isViewportActive()) {
-        drawCurrentFrame(visualState === "full", performance.now());
+    if (showVideoChanged || styleChanged) {
+      redrawVisibleFrame();
+      if (showVideoChanged) {
+        videoFrames.schedule();
       }
-      scheduleVideoFrames();
     }
   };
 
-  const setHoverFromEvent = (
-    event: React.PointerEvent<HTMLDivElement>,
-    refreshRect: boolean
-  ) => {
+  const setHoverFromEvent = (event: React.PointerEvent<HTMLDivElement>) => {
     if (
       unavailable ||
       !hasMediaSource() ||
@@ -894,13 +771,12 @@ const createHeroAsciiController = ({
     ) {
       return;
     }
-
-    if (isInsideControls(event.target)) {
+    if (isInsideControls(controlsRef.current, event.target)) {
       stopHover();
       return;
     }
 
-    const rect = refreshRect ? measure() : getContainerRect();
+    const rect = measure();
     const nextPoint = {
       x: event.clientX - rect.left,
       y: event.clientY - rect.top,
@@ -915,7 +791,7 @@ const createHeroAsciiController = ({
       return;
     }
 
-    const queued = pushPendingPoint(nextPoint);
+    const queued = pushPoint(nextPoint);
     if (visualState === "hidden") {
       enterHoverLens();
       return;
@@ -923,14 +799,13 @@ const createHeroAsciiController = ({
     if (queued) {
       startAnimationLoop();
     }
-    scheduleVideoFrames();
+    videoFrames.schedule();
   };
 
   const handlePointerExit = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse") {
-      return;
+    if (event.pointerType === "mouse") {
+      stopHover();
     }
-    stopHover();
   };
 
   const syncViewportActivity = () => {
@@ -945,141 +820,108 @@ const createHeroAsciiController = ({
         pixelsDirty = true;
         drawCurrentFrame(true, performance.now());
       }
-      scheduleVideoFrames();
+      videoFrames.schedule();
     } else {
       stopAnimationLoop();
-      stopVideoFrames();
+      videoFrames.stop();
     }
   };
 
-  const runResize = () => {
-    resizeFrame = null;
+  const syncLayout = () => {
     if (disposed || unavailable) {
       return;
     }
     measure();
     syncPointerPosition();
+    const stylesChanged = syncComputedStyles();
     const currentDpr = window.devicePixelRatio || 1;
     const geometryChanged =
       Math.abs(size.width - lastRenderedGeometry.width) > sizeChangeEpsilon ||
       Math.abs(size.height - lastRenderedGeometry.height) > sizeChangeEpsilon ||
       currentDpr !== lastRenderedGeometry.dpr;
-    if (geometryChanged && visualState && visualState !== "hidden") {
-      ensureField();
-      pixelsDirty = true;
-      if (isViewportActive()) {
-        drawCurrentFrame(visualState === "full", performance.now());
+    if (
+      (geometryChanged || stylesChanged) &&
+      visualState &&
+      visualState !== "hidden"
+    ) {
+      if (geometryChanged) {
+        ensureField();
+        pixelsDirty = true;
       }
+      redrawVisibleFrame();
     }
+  };
+
+  const runResize = () => {
+    resizeFrame = null;
+    syncLayout();
   };
 
   const scheduleResize = () => {
-    if (disposed || resizeFrame !== null) {
-      return;
+    if (!disposed && resizeFrame === null) {
+      resizeFrame = requestAnimationFrame(runResize);
     }
-    resizeFrame = requestAnimationFrame(runResize);
   };
 
-  const handleScroll = () => {
-    containerRect = null;
-    if (!clientPointer || !hovering) {
-      return;
-    }
-    measure();
-    syncPointerPosition();
-  };
-
+  syncComputedStyles();
   setCanvasState("hidden");
 
-  const resizeObserver =
-    typeof ResizeObserver === "function"
-      ? new ResizeObserver(scheduleResize)
-      : null;
-  resizeObserver?.observe(container);
-
-  const intersectionObserver =
-    typeof IntersectionObserver === "function"
-      ? new IntersectionObserver((entries) => {
-          const entry = entries.at(-1);
-          if (!entry) {
-            return;
-          }
-          ({ isIntersecting } = entry);
-          syncViewportActivity();
-        })
-      : null;
-  intersectionObserver?.observe(container);
-
-  const poster = posterRef.current;
-  const onPosterLoad = () => {
-    posterFailed = false;
-    pixelsDirty = true;
-    if (reconcilePinnedState()) {
-      return;
-    }
-    if (visualState && visualState !== "hidden" && isViewportActive()) {
-      drawCurrentFrame(visualState === "full", performance.now());
-    }
-  };
-  const onPosterError = () => {
-    posterFailed = true;
-    if (!state.showVideo) {
-      clearNoSource();
-    }
-  };
-  poster?.addEventListener("load", onPosterLoad);
-  poster?.addEventListener("error", onPosterError);
-
-  const redrawOnFontsReady = async () => {
-    await document.fonts?.ready;
-    if (
-      !disposed &&
-      visualState &&
-      visualState !== "hidden" &&
-      isViewportActive()
-    ) {
-      drawCurrentFrame(visualState === "full", performance.now());
-    }
-  };
-  void redrawOnFontsReady();
-
-  window.addEventListener("blur", stopHover);
-  window.addEventListener("resize", scheduleResize);
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  document.addEventListener("visibilitychange", syncViewportActivity);
+  const disposeEnvironment = observeAsciiMediaEnvironment({
+    container,
+    onBlur: stopHover,
+    onFontsReady: () => {
+      if (!disposed) {
+        syncComputedStyles();
+        redrawVisibleFrame();
+      }
+    },
+    onIntersectionChange: (nextIntersecting) => {
+      isIntersecting = nextIntersecting;
+      syncViewportActivity();
+    },
+    onPosterError: () => {
+      posterFailed = true;
+      if (!state.showVideo) {
+        clearNoSource();
+      }
+    },
+    onPosterLoad: () => {
+      posterFailed = false;
+      pixelsDirty = true;
+      if (!reconcilePinnedState()) {
+        redrawVisibleFrame();
+      }
+    },
+    onResize: scheduleResize,
+    onScroll: syncPointerPosition,
+    onStyleChange: syncLayout,
+    onVisibilityChange: syncViewportActivity,
+    poster: posterRef.current,
+  });
 
   return {
     dispose: () => {
       disposed = true;
       stopAnimationLoop();
-      stopVideoFrames();
+      videoFrames.stop();
       if (resizeFrame !== null) {
         cancelAnimationFrame(resizeFrame);
         resizeFrame = null;
       }
-      poster?.removeEventListener("load", onPosterLoad);
-      poster?.removeEventListener("error", onPosterError);
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
-      window.removeEventListener("blur", stopHover);
-      window.removeEventListener("resize", scheduleResize);
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("visibilitychange", syncViewportActivity);
+      disposeEnvironment();
     },
     onPointerCancel: handlePointerExit,
-    onPointerEnter: (event) => setHoverFromEvent(event, true),
+    onPointerEnter: setHoverFromEvent,
     onPointerLeave: handlePointerExit,
-    onPointerMove: (event) => setHoverFromEvent(event, false),
+    onPointerMove: setHoverFromEvent,
     onVideoChange: () => {
       pixelsDirty = true;
-      if (visualState && visualState !== "hidden" && isViewportActive()) {
-        drawCurrentFrame(visualState === "full", performance.now());
-      }
-      scheduleVideoFrames();
+      redrawVisibleFrame();
+      videoFrames.schedule();
     },
     update,
   };
 };
 
-export { createHeroAsciiController };
-export type { HeroAsciiController };
+export { createAsciiMediaController };
+export type { AsciiMediaController };

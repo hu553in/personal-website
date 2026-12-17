@@ -65,7 +65,7 @@ const MetaLine = ({
 }>) => (
   <span
     className={cn(
-      "mono-meta -mx-[6px] flex flex-wrap items-baseline gap-x-[calc(1ch+2*var(--meta-space))] gap-y-0.5 overflow-x-clip px-[6px] [--meta-space:8px]",
+      "mono-meta mx-[-6px] flex flex-wrap items-baseline gap-x-[calc(1ch+2*var(--meta-space))] gap-y-0.5 overflow-x-clip px-[6px] [--meta-space:8px]",
       className
     )}
   >
@@ -74,7 +74,7 @@ const MetaLine = ({
         {index > 0 ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute end-[calc(100%+var(--meta-space))] top-0 select-none"
+            className="pointer-events-none absolute inset-e-[calc(100%+var(--meta-space))] top-0 select-none"
           >
             ·
           </span>

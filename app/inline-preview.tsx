@@ -27,6 +27,7 @@ import { CometProgress } from "@/registry/default/ui/comet-progress";
 import type {
   ImagePreviewRun,
   LatencyPreviewRun,
+  ListPreviewRun,
   PreviewImageSource,
   PreviewRun,
 } from "./profile-data";
@@ -88,13 +89,20 @@ const previewImageStyle = (
 const triggerClassNames = {
   inline: cn(
     buttonClassName,
-    'group inline appearance-none text-start data-trailing:after:content-[attr(data-trailing)_/_""]'
+    'group inline appearance-none text-start data-trailing:after:content-[attr(data-trailing)/""]'
   ),
   quiet: cn(
     buttonClassName,
     "hover:text-foreground data-open:text-foreground appearance-none whitespace-nowrap"
   ),
 } as const;
+
+const popoverContentClassNames: Readonly<Record<PreviewRun["kind"], string>> = {
+  image:
+    "w-(--preview-width) overflow-hidden has-data-[preview-status=loading]:max-h-(--available-height) has-data-[preview-status=loading]:min-w-[min(176px,var(--available-width))] has-data-[preview-status=loading]:overflow-y-auto has-[[role=alert]]:max-h-(--available-height) has-[[role=alert]]:w-[256px] has-[[role=alert]]:overflow-y-auto",
+  latency: "max-h-(--available-height) w-64 overflow-y-auto",
+  list: "max-h-(--available-height) w-72 overflow-y-auto",
+};
 
 const PreviewGroup = createContext<{
   active: string | null;
@@ -134,6 +142,84 @@ const revealInScrollContainer = (
   }
 };
 
+const usePopoverLinkFocus = (
+  triggerRef: React.RefObject<HTMLButtonElement | null>
+) => {
+  const focusCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => focusCleanupRef.current?.(), []);
+
+  return {
+    onBlur: () => {
+      focusCleanupRef.current?.();
+      focusCleanupRef.current = null;
+    },
+    onFocus: (event: React.FocusEvent<HTMLAnchorElement>) => {
+      if (!event.currentTarget.matches(":focus-visible")) {
+        return;
+      }
+      focusCleanupRef.current?.();
+      focusCleanupRef.current = null;
+
+      const link = event.currentTarget;
+      const dialog = link.closest<HTMLElement>('[role="dialog"]');
+      if (!dialog) {
+        return;
+      }
+
+      const reveal = () => {
+        if (!dialog.isConnected || document.activeElement !== link) {
+          return;
+        }
+        revealInScrollContainer(dialog, link, 6);
+      };
+
+      const dialogRect = dialog.getBoundingClientRect();
+      const triggerRect = triggerRef.current?.getBoundingClientRect();
+      const offscreen =
+        dialogRect.top < 0 ||
+        dialogRect.bottom > window.innerHeight ||
+        (triggerRect !== undefined &&
+          (triggerRect.top < 0 || triggerRect.bottom > window.innerHeight));
+      if (offscreen) {
+        triggerRef.current?.scrollIntoView({
+          behavior: "instant",
+          block: "center",
+        });
+      }
+
+      let firstFrame = 0;
+      let secondFrame = 0;
+      const observer = new ResizeObserver(reveal);
+      observer.observe(dialog);
+      reveal();
+      firstFrame = requestAnimationFrame(() => {
+        if (offscreen) {
+          const settledTrigger = triggerRef.current?.getBoundingClientRect();
+          if (
+            settledTrigger &&
+            (settledTrigger.top < 0 ||
+              settledTrigger.bottom > window.innerHeight)
+          ) {
+            triggerRef.current?.scrollIntoView({
+              behavior: "instant",
+              block: "center",
+            });
+          }
+        }
+        reveal();
+        secondFrame = requestAnimationFrame(reveal);
+      });
+
+      focusCleanupRef.current = () => {
+        observer.disconnect();
+        cancelAnimationFrame(firstFrame);
+        cancelAnimationFrame(secondFrame);
+      };
+    },
+  };
+};
+
 const LatencyPreview = ({
   afterMs,
   beforeMs,
@@ -145,9 +231,7 @@ const LatencyPreview = ({
   const reducedMotion = useReducedMotion(false);
   const [elapsed, setElapsed] = useState(0);
   const startedAt = useRef<number | null>(null);
-  const focusCleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => () => focusCleanupRef.current?.(), []);
+  const linkFocusProps = usePopoverLinkFocus(triggerRef);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -168,7 +252,7 @@ const LatencyPreview = ({
   }, [beforeMs, reducedMotion]);
 
   return (
-    <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
+    <div className="flex flex-col gap-2 px-3 py-2.5">
       {(["before", "after"] as const).map((label) => {
         const duration = label === "before" ? beforeMs : afterMs;
         return (
@@ -194,74 +278,7 @@ const LatencyPreview = ({
       <Link
         className="mono-meta scroll-my-[max(6px,0.375rem)] self-start leading-snug"
         href={cometProgressHref}
-        onBlur={() => {
-          focusCleanupRef.current?.();
-          focusCleanupRef.current = null;
-        }}
-        onFocus={(event) => {
-          if (!event.currentTarget.matches(":focus-visible")) {
-            return;
-          }
-          focusCleanupRef.current?.();
-          focusCleanupRef.current = null;
-
-          const link = event.currentTarget;
-          const dialog = link.closest<HTMLElement>('[role="dialog"]');
-          if (!dialog) {
-            return;
-          }
-
-          const reveal = () => {
-            if (!dialog.isConnected || document.activeElement !== link) {
-              return;
-            }
-            revealInScrollContainer(dialog, link, 6);
-          };
-
-          const dialogRect = dialog.getBoundingClientRect();
-          const triggerRect = triggerRef.current?.getBoundingClientRect();
-          const offscreen =
-            dialogRect.top < 0 ||
-            dialogRect.bottom > window.innerHeight ||
-            (triggerRect !== undefined &&
-              (triggerRect.top < 0 || triggerRect.bottom > window.innerHeight));
-          if (offscreen) {
-            triggerRef.current?.scrollIntoView({
-              behavior: "instant",
-              block: "center",
-            });
-          }
-
-          let firstFrame = 0;
-          let secondFrame = 0;
-          const observer = new ResizeObserver(reveal);
-          observer.observe(dialog);
-          reveal();
-          firstFrame = requestAnimationFrame(() => {
-            if (offscreen) {
-              const settledTrigger =
-                triggerRef.current?.getBoundingClientRect();
-              if (
-                settledTrigger &&
-                (settledTrigger.top < 0 ||
-                  settledTrigger.bottom > window.innerHeight)
-              ) {
-                triggerRef.current?.scrollIntoView({
-                  behavior: "instant",
-                  block: "center",
-                });
-              }
-            }
-            reveal();
-            secondFrame = requestAnimationFrame(reveal);
-          });
-
-          focusCleanupRef.current = () => {
-            observer.disconnect();
-            cancelAnimationFrame(firstFrame);
-            cancelAnimationFrame(secondFrame);
-          };
-        }}
+        {...linkFocusProps}
       >
         {cometProgressDocumentation.title}
       </Link>
@@ -348,6 +365,69 @@ const ImagePreview = ({ preview }: Readonly<{ preview: ImagePreviewRun }>) => {
   return <ImagePreviewBody key={src} preview={preview} src={src} />;
 };
 
+const ListPreview = ({
+  preview,
+  triggerRef,
+}: Readonly<{
+  preview: ListPreviewRun;
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
+}>) => {
+  const linkFocusProps = usePopoverLinkFocus(triggerRef);
+
+  return (
+    <div className="flex flex-col gap-3 px-3 py-2.5">
+      {preview.groups.map((group) => (
+        <div className="flex flex-col gap-1.5" key={group.label}>
+          <p className="text-muted-foreground font-mono text-[11px] leading-snug">
+            {group.label}
+          </p>
+          {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari/VoiceOver drops list semantics on markerless lists. */}
+          <ul className="flex flex-col gap-2" role="list">
+            {group.items.map((item) => (
+              <li
+                className="flex items-baseline justify-between gap-3"
+                key={item.title}
+              >
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                  <Link
+                    className="text-foreground/75 scroll-my-[max(6px,0.375rem)] text-[13px] leading-snug"
+                    href={item.href}
+                    {...linkFocusProps}
+                  >
+                    {item.title}
+                  </Link>
+                  {item.note ? (
+                    <span className="text-muted-foreground font-mono text-[11px] leading-snug">
+                      ({item.note})
+                    </span>
+                  ) : null}
+                </span>
+                <span className="text-muted-foreground shrink-0 font-mono text-[11px] leading-snug tabular-nums">
+                  {item.meta}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const renderPreviewContent = (
+  preview: PreviewRun,
+  triggerRef: React.RefObject<HTMLButtonElement | null>
+) => {
+  if (preview.kind === "image") {
+    return <ImagePreview preview={preview} />;
+  }
+  if (preview.kind === "list") {
+    return <ListPreview preview={preview} triggerRef={triggerRef} />;
+  }
+
+  return <LatencyPreview {...preview} triggerRef={triggerRef} />;
+};
+
 const InlinePreviewTrigger = ({
   ariaLabel,
   preview,
@@ -427,7 +507,7 @@ const InlinePreviewTrigger = ({
         ref={triggerRef}
         {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
         className={triggerClassNames[variant]}
-        data-cuelume-toggle="tick"
+        data-cuelume-tap=""
         data-trailing={variant === "inline" ? trailing : undefined}
         onFocus={(event) => {
           preload?.();
@@ -450,10 +530,8 @@ const InlinePreviewTrigger = ({
       </PopoverTrigger>
       <PopoverContent
         className={cn(
-          "focus-visible:outline-ring max-w-[var(--available-width,calc(100vw-24px))] rounded-md border shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2",
-          preview.kind === "image"
-            ? "w-(--preview-width) overflow-hidden has-data-[preview-status=loading]:max-h-(--available-height) has-data-[preview-status=loading]:min-w-[min(176px,var(--available-width))] has-data-[preview-status=loading]:overflow-y-auto has-[[role=alert]]:max-h-(--available-height) has-[[role=alert]]:w-[256px] has-[[role=alert]]:overflow-y-auto"
-            : "max-h-(--available-height) w-64 overflow-y-auto"
+          "focus-visible:outline-ring max-w-(--available-width,calc(100vw-24px)) rounded-md border shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2",
+          popoverContentClassNames[preview.kind]
         )}
         collisionPadding={12}
         container={globalThis.document?.body}
@@ -486,11 +564,7 @@ const InlinePreviewTrigger = ({
           ? { style: previewImageStyle(preview, initialAvailableHeight) }
           : {})}
       >
-        {preview.kind === "image" ? (
-          <ImagePreview preview={preview} />
-        ) : (
-          <LatencyPreview {...preview} triggerRef={triggerRef} />
-        )}
+        {renderPreviewContent(preview, triggerRef)}
       </PopoverContent>
     </Popover>
   );

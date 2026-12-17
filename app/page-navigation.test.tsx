@@ -30,7 +30,13 @@ const scroll = (y: number) => {
   fireEvent.scroll(window);
   flush();
 };
-const mount = (sections: readonly { id: string; title: string }[] = items) => {
+const mount = (
+  sections: readonly {
+    id: string;
+    sidebarTitle?: string;
+    title: string;
+  }[] = items
+) => {
   render(
     <main>
       <PageNavigation items={sections} />
@@ -888,5 +894,38 @@ describe(PageNavigation, () => {
     expect(screen.queryByRole("dialog", { name: "page sections" })).toBeNull();
     expect(document.activeElement).toBe(desktopConnect);
     expect(desktopConnectFocus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("uses sidebarTitle only in the desktop sidebar while preserving the full accessible name and mobile title", () => {
+    mount([
+      { id: "about", title: "about" },
+      {
+        id: "connect",
+        sidebarTitle: "Character limit",
+        title: "Character limit indicator",
+      },
+    ]);
+    scroll(1800);
+
+    const { desktopNav, toggle } = getNavigationControls();
+    const desktopLink = within(desktopNav).getByRole("link", {
+      name: "Character limit indicator",
+    });
+
+    expect(desktopLink.textContent).toContain("Character limit");
+    expect(desktopLink.textContent).not.toContain("indicator");
+    expect(desktopLink.getAttribute("aria-label")).toBe(
+      "Character limit indicator"
+    );
+    expect(toggle.textContent).toContain("Character limit indicator");
+
+    fireEvent.click(toggle);
+    const mobileDialog = screen.getByRole("dialog", { name: "page sections" });
+    const mobileLink = within(mobileDialog).getByRole("link", {
+      name: "Character limit indicator",
+    });
+
+    expect(mobileLink.textContent).toContain("Character limit indicator");
+    expect(mobileLink.getAttribute("aria-label")).toBeNull();
   });
 });

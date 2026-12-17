@@ -1,8 +1,9 @@
-const heroAspect = 464 / 832;
+const defaultAspect = 464 / 832;
 const targetCellWidth = 7.8;
 const minCols = 44;
 const maxCols = 80;
 const minRows = 12;
+const maxCells = 2000;
 const glyphAspect = 0.56;
 
 const densityBands = [
@@ -15,14 +16,22 @@ const densityBands = [
   "ABDEGHKMNQRWX#@$",
 ] as const;
 const darkThreshold = 0.045;
+const minAlphaThreshold = 16;
 const brightPolarityThreshold = 0.56;
+const noBoxBrightPolarityThreshold = 0.58;
 const luminanceGamma = 0.84;
 const backdropMinScale = 0.46;
 const backdropLuminanceSpan = 0.48;
 const darkInkScale = 0.11;
+const noBoxDarkInkScale = 0.14;
 const brightGlyphBoost = 1.48;
 const brightGlyphLift = 74;
-const asciiBackground = "#060608";
+const noBoxBrightGlyphBoost = 1.5;
+const noBoxBrightGlyphLift = 80;
+const darkGlyphBoost = 1.18;
+const darkGlyphLift = 36;
+const defaultAsciiBackground = "#060608";
+const defaultFontFamily = "ui-monospace, monospace";
 const opacitySteps = 20;
 const glyphHeatPower = 0.75;
 const backdropHeatPower = 2.4;
@@ -54,6 +63,19 @@ type LensPoint = Readonly<{
 
 type AsciiSource = HTMLImageElement | HTMLVideoElement;
 type AsciiVisualState = "full" | "hidden" | "lens";
+type AsciiMode = "adaptive" | "no-box";
+type AsciiFullBackground = "dark" | "same";
+type AsciiRenderPhase = "full" | "lens" | "wave";
+
+type AsciiRenderOptions = Readonly<{
+  backgroundColor?: string;
+  fontFamily?: string;
+  fullBackground?: AsciiFullBackground;
+  mode?: AsciiMode;
+  phase?: AsciiRenderPhase;
+}>;
+
+type ResolvedRenderStyle = "adaptive" | "dark" | "no-box";
 
 interface AsciiField {
   cols: number;
@@ -69,13 +91,25 @@ const hasValidDimensions = (cssWidth: number, cssHeight: number) =>
   cssWidth > 0 &&
   cssHeight > 0;
 
-const getAsciiGrid = (cssWidth: number): AsciiGrid => {
+const getAsciiGrid = (cssWidth: number, cssHeight?: number): AsciiGrid => {
   const safeWidth = Number.isFinite(cssWidth) && cssWidth > 0 ? cssWidth : 592;
-  const cols = Math.min(
+  const aspect =
+    cssHeight !== undefined && Number.isFinite(cssHeight) && cssHeight > 0
+      ? cssHeight / safeWidth
+      : defaultAspect;
+  let cols = Math.min(
     maxCols,
     Math.max(minCols, Math.round(safeWidth / targetCellWidth))
   );
-  const rows = Math.max(minRows, Math.round(cols * heroAspect * glyphAspect));
+  let rows = Math.max(minRows, Math.round(cols * aspect * glyphAspect));
+  if (cols * rows > maxCells) {
+    const scale = Math.sqrt(maxCells / (cols * rows));
+    cols = Math.max(1, Math.floor(cols * scale));
+    rows = Math.max(
+      1,
+      Math.min(Math.floor(maxCells / cols), Math.floor(rows * scale))
+    );
+  }
   return { cols, rows };
 };
 
@@ -356,6 +390,19 @@ const quantizeChannel = (channel: number) =>
 const quantizeAlpha = (alpha: number) =>
   Math.min(1, Math.max(0, Math.round(alpha * opacitySteps) / opacitySteps));
 
+const smoothstep = (value: number) => value * value * (3 - 2 * value);
+
+const resolveRenderStyle = (
+  mode: AsciiMode,
+  fullBackground: AsciiFullBackground,
+  phase: AsciiRenderPhase
+): ResolvedRenderStyle => {
+  if (fullBackground === "dark" && phase !== "lens") {
+    return "dark";
+  }
+  return mode;
+};
+
 const pickCellBackdropStyle = (
   red: number,
   green: number,
@@ -373,8 +420,43 @@ const pickGlyphStyle = (
   blue: number,
   luminance: number,
   value: number,
-  cellOpacity: number
+  cellOpacity: number,
+  style: ResolvedRenderStyle
 ) => {
+  if (style === "dark") {
+    const alpha = quantizeAlpha(
+      Math.min(1, (0.2 + value * 0.88) * cellOpacity)
+    );
+    if (alpha <= 0) {
+      return null;
+    }
+    return `rgba(${quantizeChannel(red * darkGlyphBoost + darkGlyphLift)},${quantizeChannel(green * darkGlyphBoost + darkGlyphLift)},${quantizeChannel(blue * darkGlyphBoost + darkGlyphLift)},${alpha.toFixed(2)})`;
+  }
+
+  if (style === "no-box") {
+    if (luminance >= noBoxBrightPolarityThreshold) {
+      const alpha = quantizeAlpha(
+        Math.min(
+          0.9,
+          (0.72 + (luminance - noBoxBrightPolarityThreshold) * 0.45) *
+            cellOpacity
+        )
+      );
+      if (alpha <= 0) {
+        return null;
+      }
+      return `rgba(${quantizeChannel(red * noBoxDarkInkScale)},${quantizeChannel(green * noBoxDarkInkScale)},${quantizeChannel(blue * noBoxDarkInkScale)},${alpha.toFixed(2)})`;
+    }
+
+    const alpha = quantizeAlpha(
+      Math.min(1, (0.42 + value * 0.7) * cellOpacity)
+    );
+    if (alpha <= 0) {
+      return null;
+    }
+    return `rgba(${quantizeChannel(red * noBoxBrightGlyphBoost + noBoxBrightGlyphLift)},${quantizeChannel(green * noBoxBrightGlyphBoost + noBoxBrightGlyphLift)},${quantizeChannel(blue * noBoxBrightGlyphBoost + noBoxBrightGlyphLift)},${alpha.toFixed(2)})`;
+  }
+
   if (luminance >= brightPolarityThreshold) {
     const alpha = quantizeAlpha(
       Math.min(0.92, 0.78 + (luminance - brightPolarityThreshold) * 0.35) *
@@ -406,7 +488,7 @@ const getBackdropAlpha = (cellHeat: number, fullFrame: boolean) =>
 const getGlyphOpacity = (cellHeat: number, fullFrame: boolean) =>
   fullFrame ? 1 : Math.min(1, cellHeat) ** glyphHeatPower;
 
-const drawAsciiBackdrops = (
+const drawAdaptiveBackdrops = (
   context: CanvasRenderingContext2D,
   pixels: Uint8ClampedArray,
   grid: AsciiGrid,
@@ -433,6 +515,11 @@ const drawAsciiBackdrops = (
       }
 
       const offset = index * 4;
+      const pixelAlpha = pixels[offset + 3] ?? 0;
+      if (pixelAlpha < minAlphaThreshold) {
+        continue;
+      }
+
       const red = pixels[offset] ?? 0;
       const green = pixels[offset + 1] ?? 0;
       const blue = pixels[offset + 2] ?? 0;
@@ -451,6 +538,49 @@ const drawAsciiBackdrops = (
   }
 };
 
+const drawDarkWaveBackdrops = (
+  context: CanvasRenderingContext2D,
+  grid: AsciiGrid,
+  cellWidth: number,
+  cellHeight: number,
+  backgroundColor: string,
+  setFillStyle: (nextStyle: string) => void,
+  heat: Float32Array
+) => {
+  setFillStyle(backgroundColor);
+  let lastAlpha = 1;
+
+  for (let row = 0; row < grid.rows; row += 1) {
+    const cellTop = Math.round(row * cellHeight);
+    const cellRectHeight = Math.round((row + 1) * cellHeight) - cellTop;
+
+    for (let col = 0; col < grid.cols; col += 1) {
+      const index = row * grid.cols + col;
+      const cellHeat = heat[index] ?? 0;
+      if (cellHeat <= visibleHeatThreshold) {
+        continue;
+      }
+
+      const cellAlpha = quantizeAlpha(smoothstep(Math.min(1, cellHeat)));
+      if (cellAlpha <= 0) {
+        continue;
+      }
+
+      if (cellAlpha !== lastAlpha) {
+        context.globalAlpha = cellAlpha;
+        lastAlpha = cellAlpha;
+      }
+      const cellLeft = Math.round(col * cellWidth);
+      const cellRectWidth = Math.round((col + 1) * cellWidth) - cellLeft;
+      context.fillRect(cellLeft, cellTop, cellRectWidth, cellRectHeight);
+    }
+  }
+
+  if (lastAlpha !== 1) {
+    context.globalAlpha = 1;
+  }
+};
+
 const drawAsciiGlyphs = (
   context: CanvasRenderingContext2D,
   pixels: Uint8ClampedArray,
@@ -458,6 +588,7 @@ const drawAsciiGlyphs = (
   cellWidth: number,
   cellHeight: number,
   fullFrame: boolean,
+  style: ResolvedRenderStyle,
   setFillStyle: (nextStyle: string) => void,
   heat?: Float32Array
 ) => {
@@ -472,6 +603,11 @@ const drawAsciiGlyphs = (
       }
 
       const offset = index * 4;
+      const pixelAlpha = pixels[offset + 3] ?? 0;
+      if (pixelAlpha < minAlphaThreshold) {
+        continue;
+      }
+
       const red = pixels[offset] ?? 0;
       const green = pixels[offset + 1] ?? 0;
       const blue = pixels[offset + 2] ?? 0;
@@ -488,7 +624,8 @@ const drawAsciiGlyphs = (
         blue,
         luminance,
         value,
-        cellOpacity
+        cellOpacity,
+        style
       );
       if (!glyphStyle) {
         continue;
@@ -511,7 +648,8 @@ const drawAsciiPixels = (
   cssWidth: number,
   cssHeight: number,
   dpr: number,
-  heat?: Float32Array
+  heat?: Float32Array,
+  options?: AsciiRenderOptions
 ) => {
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -519,19 +657,25 @@ const drawAsciiPixels = (
   const cellHeight = cssHeight / grid.rows;
   const fontSize = Math.max(7.5, Math.min(cellHeight * 0.92, cellWidth * 1.48));
   const fullFrame = !heat;
+  const mode = options?.mode ?? "adaptive";
+  const fullBackground = options?.fullBackground ?? "same";
+  const phase = options?.phase ?? (fullFrame ? "full" : "lens");
+  const style = resolveRenderStyle(mode, fullBackground, phase);
+  const backgroundColor = options?.backgroundColor || defaultAsciiBackground;
+  const fontFamily = options?.fontFamily || defaultFontFamily;
 
-  if (fullFrame) {
-    context.fillStyle = asciiBackground;
+  context.clearRect(0, 0, cssWidth, cssHeight);
+  const paintSolidBackground = fullFrame && style !== "no-box";
+  if (paintSolidBackground) {
+    context.fillStyle = backgroundColor;
     context.fillRect(0, 0, cssWidth, cssHeight);
-  } else {
-    context.clearRect(0, 0, cssWidth, cssHeight);
   }
 
-  context.font = `500 ${fontSize.toFixed(1)}px OpenMono, ui-monospace, monospace`;
+  context.font = `500 ${fontSize.toFixed(1)}px ${fontFamily}`;
   context.textAlign = "center";
   context.textBaseline = "middle";
 
-  let lastStyle = fullFrame ? asciiBackground : "";
+  let lastStyle = paintSolidBackground ? backgroundColor : "";
   const setFillStyle = (nextStyle: string) => {
     if (nextStyle !== lastStyle) {
       context.fillStyle = nextStyle;
@@ -540,16 +684,29 @@ const drawAsciiPixels = (
   };
 
   // Batch backdrops before glyphs so consecutive cells share fillStyle states.
-  drawAsciiBackdrops(
-    context,
-    pixels,
-    grid,
-    cellWidth,
-    cellHeight,
-    fullFrame,
-    setFillStyle,
-    heat
-  );
+  if (style === "adaptive") {
+    drawAdaptiveBackdrops(
+      context,
+      pixels,
+      grid,
+      cellWidth,
+      cellHeight,
+      fullFrame,
+      setFillStyle,
+      heat
+    );
+  } else if (style === "dark" && !fullFrame && heat) {
+    drawDarkWaveBackdrops(
+      context,
+      grid,
+      cellWidth,
+      cellHeight,
+      backgroundColor,
+      setFillStyle,
+      heat
+    );
+  }
+
   drawAsciiGlyphs(
     context,
     pixels,
@@ -557,6 +714,7 @@ const drawAsciiPixels = (
     cellWidth,
     cellHeight,
     fullFrame,
+    style,
     setFillStyle,
     heat
   );
@@ -612,6 +770,7 @@ const sampleAsciiSource = (
   }
 
   try {
+    sampleContext.clearRect(0, 0, grid.cols, grid.rows);
     sampleContext.drawImage(source, 0, 0, grid.cols, grid.rows);
   } catch {
     return { kind: "not-ready" };
@@ -634,7 +793,8 @@ const renderAsciiFrame = (
   cssWidth: number,
   cssHeight: number,
   devicePixelRatio = 1,
-  heat?: Float32Array
+  heat?: Float32Array,
+  options?: AsciiRenderOptions
 ) => {
   if (!hasValidDimensions(cssWidth, cssHeight)) {
     return false;
@@ -660,13 +820,24 @@ const renderAsciiFrame = (
     displayCanvas.height = pixelHeight;
   }
 
-  drawAsciiPixels(displayContext, pixels, grid, cssWidth, cssHeight, dpr, heat);
+  drawAsciiPixels(
+    displayContext,
+    pixels,
+    grid,
+    cssWidth,
+    cssHeight,
+    dpr,
+    heat,
+    options
+  );
   return true;
 };
 
 export {
   applyRevealWave,
   createAsciiField,
+  defaultAsciiBackground,
+  defaultFontFamily,
   getAsciiGrid,
   getCoverRadius,
   getWaveSpeed,
@@ -677,4 +848,11 @@ export {
   stepAsciiTrail,
   supportsAsciiCanvas,
 };
-export type { AsciiField, AsciiSource, AsciiVisualState, LensPoint };
+export type {
+  AsciiField,
+  AsciiFullBackground,
+  AsciiMode,
+  AsciiSource,
+  AsciiVisualState,
+  LensPoint,
+};

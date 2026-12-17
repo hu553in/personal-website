@@ -1,5 +1,6 @@
+import { GithubIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { Metadata, Viewport } from "next";
-import { FaGithub } from "react-icons/fa6";
 
 import "./globals.css";
 
@@ -76,7 +77,12 @@ const RootLayout = ({
           className={iconButtonClassName}
           variant="quiet"
         >
-          <FaGithub aria-hidden="true" className="size-[16px] shrink-0" />
+          <HugeiconsIcon
+            aria-hidden="true"
+            className="size-[16px] shrink-0"
+            icon={GithubIcon}
+            strokeWidth={2}
+          />
         </Link>
       </div>
       {children}

@@ -1,14 +1,15 @@
+import {
+  GithubIcon,
+  InstagramIcon,
+  Linkedin01Icon,
+  Mail01Icon,
+  NewTwitterIcon,
+  TelegramIcon,
+} from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import type { IconType } from "react-icons";
-import {
-  FaEnvelope,
-  FaGithub,
-  FaInstagram,
-  FaLinkedin,
-  FaTelegram,
-  FaXTwitter,
-} from "react-icons/fa6";
 
 import { BodyText } from "@/components/body-text";
 import { Link } from "@/components/link";
@@ -38,8 +39,11 @@ import {
   work,
   writing,
 } from "./profile-data";
-import { identity, resume, site } from "./site-data";
+import { tagCloudDocumentation } from "./registry/tag-cloud-documentation";
+import { codeRegistry, identity, resume, site } from "./site-data";
 import { SkillsCloud } from "./skills-cloud";
+
+const tagCloudHref = `${codeRegistry.href}#${tagCloudDocumentation.id}`;
 
 export const metadata: Metadata = {
   alternates: {
@@ -52,13 +56,13 @@ export const metadata: Metadata = {
 
 const [currentPosition] = work;
 
-const connectIcons: Readonly<Record<ConnectKind, IconType>> = {
-  email: FaEnvelope,
-  github: FaGithub,
-  instagram: FaInstagram,
-  linkedin: FaLinkedin,
-  telegram: FaTelegram,
-  x: FaXTwitter,
+const connectIcons: Readonly<Record<ConnectKind, IconSvgElement>> = {
+  email: Mail01Icon,
+  github: GithubIcon,
+  instagram: InstagramIcon,
+  linkedin: Linkedin01Icon,
+  telegram: TelegramIcon,
+  x: NewTwitterIcon,
 };
 
 const personJsonLd = {
@@ -233,7 +237,14 @@ const Home = () => (
 
       <Separator />
 
-      <Section {...homeSections.skills}>
+      <Section
+        {...homeSections.skills}
+        action={
+          <Link className="mono-meta leading-snug" href={tagCloudHref}>
+            {tagCloudDocumentation.title}
+          </Link>
+        }
+      >
         <SkillsCloud groups={skills} />
       </Section>
 
@@ -335,23 +346,24 @@ const Home = () => (
       <Section {...homeSections.connect}>
         {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari/VoiceOver drops list semantics on markerless lists. */}
         <ul className="flex flex-col items-start gap-3" role="list">
-          {connectLinks.map((link) => {
-            const Icon = connectIcons[link.kind];
-
-            return (
-              <li key={link.href}>
-                <Link
-                  aria-label={`${connectLabels[link.kind]} ${link.label}`}
-                  className="text-muted-foreground flex items-center gap-[8px] text-[15px]"
-                  href={link.href}
-                  variant="quiet"
-                >
-                  <Icon aria-hidden="true" className="size-[16px] shrink-0" />
-                  {link.label}
-                </Link>
-              </li>
-            );
-          })}
+          {connectLinks.map((link) => (
+            <li key={link.href}>
+              <Link
+                aria-label={`${connectLabels[link.kind]} ${link.label}`}
+                className="text-muted-foreground flex items-center gap-[8px] text-[15px]"
+                href={link.href}
+                variant="quiet"
+              >
+                <HugeiconsIcon
+                  aria-hidden="true"
+                  className="size-[16px] shrink-0"
+                  icon={connectIcons[link.kind]}
+                  strokeWidth={2}
+                />
+                {link.label}
+              </Link>
+            </li>
+          ))}
         </ul>
       </Section>
     </Page>

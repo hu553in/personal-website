@@ -9,14 +9,19 @@ import { Section } from "@/components/section";
 import { Field, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { CharacterLimitIndicator } from "@/registry/default/ui/character-limit-indicator";
 
+import { characterLimitIndicatorDocumentation } from "../registry/character-limit-indicator-documentation";
 import {
+  codeRegistry,
   identity,
   openGraphImage,
   roleDescription,
   socialImage,
 } from "../site-data";
 import { fields } from "./fields";
+
+const characterLimitIndicatorHref = `${codeRegistry.href}#${characterLimitIndicatorDocumentation.id}`;
 
 const previewDebounceMs = 300;
 const loadingIndicatorDelayMs = 250;
@@ -177,21 +182,39 @@ const OpenGraphImageEditor = () => {
         </div>
       </Section>
       <Separator />
-      <Section title="text">
+      <Section
+        action={
+          <Link
+            className="mono-meta leading-snug"
+            href={characterLimitIndicatorHref}
+          >
+            {characterLimitIndicatorDocumentation.title}
+          </Link>
+        }
+        title="text"
+      >
         <FieldSet legend="Open Graph image text">
           {fields.map((field) => (
             <Field key={field.key} label={field.label}>
-              <Input
-                name={field.key}
-                maxLength={field.maxLength}
-                value={copy[field.key]}
-                onValueChange={(value) =>
-                  setCopy((current) => ({
-                    ...current,
-                    [field.key]: value,
-                  }))
-                }
-              />
+              <div className="relative">
+                <Input
+                  className="pr-[36px]"
+                  name={field.key}
+                  maxLength={field.maxLength}
+                  value={copy[field.key]}
+                  onValueChange={(value) =>
+                    setCopy((current) => ({
+                      ...current,
+                      [field.key]: value,
+                    }))
+                  }
+                />
+                <CharacterLimitIndicator
+                  className="absolute top-1/2 right-[4px] -translate-y-1/2"
+                  currentLength={copy[field.key].length}
+                  maxLength={field.maxLength}
+                />
+              </div>
             </Field>
           ))}
         </FieldSet>

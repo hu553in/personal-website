@@ -228,13 +228,13 @@ for (const height of [660, 500]) {
   });
 }
 
-test("one-section registry supports keyboard dismissal and responsive closing", async ({
+test("registry mobile menu supports keyboard dismissal and responsive closing", async ({
   page,
 }) => {
   await openPage(page, "/registry");
   await toggle(page).click();
-  await expect(mobilePanel(page).getByRole("link")).toHaveCount(1);
-  await mobilePanel(page).getByRole("link").focus();
+  await expect(mobilePanel(page).getByRole("link")).toHaveCount(4);
+  await mobilePanel(page).getByRole("link").first().focus();
   await page.keyboard.press("Escape");
   await expect(toggle(page)).toBeFocused();
   await expect(mobilePanel(page)).toHaveCount(0);
@@ -735,11 +735,10 @@ test("Shift+Tab keeps focused section controls clear of sticky mobile navigation
   await page.setViewportSize({ height: 844, width: 390 });
   await page.goto("/registry");
   await page.evaluate(() => document.fonts.ready);
-  const copyButtons = page.locator("section").getByRole("button", {
-    name: "copy code",
-  });
-  const firstCopy = copyButtons.first();
-  const firstPre = page.locator("section pre[tabindex='0']").first();
+  const firstSection = page.locator("#comet-progress");
+  const activePanel = firstSection.locator('[role="tabpanel"][data-selected]');
+  const firstCopy = activePanel.getByRole("button", { name: "copy code" });
+  const firstPre = activePanel.locator("pre[tabindex='0']");
   await firstCopy.focus();
   await firstPre.evaluate((el) => {
     const top = el.getBoundingClientRect().top + window.scrollY;
@@ -748,7 +747,7 @@ test("Shift+Tab keeps focused section controls clear of sticky mobile navigation
   expect(
     await firstPre.evaluate((el) => el.getBoundingClientRect().top)
   ).toBeLessThan(57);
-  await page.keyboard.press(shiftTab);
+  await tabToLink(page, browserName);
   await expect(firstPre).toBeFocused();
   const firstPreClearance = await firstPre.evaluate((el) => {
     const nav = document.querySelector("#mobile-navigation");
@@ -764,8 +763,10 @@ test("Shift+Tab keeps focused section controls clear of sticky mobile navigation
     firstPreClearance.navBottom
   );
 
-  const tallPre = page.locator("section pre[tabindex='0']").last();
-  await firstCopy.focus();
+  await firstSection.getByRole("tab", { name: "use" }).click();
+  const tallCopy = activePanel.getByRole("button", { name: "copy code" });
+  const tallPre = activePanel.locator("pre[tabindex='0']");
+  await tallCopy.focus();
   await tabToLink(page, browserName);
   await expect(tallPre).toBeFocused();
   expect(

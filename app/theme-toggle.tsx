@@ -1,11 +1,12 @@
 "use client";
 
+import { Moon02Icon, SunMediumIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { ColorSchemeValue } from "@ui-sdk/core";
 import { createColorScheme, createLocalStorage } from "@ui-sdk/core";
 import { Preferences, usePreference } from "@ui-sdk/react/preferences";
 import { useShortcut } from "@ui-sdk/react/shortcuts";
 import { useEffect, useRef } from "react";
-import { FaMoon, FaSun } from "react-icons/fa6";
 
 import { Button, iconButtonClassName } from "@/components/ui/button";
 import { play } from "@/lib/sounds";
@@ -45,6 +46,7 @@ const ThemePreferences = () => <Preferences preferences={[colorScheme]} />;
 const ThemeToggle = () => {
   const { resolved } = usePreference(colorScheme);
   const pending = useRef<{ value: ColorSchemeValue } | null>(null);
+  const transitionId = useRef(0);
 
   // The viewport meta tags are media-based; keep their content in sync with
   // the resolved theme so the browser chrome follows manual switches too.
@@ -74,7 +76,18 @@ const ThemeToggle = () => {
       }
     };
     if (canAnimateTheme()) {
-      void document.startViewTransition(apply).ready.catch(() => null);
+      const id = transitionId.current + 1;
+      transitionId.current = id;
+      document.documentElement.dataset["themeTransition"] = "";
+      const transition = document.startViewTransition(apply);
+      void transition.ready.catch(() => null);
+      void transition.finished
+        .catch(() => null)
+        .finally(() => {
+          if (transitionId.current === id) {
+            delete document.documentElement.dataset["themeTransition"];
+          }
+        });
     } else {
       apply();
     }
@@ -90,16 +103,23 @@ const ThemeToggle = () => {
       aria-keyshortcuts="d"
       aria-label="toggle theme"
       title="toggle theme"
-      data-cuelume-toggle="toggle"
+      data-cuelume-toggle=""
       onClick={toggle}
       onFocus={preloadThemeTransitionMask}
       onPointerEnter={preloadThemeTransitionMask}
       className={iconButtonClassName}
     >
-      <FaMoon aria-hidden="true" className="size-[16px] shrink-0 dark:hidden" />
-      <FaSun
+      <HugeiconsIcon
+        aria-hidden="true"
+        className="size-[16px] shrink-0 dark:hidden"
+        icon={Moon02Icon}
+        strokeWidth={2}
+      />
+      <HugeiconsIcon
         aria-hidden="true"
         className="hidden size-[16px] shrink-0 dark:block"
+        icon={SunMediumIcon}
+        strokeWidth={2}
       />
     </Button>
   );

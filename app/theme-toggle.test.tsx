@@ -28,14 +28,30 @@ const pressD = (target: Document | Element, init: KeyboardEventInit = {}) => {
 
 const deferTransitions = () => {
   const updates: (() => void)[] = [];
+  const finishResolvers: (() => void)[] = [];
   Object.defineProperty(document, "startViewTransition", {
     configurable: true,
     value: (update: () => void) => {
+      const finished = Promise.withResolvers<undefined>();
       updates.push(update);
-      return { ready: Promise.resolve() };
+      finishResolvers.push(() => finished.resolve(undefined));
+      return {
+        finished: finished.promise,
+        ready: Promise.resolve(),
+      };
     },
   });
-  return updates;
+  return {
+    finishAll: async () => {
+      await act(async () => {
+        for (const finish of finishResolvers.splice(0)) {
+          finish();
+        }
+        await Promise.resolve();
+      });
+    },
+    updates,
+  };
 };
 
 const stubImagePreload = () => {
@@ -68,6 +84,7 @@ describe("theme toggle", () => {
 
   afterEach(() => {
     cleanup();
+    delete document.documentElement.dataset["themeTransition"];
     vi.restoreAllMocks();
     localStorage.clear();
     vi.unstubAllGlobals();
@@ -92,7 +109,7 @@ describe("theme toggle", () => {
   );
 
   it("uses physical D on a non-Latin keyboard even with motion reduced", () => {
-    const updates = deferTransitions();
+    const { updates } = deferTransitions();
     render(<ThemeToggle />);
     pressD(document.body, { key: "в" });
     expect(localStorage.getItem("theme")).toBe("dark");
@@ -104,10 +121,10 @@ describe("theme toggle", () => {
     [3, "dark"],
   ] as const)(
     "only applies the latest theme across %i overlapping clicks and shortcuts",
-    (presses, expected) => {
+    async (presses, expected) => {
       setMedia("light", false);
       localStorage.setItem("theme", "light");
-      const updates = deferTransitions();
+      const { finishAll, updates } = deferTransitions();
       render(<ThemeToggle />);
       const button = screen.getByRole("button", { name: "toggle theme" });
       fireEvent.click(button);
@@ -122,13 +139,15 @@ describe("theme toggle", () => {
       }
       act(() => updates.at(-1)?.());
       expect(localStorage.getItem("theme")).toBe(expected);
+      await finishAll();
+      expect("themeTransition" in document.documentElement.dataset).toBeFalsy();
     }
   );
 
-  it("resolves a pending system choice against the current OS on another press", () => {
+  it("resolves a pending system choice against the current OS on another press", async () => {
     setMedia("light", false);
     localStorage.setItem("theme", "dark");
-    const updates = deferTransitions();
+    const { finishAll, updates } = deferTransitions();
     render(<ThemeToggle />);
     const button = screen.getByRole("button", { name: "toggle theme" });
     fireEvent.click(button);
@@ -136,6 +155,8 @@ describe("theme toggle", () => {
     fireEvent.click(button);
     act(() => updates.at(-1)?.());
     expect(localStorage.getItem("theme")).toBe("light");
+    await finishAll();
+    expect("themeTransition" in document.documentElement.dataset).toBeFalsy();
   });
 
   it("does not intercept typing in editable controls", () => {
@@ -248,5 +269,44 @@ describe("theme toggle", () => {
     fireEvent.focus(reducedButton);
 
     expect(instances).toStrictEqual([]);
+  });
+
+  it("marks the document during active View Transitions and clears the marker only after the latest finishes", async () => {
+    setMedia("light", false);
+    const firstFinished = Promise.withResolvers<null>();
+    const secondFinished = Promise.withResolvers<null>();
+    const finishedQueue = [firstFinished.promise, secondFinished.promise];
+
+    Object.defineProperty(document, "startViewTransition", {
+      configurable: true,
+      value: (update: () => void) => {
+        update();
+        return {
+          finished: finishedQueue.shift() ?? Promise.resolve(null),
+          ready: Promise.resolve(),
+        };
+      },
+    });
+
+    render(<ThemeToggle />);
+    const button = screen.getByRole("button", { name: "toggle theme" });
+
+    fireEvent.click(button);
+    expect("themeTransition" in document.documentElement.dataset).toBeTruthy();
+
+    fireEvent.click(button);
+    expect("themeTransition" in document.documentElement.dataset).toBeTruthy();
+
+    await act(async () => {
+      firstFinished.resolve(null);
+      await firstFinished.promise;
+    });
+    expect("themeTransition" in document.documentElement.dataset).toBeTruthy();
+
+    await act(async () => {
+      secondFinished.resolve(null);
+      await secondFinished.promise;
+    });
+    expect("themeTransition" in document.documentElement.dataset).toBeFalsy();
   });
 });

@@ -166,6 +166,15 @@ describe("home page", () => {
       }
     }
 
+    const skillsSection = container.querySelector("#skills");
+    if (!(skillsSection instanceof HTMLElement)) {
+      throw new TypeError("Expected #skills section");
+    }
+    const tagCloudLink = within(skillsSection).getByRole("link", {
+      name: "Tag cloud",
+    });
+    expect(tagCloudLink.getAttribute("href")).toBe("/registry#tag-cloud");
+
     const interestsList = container.querySelector('#interests ol[role="list"]');
     expect(interestsList?.querySelectorAll("li")).toHaveLength(
       interests.length

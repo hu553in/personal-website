@@ -17,17 +17,20 @@ Proper nouns keep their own casing everywhere, inside labels too. This covers pe
 products, languages, tools, acronyms (`PNG`, `MIT`, `CLI`), lowercase brands (`voomy`, `shadcn`,
 `hu553in`), company names as the company styles them (`QIC digital hub`), published titles of
 articles and talks as published, and project names as the project's own README spells them. Registry
-component names follow the same rule (`Comet progress`), and so do roles and kinds in the title row
-(`senior Java developer`, `Data Center plugin`, `macOS app`).
+component names follow the same rule (`Comet progress`, `Tag cloud`, `ASCII media`,
+`Character limit indicator`), and so do roles and kinds in the title row (`senior Java developer`,
+`Data Center plugin`, `macOS app`).
 
 Destination tags are the one exception: they stay lowercase even when they name a brand or a format
 (`github`, `telegram`, `pdf`, `medium en`), both as visible link labels and inside accessible
 entry-link names (`NoSleep github`). Accessible contact names still keep brand casing
 (`GitHub hu553in`). See Punctuation.
 
-Source strings hold the lowercase form; CSS may transform them for display. Section headings use
-`uppercase` in `components/section.tsx`, and the same strings feed the sidebar, the mobile section
-label, and the generated Markdown routes.
+Source strings hold the lowercase form; CSS may transform them for display. Category section
+headings use `uppercase` in `components/section.tsx` while named registry component headings keep
+their natural casing (`heading="title"`). The same strings feed section headings, the mobile section
+label, and generated Markdown routes; a desktop sidebar item may specify a shorter `sidebarTitle`
+(`Character limit`) when the full title would wrap inside `w-44`.
 
 External surfaces keep conventional Title Case: the document title, Open Graph and Twitter titles,
 JSON-LD `jobTitle`, the résumé filename, and the LinkedIn cover image defaults. They render inside
@@ -50,30 +53,36 @@ Three faces, each with one job (`app/globals.css`):
 - Exposure, static instance at `EXPO -10`, weight 400–500: the page title, the Open Graph title
   line, and the LinkedIn cover headings.
 - OpenRunde, 400 and 500: body text and all other headings.
-- OpenMono, 400 and 500: the metadata register. Navigation, roles, periods, metadata and action link
-  labels (entry links, download actions, footer document links), form labels, status output, and
-  code all use `mono-meta` or `font-mono`.
+- JetBrains Mono: the metadata register. Navigation, roles, periods, metadata and action link labels
+  (entry links, download actions, footer document links), form labels, status output, and code all
+  use `mono-meta` or `font-mono`.
 
-All five `@font-face` declarations use `font-display: swap`.
+All four `@font-face` declarations use `font-display: swap`.
 
-Page titles use 26px below `sm` and 48px from `sm` up, both with a line height of 1.2. Entry titles
-and body text use 15px. Entry titles use `font-medium` and body text uses regular weight with
-`leading-relaxed`. Mono metadata, navigation, and section headings use 13px. Section headings are
-uppercase with `tracking-wider`. Navigation and the byline use `leading-snug`. Inline code uses
-`0.875em` and code blocks use `12px`.
+Page titles use 26px below `sm` and 48px from `sm` up, both with a line height of 1.2. Named
+registry component headings use 18px `font-medium` with a line height of 1.3. Entry titles and body
+text use 15px. Entry titles use `font-medium` and body text uses regular weight with
+`leading-relaxed`. Mono metadata, navigation, and category section headings use 13px. Category
+section headings are uppercase with `tracking-wider`. Navigation and the byline use `leading-snug`.
+Inline code uses `0.875em` and code blocks use `12px`. Compact list popovers (`ListPreview`) step
+down to `13px` OpenRunde item titles with `11px` mono group labels, years, and inline notes, and
+character-limit tooltips use `12px` (`text-xs`).
 
 ## Color
 
 The palette is neutral only. Light is near-black ink on a warm off-white (`#fffdfa`); dark is
 off-white ink on a cool near-black (`#0e0e11`). Tokens live in `app/globals.css` and are exposed
-through Tailwind theme variables. In the interface chrome, the only chromatic color is the emerald
-check after a successful copy; code samples use Shiki's GitHub high-contrast syntax colors.
+through Tailwind theme variables. In the interface chrome, the only chromatic colors are the emerald
+check after a successful copy and the red character-limit ring at capacity; code samples use Shiki's
+GitHub high-contrast syntax colors.
 
 Dividers, navigation borders, and preview frames use ink overlays, `black/10` in light and
-`white/10` in dark; code blocks use `--border`, and text inputs use muted borders. Body text uses
-`text-foreground/75`. Metadata, section headings, inactive navigation, and icon buttons use
-`text-muted-foreground`. Page titles, the handle, entry titles, and active or hovered links use
-`text-foreground`.
+`white/10` in dark; code blocks, tab lists, and character-limit tooltips use `--border`, and text
+inputs and radio controls use muted borders. Body text uses `text-foreground/75`. Metadata, category
+section headings, inactive navigation, and icon buttons use `text-muted-foreground` (or
+`text-foreground/65` on `bg-muted` in light mode to preserve 4.5:1 contrast on tabs and line
+numbers). Page titles, the handle, registry component headings, entry titles, and active or hovered
+links use `text-foreground`.
 
 The browser chrome follows the theme: `theme-color` meta tags are media-based and rewritten on
 manual switches (`app/theme-toggle.tsx`).
@@ -96,30 +105,34 @@ metadata, with `·` between metadata items. Below `sm` the metadata drops to its
 `résumé` which stays beside its `pdf` link. In `writing & speaking`, the metadata always sits below
 the title. `MetaLine` hides leading `·` separators on wrapped lines in CSS, and nested `MetaLine`
 instances preserve semantic groups (`role` before `period · site` in `ExperienceEntry`, dimensions
-before download actions in `ImageDownloadLinks`). Section headings are small muted labels, not
-display type; hierarchy comes from spacing and the title weight.
+before download actions in `ImageDownloadLinks`). Category section headings are small muted labels,
+not display type; hierarchy comes from spacing and the title weight. Named registry components keep
+`gap-4` below their 18px heading and between the intro, demo, and code tabs, with `gap-2.5` between
+intro paragraphs.
 
 Page navigation lives in a `w-44` sidebar when the page container reaches the `sidebar` threshold
 (`@sidebar/page`, `69rem`), positioned left of the column and sticky near the top of the column
 (`--sidebar-top`). Below that threshold it becomes a sticky `on this page` disclosure under the
 header with a floating panel capped at `50dvh`.
 
-Navigation rows are `min-h-[40px]`; page-chrome icon buttons are `size-[32px]`; the copy button
-inside code blocks is `size-[24px]`. Corners are `rounded-sm`. Code blocks, the copy button and
-inline previews use `rounded-md`. Inline previews also use `shadow-sm`.
+Navigation rows are `min-h-[40px]`; page-chrome icon buttons are `size-[32px]`; segmented tab lists
+are `h-[32px]`; the copy button inside code blocks is `size-[24px]`. Corners are `rounded-sm`. Code
+blocks, the copy button, tab lists, inline previews, and character-limit tooltips use `rounded-md`.
+Inline previews and character-limit tooltips also use `shadow-sm` and an `8px` offset.
 
 ## Links and focus
 
-In `components/link.tsx`, `inline` links in prose have a muted underline with offset 4. `quiet`
-links in metadata and navigation change color on hover. Any `http` href opens in a new tab with
-`rel="noreferrer"`. Preview triggers (`app/inline-preview.tsx`) use the same two button variants.
-`inline` prose triggers have the muted underline, and `quiet` project metadata triggers change color
-on hover. Hover to preview, click to pin, or tap to toggle. The popover opens above the trigger when
-space allows.
+In `components/link.tsx`, `inline` links in prose and standalone registry links have a muted
+underline with offset 4, reduced to 3px on the hero overlay. `quiet` links in metadata and
+navigation change color on hover. Any `http` href opens in a new tab with `rel="noreferrer"`.
+Preview triggers (`app/inline-preview.tsx`) use the same two button variants. `inline` prose
+triggers have the muted underline, and `quiet` project metadata triggers change color on hover.
+Hover to preview, click to pin, or tap to toggle. The popover opens above the trigger when space
+allows.
 
 Focus is always `focus-visible:outline-ring` at 2px with a 2px offset; navigation rows use a
-negative offset so the ring stays inside the row, and hero media overlay controls use
-`outline-white` over dark footage.
+negative offset so the ring stays inside the row, and hero media overlay controls pair
+`outline-white` with a `ring-black` backing ring so focus stays visible over light and dark frames.
 
 In the skills cloud, hovering over a word magnifies nearby words. With no category selected, it also
 dims other categories slightly. Hover or focus a category to dim the others further while staying at
@@ -129,8 +142,8 @@ press Escape to clear the selection.
 
 Icon-only controls carry an `aria-label` and a `title`; the title may name the next action where the
 state flips (`mute sounds`, `enable sounds`). Icons are `aria-hidden`, `size-[16px]` inside
-page-chrome buttons. `react-icons/fa6` supplies brand marks and the toggle glyphs, `lucide-react`
-the chevron, copy, and check.
+page-chrome buttons, and come from `@hugeicons/react` (`@hugeicons/core-free-icons`) across brand
+marks, contacts, toggles, chevron, copy, and check.
 
 ## Navigation behavior
 
@@ -153,20 +166,27 @@ draws its final frame, latency previews show static bars proportional to each du
 skills cloud disables its proximity lens. Theme changes, the disclosure chevron, and the skills
 cloud skip their transitions.
 
-Theme switching is a View Transition masked by `/theme-toggle.gif`, 3s with an exponential ease
-(`--expo-in`). Theme-independent media (hero, editor previews) are lifted out of the mask with
-`view-transition-name` so they do not re-snapshot.
+Theme switching is a 3s View Transition with an exponential ease (`--expo-in`). A dedicated
+full-viewport mascot layer (`html[data-theme-transition]::after`, `z-index: 2`) dances with the
+`/theme-toggle.gif` mask above theme-independent media (`hero-media`, `linkedin-preview`,
+`og-preview` at `z-index: 1`) so dark footage never slices the silhouette, then scales out while
+`::view-transition-new(root)` reveals the new theme with a centered radial wipe over the final
+300ms. Theme-independent media keep their old snapshot underneath their live new layer so WebKit
+does not flash blank when live video capture is skipped.
 
-The disclosure chevron rotates over 150ms. Outside the skills cloud and theme changes, other
-transitions affect color only.
+The disclosure chevron rotates over 150ms, and the character-limit ring animates `stroke-dashoffset`
+over 300ms when motion is allowed. Outside the skills cloud, theme changes, and those two controls,
+other transitions affect color only.
 
 ## Sound
 
 Interface sounds come from `cuelume` (`lib/sounds.ts`). They are off by default, stored under the
-`interface-sounds` localStorage key, and play at volume 0.2. `tick` on links, inline preview
-triggers, skill names and filters, and navigation rows, `toggle` on the theme, disclosure, and hero
-ASCII toggle, `success` on copy and LinkedIn cover export. Enabling sound plays one `toggle` as
-confirmation.
+`interface-sounds` localStorage key, and play at volume 0.2. `tap` on links, inline preview
+triggers, and `back to top`, `select` on skill names, category filters, ASCII preview mode
+selectors, registry code tabs, and section navigation rows (with `direction: "back"` when Escape
+clears a pinned skill category), `toggle` on the theme and ASCII toggles, subtle `open` / `close` on
+the mobile navigation disclosure, and `success` on copy and LinkedIn cover export. Enabling sound
+calls `unlock()` and plays one `toggle` as confirmation.
 
 ## Theme
 
@@ -178,9 +198,11 @@ are supported, retrying on load failure.
 ## Media
 
 Hero: 832 × 464 WebP poster with a muted, looping WebM/MP4 video on top, a hover ASCII proximity
-lens (`app/hero-ascii.ts`, `app/hero-ascii-controller.ts`, `app/hero-media.tsx`), and dark overlay
-controls in the bottom-right corner (`11px` mono `ASCII` toggle and `12px` play/pause icon in `32px`
-buttons). Playback failure falls back to the poster.
+lens (`lib/ascii-media-renderer.ts`, `lib/ascii-media-runtime.ts`, `lib/ascii-media-controller.ts`,
+`registry/default/ui/ascii-media.tsx`, `app/hero-media.tsx`), dark overlay controls in the
+bottom-right corner (`11px` mono `ASCII` toggle and `12px` play/pause icon in `32px` buttons), and a
+dark `ASCII media` registry link in the top-right corner whenever ASCII mode is pinned. Playback
+failure falls back to the poster.
 
 Open Graph image: 1200 × 630, `#0e0e11` background, Exposure 88px title and OpenRunde 34px muted
 description, 96px side padding (`app/_og/create-image.tsx`). The editor at `/open-graph-image`
@@ -193,7 +215,7 @@ depend on the browser font size. Exports at 1x and 2x.
 
 Content pages (`/` and `/registry`) have generated Markdown twins (`/index.md` and `/registry.md`)
 built from shared data in `app/profile-data.ts`, `app/site-data.ts`, and
-`app/registry/comet-progress-documentation.ts` through `lib/markdown.ts`. Interactive design tools
+`app/registry/*-documentation.ts` through `lib/markdown.ts`. Interactive design tools
 (`/linkedin-cover-image` and `/open-graph-image`) are HTML-only. `proxy.ts` and
 `lib/content-negotiation.ts` negotiate `Accept: text/markdown` per RFC 9110, emit `Vary: Accept` and
 single `Link` alternate headers on negotiated HTML responses, return `406` for unacceptable `Accept`

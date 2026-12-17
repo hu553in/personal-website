@@ -3,11 +3,11 @@
 @import "tailwindcss";
 
 @custom-variant dark {
-  &:is([data-color-scheme="dark"], [data-color-scheme="dark"] *) {
+  &:where([data-color-scheme="dark"], [data-color-scheme="dark"] *) {
     @slot;
   }
   @media (prefers-color-scheme: dark) {
-    &:is([data-color-scheme="system"], [data-color-scheme="system"] *) {
+    &:where([data-color-scheme="system"], [data-color-scheme="system"] *) {
       @slot;
     }
   }
@@ -15,7 +15,7 @@
 
 @theme inline {
   --font-sans: OpenRunde, system-ui, sans-serif;
-  --font-mono: OpenMono, ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --container-sidebar: 69rem;
 
@@ -55,20 +55,9 @@
 }
 
 @font-face {
-  font-family: OpenMono;
-  src: url("/fonts/OpenMono-Regular.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-stretch: 100%;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: OpenMono;
-  src: url("/fonts/OpenMono-Medium.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-stretch: 100%;
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-weight: 100 800;
   font-display: swap;
 }
 
@@ -115,50 +104,33 @@
   }
 }
 
-.shiki {
-  overflow-x: auto;
-  margin: 0;
-  border-radius: inherit;
-  background: transparent !important;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.625;
-  outline: none;
-}
-
-.shiki > code {
-  display: inline-block;
-  min-width: 100%;
-  padding: 12px 4px 12px 16px;
-}
-
-.shiki span {
-  background: transparent !important;
-}
-
-.shiki,
-.shiki span {
-  @variant dark {
-    color: var(--shiki-dark) !important;
-  }
+/* Dedicated full-viewport layer so the theme-toggle mascot dances above hero and editor media. */
+html[data-theme-transition]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  view-transition-name: theme-mascot;
 }
 
 ::view-transition-group(root) {
-  animation-timing-function: var(--expo-in);
-}
-
-::view-transition-new(root) {
-  mask: url("/theme-toggle.gif") center / 0 no-repeat;
-  animation: scale 3s;
-  animation-fill-mode: both;
+  z-index: 0;
+  animation: none;
 }
 
 ::view-transition-old(root) {
-  animation: scale 3s;
-  animation-fill-mode: both;
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-/* Keep theme-independent media above the root mask and show live video, not its old snapshot. */
+::view-transition-new(root) {
+  mask: radial-gradient(circle closest-side, #000 99.5%, transparent 100%)
+    center / 0vmax 0vmax no-repeat;
+  animation: theme-root-reveal 3s linear both;
+  mix-blend-mode: normal;
+}
+
+/* Keep theme-independent media above the root wipe; show live video on top while keeping the old snapshot as fallback when WebKit skips live media capture. */
 ::view-transition-group(hero-media),
 ::view-transition-group(linkedin-preview),
 ::view-transition-group(og-preview) {
@@ -168,10 +140,7 @@
 
 ::view-transition-old(hero-media),
 ::view-transition-old(linkedin-preview),
-::view-transition-old(og-preview) {
-  display: none;
-}
-
+::view-transition-old(og-preview),
 ::view-transition-new(hero-media),
 ::view-transition-new(linkedin-preview),
 ::view-transition-new(og-preview) {
@@ -179,18 +148,70 @@
   mix-blend-mode: normal;
 }
 
-@keyframes scale {
+::view-transition-group(theme-mascot) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  animation: none;
+  z-index: 2;
+  pointer-events: none;
+}
+
+::view-transition-image-pair(theme-mascot) {
+  isolation: isolate;
+  filter: drop-shadow(
+    0 0 2px color-mix(in srgb, var(--foreground) 38%, transparent)
+  );
+}
+
+::view-transition-old(theme-mascot) {
+  display: none;
+}
+
+::view-transition-new(theme-mascot) {
+  background-color: var(--background);
+  mask: url("/theme-toggle.gif") center / 0vmax no-repeat;
+  animation: theme-mascot-dance 3s linear both;
+  mix-blend-mode: normal;
+}
+
+@keyframes theme-mascot-dance {
   0% {
-    mask-size: 0;
+    mask-size: 0vmax;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   10% {
     mask-size: 50vmax;
+    opacity: 1;
+    animation-timing-function: linear;
   }
   90% {
     mask-size: 50vmax;
+    opacity: 1;
+    animation-timing-function: var(--expo-in);
   }
   100% {
-    mask-size: 2000vmax;
+    mask-size: 85vmax;
+    opacity: 0;
+  }
+}
+
+@keyframes theme-root-reveal {
+  0%,
+  89.9% {
+    mask-size: 0vmax 0vmax;
+    opacity: 0;
+  }
+  90% {
+    mask-size: 0vmax 0vmax;
+    opacity: 1;
+    animation-timing-function: var(--expo-in);
+  }
+  100% {
+    mask-size: 150vmax 150vmax;
+    opacity: 1;
   }
 }
 

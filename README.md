@@ -44,9 +44,9 @@ bun dev
 ## Configuration
 
 Shared site identity and metadata live in `app/site-data.ts`; profile content lives in
-`app/profile-data.ts`; component docs live in `app/registry/comet-progress-documentation.ts`;
-Markdown renderers live in `lib/markdown.ts`; content negotiation lives in
-`lib/content-negotiation.ts` and `proxy.ts`. Styles and CSS theme tokens live in `app/globals.css`.
+`app/profile-data.ts`; component docs live in `app/registry/*-documentation.ts`; Markdown renderers
+live in `lib/markdown.ts`; content negotiation lives in `lib/content-negotiation.ts` and `proxy.ts`.
+Styles and CSS theme tokens live in `app/globals.css`.
 
 ## Development
 
@@ -83,7 +83,7 @@ For a manual deployment from an authenticated checkout, run `bun ci` and then `b
 - Tailwind CSS
 - shadcn/ui with UI SDK for controls, preferences, and keyboard shortcuts
 - Shiki for server-rendered code samples in the shadcn registry
-- react-icons for brand icons
+- `@hugeicons/react` for icons
 - Bun fmt, Oxlint with Ultracite rules, Knip, Lefthook, and commitlint for tooling
 
 ## Resources

@@ -1,19 +1,83 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { expect, test } from "playwright/test";
 
-test("the production build serves the installable registry item", async ({
-  request,
-}) => {
-  const response = await request.get("/r/comet-progress.json");
+const registryManifest = JSON.parse(
+  readFileSync(path.join(process.cwd(), "registry.json"), "utf-8")
+) as {
+  items: {
+    files: { path: string; type: string }[];
+    name: string;
+    type: string;
+  }[];
+};
 
-  await expect(response).toBeOK();
-  expect(await response.json()).toMatchObject({
-    files: expect.arrayContaining([
-      expect.objectContaining({
-        content: expect.stringContaining("export"),
-        path: "registry/default/ui/comet-progress.tsx",
-      }),
-    ]),
-    name: "comet-progress",
-    type: "registry:ui",
+for (const item of registryManifest.items) {
+  test(`the production build serves every file of the installable ${item.name} registry item`, async ({
+    request,
+  }) => {
+    const response = await request.get(`/r/${item.name}.json`);
+
+    await expect(response).toBeOK();
+    const payload = (await response.json()) as {
+      files: { content: string; path: string; type: string }[];
+      name: string;
+      type: string;
+    };
+
+    expect(payload.name).toBe(item.name);
+    expect(payload.type).toBe(item.type);
+    expect(payload.files).toHaveLength(item.files.length);
+    for (const expectedFile of item.files) {
+      expect(payload.files).toContainEqual(
+        expect.objectContaining({
+          content: readFileSync(
+            path.join(process.cwd(), expectedFile.path),
+            "utf-8"
+          ),
+          path: expectedFile.path,
+          type: expectedFile.type,
+        })
+      );
+    }
   });
+}
+
+test("the registry page renders interactive tabs, ASCII controls, and character-limit tooltips", async ({
+  page,
+}) => {
+  await page.goto("/registry");
+
+  const asciiSection = page.locator("#ascii-media");
+  await expect(
+    asciiSection.getByRole("tab", { name: "install" })
+  ).toHaveAttribute("aria-selected", "true");
+
+  const darkRadio = asciiSection.getByRole("radio", { name: "dark" });
+  await darkRadio.click();
+  await expect(asciiSection.getByRole("status")).toHaveText(
+    "Press ASCII for the full frame."
+  );
+
+  await asciiSection.getByRole("radio", { name: "adaptive" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(darkRadio).toBeFocused();
+  await expect(darkRadio).toHaveCSS("outline-style", "solid");
+
+  await asciiSection.getByRole("tab", { name: "use" }).click();
+  await expect(asciiSection.locator("pre:visible")).toContainText(
+    'fullBackground="dark"'
+  );
+
+  const limitSection = page.locator("#character-limit-indicator");
+  const trigger = limitSection.getByRole("button", {
+    name: /allowed characters/u,
+  });
+  await trigger.click();
+  await expect(limitSection.getByRole("tooltip")).toContainText(
+    "allowed characters"
+  );
+  await page.keyboard.press("Escape");
+  await expect(limitSection.getByRole("tooltip")).toHaveCount(0);
 });

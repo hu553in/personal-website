@@ -12,5 +12,5 @@ const sounds = createPreference({
   values: ["false", "true"],
 });
 
-export { play } from "cuelume";
+export { play, unlock } from "cuelume";
 export { sounds };

@@ -292,4 +292,35 @@ describe("Open Graph editor", () => {
     });
     expect(status.textContent).toBe("Loading preview…");
   });
+
+  it("shows live character limit indicators and links to the registry component", () => {
+    render(<OpenGraphImageEditor />);
+
+    const registryLink = screen.getByRole("link", {
+      name: "Character limit indicator",
+    });
+    expect(registryLink.getAttribute("href")).toBe(
+      "/registry#character-limit-indicator"
+    );
+
+    const titleInput = screen.getByLabelText("title") as HTMLInputElement;
+    expect(
+      screen.getByRole("button", {
+        name: `used ${String(titleInput.value.length)} of 80 allowed characters`,
+      })
+    ).toBeTruthy();
+
+    fireEvent.input(titleInput, { target: { value: "a".repeat(80) } });
+    const fullIndicator = screen.getByRole("button", {
+      name: "used 80 of 80 allowed characters",
+    });
+    expect(fullIndicator.dataset["state"]).toBe("full");
+
+    fireEvent.input(titleInput, { target: { value: "" } });
+    expect(
+      screen.queryByRole("button", {
+        name: /of 80 allowed characters/u,
+      })
+    ).toBeNull();
+  });
 });

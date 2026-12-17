@@ -1,6 +1,12 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["cloudflare.config.ts", "registry/default/ui/comet-progress.tsx"],
+  "entry": [
+    "cloudflare.config.ts",
+    "registry/default/ui/ascii-media.tsx",
+    "registry/default/ui/character-limit-indicator.tsx",
+    "registry/default/ui/comet-progress.tsx",
+    "registry/default/ui/tag-cloud.tsx"
+  ],
   "playwright": true,
   "ignoreBinaries": ["shfmt"],
   "ignoreDependencies": ["@commitlint/cli"]

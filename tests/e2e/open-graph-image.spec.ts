@@ -161,9 +161,9 @@ test("hides a failed preview image instead of letting long alt text expand the f
     (el) => el.getBoundingClientRect().top + window.scrollY
   );
 
-  await titleInput.fill("A".repeat(120));
+  await titleInput.fill("A".repeat(80));
   const descriptionInput = page.getByLabel("description");
-  await descriptionInput.fill("B".repeat(230));
+  await descriptionInput.fill("B".repeat(200));
 
   await expect(page.locator("section").getByRole("alert")).toContainText(
     "Unable to load the preview."

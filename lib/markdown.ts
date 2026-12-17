@@ -12,7 +12,11 @@ import {
   work,
   writing,
 } from "@/app/profile-data";
+import { asciiMediaDocumentation } from "@/app/registry/ascii-media-documentation";
+import { characterLimitIndicatorDocumentation } from "@/app/registry/character-limit-indicator-documentation";
 import { cometProgressDocumentation } from "@/app/registry/comet-progress-documentation";
+import type { DocumentationParagraph } from "@/app/registry/documentation-primitives";
+import { tagCloudDocumentation } from "@/app/registry/tag-cloud-documentation";
 import {
   codeRegistry,
   identity,
@@ -78,6 +82,30 @@ const renderTextRun = (run: TextRun) => {
 
 const renderRichText = (runs: RichText) => runs.map(renderTextRun).join("");
 
+const renderListPreviewBullets = (runs: RichText, indent: string) =>
+  runs.flatMap((run) => {
+    if (typeof run !== "object" || !("kind" in run) || run.kind !== "list") {
+      return [];
+    }
+
+    return run.groups.map((group) => {
+      const items = group.items
+        .map((item) => {
+          const title = `[${item.title}](${toMarkdownUrl(item.href)})`;
+          return `${title} (${item.note ? `${item.meta}; ${item.note}` : item.meta})`;
+        })
+        .join(", ");
+      return `${indent}- **${group.label}**: ${items}`;
+    });
+  });
+
+const renderDocumentationParagraph = (segments: DocumentationParagraph) =>
+  segments
+    .map((segment) =>
+      typeof segment === "string" ? segment : `\`${segment.code}\``
+    )
+    .join("");
+
 const renderProfileMarkdown = () => {
   const workEntries = [
     `### ${resume.title}\n\n[${resume.label}](${toAbsoluteUrl(resume.href)})`,
@@ -138,9 +166,13 @@ const renderProfileMarkdown = () => {
     ].join("\n\n")
   );
 
-  const interestItems = interests.map(
-    (interest, index) => `${index + 1}. ${renderRichText(interest.content)}`
-  );
+  const interestItems = interests.map((interest, index) => {
+    const marker = `${index + 1}. `;
+    return [
+      `${marker}${renderRichText(interest.content)}`,
+      ...renderListPreviewBullets(interest.content, " ".repeat(marker.length)),
+    ].join("\n");
+  });
 
   const connectItems = connectLinks.map(
     (link) =>
@@ -169,22 +201,29 @@ const renderProfileMarkdown = () => {
   ].join("\n\n")}\n`;
 };
 
-const renderRegistryMarkdown = () => {
-  const { active, empty, fallbacks } = cometProgressDocumentation.theming;
+const registryDocumentations = [
+  cometProgressDocumentation,
+  tagCloudDocumentation,
+  asciiMediaDocumentation,
+  characterLimitIndicatorDocumentation,
+] as const;
 
-  return `${[
+const renderRegistryMarkdown = () =>
+  `${[
     `# ${codeRegistry.title}`,
     codeRegistry.description,
     `[license (MIT)](${codeRegistry.licenseHref}) · [github](${codeRegistry.githubHref})`,
-    `## ${cometProgressDocumentation.title}`,
-    cometProgressDocumentation.description,
-    `Override \`${active}\` and \`${empty}\` from CSS. The defaults derive from \`${fallbacks[0]}\`, \`${fallbacks[1]}\`, and \`${fallbacks[2]}\`.`,
-    "### install",
-    `\`\`\`bash\n${cometProgressDocumentation.installCommand}\n\`\`\``,
-    "### use",
-    `\`\`\`tsx\n${cometProgressDocumentation.usage}\n\`\`\``,
+    ...registryDocumentations.flatMap((documentation) => [
+      `## ${documentation.title}`,
+      documentation.description,
+      renderDocumentationParagraph(documentation.details),
+      `[source](${documentation.sourceHref})`,
+      "### install",
+      `\`\`\`bash\n${documentation.installCommand}\n\`\`\``,
+      "### use",
+      `\`\`\`tsx\n${documentation.usage}\n\`\`\``,
+    ]),
   ].join("\n\n")}\n`;
-};
 
 const renderLlmsIndex = () =>
   `${[

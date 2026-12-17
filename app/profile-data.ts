@@ -28,7 +28,25 @@ type ImagePreviewRun = PreviewImage &
     label: string;
   }>;
 
-type PreviewRun = ImagePreviewRun | LatencyPreviewRun;
+type ListPreviewItem = Readonly<{
+  href: string;
+  meta: string;
+  note?: string;
+  title: string;
+}>;
+
+type ListPreviewGroup = Readonly<{
+  items: readonly ListPreviewItem[];
+  label: string;
+}>;
+
+type ListPreviewRun = Readonly<{
+  groups: readonly ListPreviewGroup[];
+  kind: "list";
+  label: string;
+}>;
+
+type PreviewRun = ImagePreviewRun | LatencyPreviewRun | ListPreviewRun;
 
 type TextRun =
   | string
@@ -371,7 +389,7 @@ const projectGroups: readonly ProjectGroup[] = [
       },
       {
         description:
-          "Reusable components, including Comet progress from the latency previews.",
+          "UI components from this site, ready to install with the shadcn CLI.",
         links: [
           {
             href: codeRegistry.href,
@@ -519,12 +537,14 @@ const interests = [
     id: "ai",
   },
   {
-    content: ["Open source that changes how I work."] satisfies RichText,
-    id: "open-source",
+    content: [
+      "Writing the rules for how AI agents argue over my code.",
+    ] satisfies RichText,
+    id: "ai-agents",
   },
   {
     content: [
-      "Self-hosting, VPNs, and the hobbyist end of hacking.",
+      "Self-hosting, VPNs, and making hardware do things it wasn’t supposed to.",
     ] satisfies RichText,
     id: "self-hosting",
   },
@@ -569,7 +589,81 @@ const interests = [
   },
   {
     content: [
-      "An unreasonable amount of time watching movies, series, and obscure Twitch streams\u00A0— ",
+      "An unreasonable amount of time watching ",
+      {
+        groups: [
+          {
+            items: [
+              {
+                href: "https://www.themoviedb.org/movie/27205",
+                meta: "2010",
+                note: "+ most of Nolan",
+                title: "Inception",
+              },
+              {
+                href: "https://www.themoviedb.org/collection/2344",
+                meta: "1999–2021",
+                title: "The Matrix",
+              },
+              {
+                href: "https://www.themoviedb.org/collection/726871",
+                meta: "2021–2026",
+                title: "Dune",
+              },
+              {
+                href: "https://www.themoviedb.org/collection/1241",
+                meta: "2001–2011",
+                title: "Harry Potter",
+              },
+              {
+                href: "https://www.themoviedb.org/collection/119",
+                meta: "2001–2003",
+                title: "The Lord of the Rings",
+              },
+            ],
+            label: "top movies",
+          },
+          {
+            items: [
+              {
+                href: "https://www.themoviedb.org/tv/62560",
+                meta: "2015–2019",
+                title: "Mr. Robot",
+              },
+              {
+                href: "https://www.themoviedb.org/tv/70523",
+                meta: "2017–2020",
+                title: "Dark",
+              },
+              {
+                href: "https://www.themoviedb.org/tv/1396",
+                meta: "2008–2013",
+                title: "Breaking Bad",
+              },
+              {
+                href: "https://www.themoviedb.org/tv/60059",
+                meta: "2015–2022",
+                title: "Better Call Saul",
+              },
+              {
+                href: "https://www.themoviedb.org/tv/66732",
+                meta: "2016–2025",
+                title: "Stranger Things",
+              },
+              {
+                href: "https://www.themoviedb.org/tv/84958",
+                meta: "2021–2023",
+                note: "+ a lot of Marvel",
+                title: "Loki",
+              },
+            ],
+            label: "top series",
+          },
+        ],
+        kind: "list",
+        label: "movies, series",
+      },
+      ", and obscure Twitch streams\u00A0— ",
       { emphasis: "with my wife, always" },
       ".",
     ] satisfies RichText,
@@ -641,10 +735,10 @@ export type {
   ConnectKind,
   ImagePreviewRun,
   LatencyPreviewRun,
+  ListPreviewRun,
   PreviewImageSource,
   PreviewRun,
   RichText,
   SkillGroup,
-  SkillWeight,
   TextRun,
 };

@@ -56,7 +56,7 @@ const createOgImage = ({
           fontFamily: "Exposure",
           fontSize: 88,
           fontWeight: 500,
-          lineHeight: 1,
+          lineHeight: 1.2,
         }}
       >
         {title}
@@ -67,8 +67,8 @@ const createOgImage = ({
           fontFamily: "OpenRunde",
           fontSize: 34,
           fontWeight: 500,
-          lineHeight: 1,
-          marginTop: 36,
+          lineHeight: 1.375,
+          marginTop: 22,
         }}
       >
         {description}

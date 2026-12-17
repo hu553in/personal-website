@@ -6,8 +6,6 @@ import { cn } from "@/lib/utils";
 
 import { buttonClassName } from "./button";
 
-export { ToggleGroup } from "@ui-sdk/react/toggle";
-
 type ToggleProps = Omit<
   React.ComponentProps<typeof TogglePrimitive>,
   "className"

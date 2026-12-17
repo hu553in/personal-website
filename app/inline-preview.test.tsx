@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,6 +15,7 @@ import {
 } from "@/registry/default/ui/comet-progress.test-utils";
 
 import Home from "./page";
+import { interests } from "./profile-data";
 import { colorScheme } from "./theme-toggle";
 
 const voomySrc = "https://voomy.tv/opengraph-image?locale=en";
@@ -50,6 +52,34 @@ const loadImage = async (image: HTMLElement) => {
     fireEvent.load(image);
     await Promise.resolve();
   });
+};
+
+const expectLinkedItems = (
+  list: HTMLElement,
+  expected: readonly Readonly<{
+    href: string;
+    meta: string;
+    note?: string;
+    title: string;
+  }>[]
+) => {
+  const items = within(list).getAllByRole("listitem");
+  expect(items).toHaveLength(expected.length);
+  for (const [index, entry] of expected.entries()) {
+    const item = items[index];
+    if (!item) {
+      throw new Error(`Missing list item at index ${String(index)}`);
+    }
+    const scope = within(item);
+    const link = scope.getByRole("link", { name: entry.title });
+    expect(link.getAttribute("href")).toBe(entry.href);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noreferrer");
+    expect(scope.getByText(entry.meta)).toBeDefined();
+    expect(item.textContent).toBe(
+      `${entry.title}${entry.note ? `(${entry.note})` : ""}${entry.meta}`
+    );
+  }
 };
 
 describe("inline latency previews", () => {
@@ -402,5 +432,72 @@ describe("inline image previews", () => {
     } finally {
       freshColorScheme.set("system");
     }
+  });
+});
+
+describe("inline list previews", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("opens on click with movies and series groups, skips image preloading, closes on second click, and closes when another preview opens", () => {
+    const instances = stubImagePreload();
+    render(<Home />);
+
+    const trigger = screen.getByRole("button", { name: "movies, series" });
+    expect(trigger.dataset["trailing"]).toBe(",");
+    expect(trigger.closest("p")?.textContent).toBe(
+      "An unreasonable amount of time watching movies, series, and obscure Twitch streams\u00A0— with my wife, always."
+    );
+
+    fireEvent.pointerEnter(trigger);
+    fireEvent.focus(trigger);
+    expect(instances).toStrictEqual([]);
+
+    fireEvent.click(trigger);
+    expect(instances).toStrictEqual([]);
+
+    const dialog = screen.getByRole("dialog", { name: "movies, series" });
+    const popover = within(dialog);
+    expect(popover.queryByRole("img")).toBeNull();
+    expect(popover.getByText("top movies")).toBeDefined();
+    expect(popover.getByText("top series")).toBeDefined();
+
+    const screensInterest = interests.find((entry) => entry.id === "screens");
+    const listPreview = screensInterest?.content.find(
+      (run) => typeof run === "object" && "kind" in run && run.kind === "list"
+    );
+    if (!listPreview || listPreview.kind !== "list") {
+      throw new Error("Expected movies/series list preview in profile data");
+    }
+
+    const lists = popover.getAllByRole("list");
+    expect(lists).toHaveLength(listPreview.groups.length);
+    for (const [groupIndex, group] of listPreview.groups.entries()) {
+      expect(popover.getByText(group.label)).toBeDefined();
+      const list = lists[groupIndex];
+      if (!list) {
+        throw new Error(`Missing list for group ${group.label}`);
+      }
+      expectLinkedItems(list, group.items);
+    }
+
+    fireEvent.click(trigger);
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(trigger);
+    expect(
+      screen.getByRole("dialog", { name: "movies, series" })
+    ).toBeDefined();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Borya the Welsh Corgi" })
+    );
+    expect(screen.queryByRole("dialog", { name: "movies, series" })).toBeNull();
+    expect(
+      screen.getByRole("dialog", { name: "Borya the Welsh Corgi" })
+    ).toBeDefined();
   });
 });

@@ -28,8 +28,8 @@ const wordWidth = (word: Locator) =>
 
 const skillDimensions = (target: Page) =>
   target.locator("#skills").evaluate((section) => {
-    const words = section.querySelector(".skill-words");
-    const filters = section.querySelector(".skill-filters");
+    const words = section.querySelector('[data-slot="tag-cloud-words"]');
+    const filters = section.querySelector('[data-slot="tag-cloud-filters"]');
     if (!words || !filters) {
       throw new Error("Missing skills or filters");
     }
@@ -202,8 +202,13 @@ test("Tab reaches filters directly and arrow keys preview before selection", asy
   const go = page.locator("#skills").getByText("Go", { exact: true });
   const plain = await textColor(go);
   const previous = page.getByRole("button", { name: "15 seconds to 500 ms" });
+  const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
   await previous.focus();
-  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  await page.keyboard.press(tab);
+  await expect(
+    page.locator("#skills").getByRole("link", { name: "Tag cloud" })
+  ).toBeFocused();
+  await page.keyboard.press(tab);
   await expect(group.getByRole("button", { name: "all" })).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(backend).toBeFocused();
@@ -352,9 +357,9 @@ test("skills keep their sizes and rows at widths that round to the same pixel", 
       resize("");
       resize(`${width}px`);
       return {
-        gaps: [...section.querySelectorAll(".skill-words > *")].map(
-          (row) => getComputedStyle(row).columnGap
-        ),
+        gaps: [
+          ...section.querySelectorAll('[data-slot="tag-cloud-words"] > *'),
+        ].map((row) => getComputedStyle(row).columnGap),
         buttons: [...section.querySelectorAll("button")].map((button) => [
           button.textContent,
           button.offsetTop,
