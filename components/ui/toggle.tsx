@@ -1,15 +1,12 @@
-"use client";
+'use client';
 
-import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle";
+import { Toggle as TogglePrimitive } from '@ui-sdk/react/toggle';
 
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
-import { buttonClassName } from "./button";
+import { buttonClassName } from './button';
 
-type ToggleProps = Omit<
-  React.ComponentProps<typeof TogglePrimitive>,
-  "className"
-> & {
+type ToggleProps = Omit<React.ComponentProps<typeof TogglePrimitive>, 'className'> & {
   className?: string;
 };
 

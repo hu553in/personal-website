@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-import { Link } from "./link";
+import { Link } from './link';
 
 type MetaLineItem =
   | Readonly<{
@@ -24,30 +24,30 @@ type MetaLineItem =
     }>;
 
 const MetaLineValue = ({ item }: Readonly<{ item: MetaLineItem }>) => {
-  if ("content" in item) {
+  if ('content' in item) {
     return item.content;
   }
 
-  if ("onClick" in item) {
+  if ('onClick' in item) {
     const handleClick = item.onClick;
 
     return (
       <Button
         aria-label={item.ariaLabel}
-        className="group hover:text-foreground whitespace-nowrap data-disabled:cursor-wait"
+        className='group whitespace-nowrap hover:text-foreground data-disabled:cursor-wait'
         disabled={item.disabled ?? false}
         focusableWhenDisabled
         onClick={handleClick}
-        pendingAnnouncement=""
+        pendingAnnouncement=''
       >
-        <span className="group-data-disabled:opacity-50">{item.label}</span>
+        <span className='group-data-disabled:opacity-50'>{item.label}</span>
       </Button>
     );
   }
 
-  if ("href" in item) {
+  if ('href' in item) {
     return (
-      <Link aria-label={item.ariaLabel} href={item.href} variant="quiet">
+      <Link aria-label={item.ariaLabel} href={item.href} variant='quiet'>
         {item.label}
       </Link>
     );
@@ -65,16 +65,16 @@ const MetaLine = ({
 }>) => (
   <span
     className={cn(
-      "mono-meta mx-[-6px] flex flex-wrap items-baseline gap-x-[calc(1ch+2*var(--meta-space))] gap-y-0.5 overflow-x-clip px-[6px] [--meta-space:8px]",
+      'mx-[-6px] flex flex-wrap items-baseline gap-x-[calc(1ch+2*var(--meta-space))] gap-y-0.5 overflow-x-clip px-[6px] mono-meta [--meta-space:8px]',
       className
     )}
   >
     {items.map((item, index) => (
-      <span key={item.label} className="relative max-w-full">
+      <span key={item.label} className='relative max-w-full'>
         {index > 0 ? (
           <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-e-[calc(100%+var(--meta-space))] top-0 select-none"
+            aria-hidden='true'
+            className='pointer-events-none absolute inset-e-[calc(100%+var(--meta-space))] top-0 select-none'
           >
             ·
           </span>

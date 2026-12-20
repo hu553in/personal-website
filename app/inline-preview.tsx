@@ -1,28 +1,16 @@
-"use client";
+'use client';
 
-import type { SystemColorScheme } from "@ui-sdk/core";
-import { usePreference } from "@ui-sdk/react/preferences";
-import Image from "next/image";
-import {
-  createContext,
-  use,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import type { SystemColorScheme } from '@ui-sdk/core';
+import { usePreference } from '@ui-sdk/react/preferences';
+import Image from 'next/image';
+import { createContext, use, useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import { Link } from "@/components/link";
-import { buttonClassName } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { cn } from "@/lib/utils";
-import { CometProgress } from "@/registry/default/ui/comet-progress";
+import { Link } from '@/components/link';
+import { buttonClassName } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { cn } from '@/lib/utils';
+import { CometProgress } from '@/registry/default/ui/comet-progress';
 
 import type {
   ImagePreviewRun,
@@ -30,27 +18,24 @@ import type {
   ListPreviewRun,
   PreviewImageSource,
   PreviewRun,
-} from "./profile-data";
-import { cometProgressDocumentation } from "./registry/comet-progress-documentation";
-import { codeRegistry } from "./site-data";
-import { colorScheme } from "./theme-toggle";
+} from './profile-data';
+import { cometProgressDocumentation } from './registry/comet-progress-documentation';
+import { codeRegistry } from './site-data';
+import { colorScheme } from './theme-toggle';
 
 const cometProgressHref = `${codeRegistry.href}#${cometProgressDocumentation.id}`;
 const loadingIndicatorDelayMs = 250;
 
-type ImagePreviewStatus = "error" | "loaded" | "loading" | "slow";
+type ImagePreviewStatus = 'error' | 'loaded' | 'loading' | 'slow';
 
 const preloadedImages = new Set<string>();
 
-const resolvePreviewImageSrc = (
-  src: PreviewImageSource,
-  resolved: SystemColorScheme
-) => {
-  if (typeof src === "string") {
+const resolvePreviewImageSrc = (src: PreviewImageSource, resolved: SystemColorScheme) => {
+  if (typeof src === 'string') {
     return src;
   }
 
-  return resolved === "dark" ? src.dark : src.light;
+  return resolved === 'dark' ? src.dark : src.light;
 };
 
 const preloadPreviewImage = (src: PreviewImageSource) => {
@@ -62,7 +47,7 @@ const preloadPreviewImage = (src: PreviewImageSource) => {
   preloadedImages.add(url);
   const image = new window.Image();
   image.addEventListener(
-    "error",
+    'error',
     () => {
       preloadedImages.delete(url);
     },
@@ -74,7 +59,7 @@ const preloadPreviewImage = (src: PreviewImageSource) => {
 const previewImageStyle = (
   { height, maxWidthRem, width }: ImagePreviewRun,
   initialAvailableHeight: number | null
-): React.CSSProperties => {
+): React.CSSProperties & Record<'--preview-width', string> => {
   const aspect = width / height;
   const fallbackHeight =
     initialAvailableHeight === null
@@ -82,8 +67,8 @@ const previewImageStyle = (
       : `${String(initialAvailableHeight)}px`;
 
   return {
-    "--preview-width": `min(${maxWidthRem}rem, calc(max(0px, var(--available-height, ${fallbackHeight}) - 2px) * ${aspect} + 2px))`,
-  } as React.CSSProperties;
+    '--preview-width': `min(${maxWidthRem}rem, calc(max(0px, var(--available-height, ${fallbackHeight}) - 2px) * ${aspect} + 2px))`,
+  };
 };
 
 const triggerClassNames = {
@@ -93,15 +78,15 @@ const triggerClassNames = {
   ),
   quiet: cn(
     buttonClassName,
-    "hover:text-foreground data-open:text-foreground appearance-none whitespace-nowrap"
+    'appearance-none whitespace-nowrap hover:text-foreground data-open:text-foreground'
   ),
 } as const;
 
-const popoverContentClassNames: Readonly<Record<PreviewRun["kind"], string>> = {
+const popoverContentClassNames: Readonly<Record<PreviewRun['kind'], string>> = {
   image:
-    "w-(--preview-width) overflow-hidden has-data-[preview-status=loading]:max-h-(--available-height) has-data-[preview-status=loading]:min-w-[min(176px,var(--available-width))] has-data-[preview-status=loading]:overflow-y-auto has-[[role=alert]]:max-h-(--available-height) has-[[role=alert]]:w-[256px] has-[[role=alert]]:overflow-y-auto",
-  latency: "max-h-(--available-height) w-64 overflow-y-auto",
-  list: "max-h-(--available-height) w-72 overflow-y-auto",
+    'w-(--preview-width) overflow-hidden has-data-[preview-status=loading]:max-h-(--available-height) has-data-[preview-status=loading]:min-w-[min(176px,var(--available-width))] has-data-[preview-status=loading]:overflow-y-auto has-[[role=alert]]:max-h-(--available-height) has-[[role=alert]]:w-[256px] has-[[role=alert]]:overflow-y-auto',
+  latency: 'max-h-(--available-height) w-64 overflow-y-auto',
+  list: 'max-h-(--available-height) w-72 overflow-y-auto',
 };
 
 const PreviewGroup = createContext<{
@@ -109,20 +94,14 @@ const PreviewGroup = createContext<{
   setActive: React.Dispatch<React.SetStateAction<string | null>>;
 } | null>(null);
 
-const InlinePreviews = ({
-  children,
-}: Readonly<{ children: React.ReactNode }>) => {
+const InlinePreviews = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   const [active, setActive] = useState<string | null>(null);
   const group = useMemo(() => ({ active, setActive }), [active]);
 
   return <PreviewGroup value={group}>{children}</PreviewGroup>;
 };
 
-const revealInScrollContainer = (
-  container: HTMLElement,
-  element: HTMLElement,
-  margin = 0
-) => {
+const revealInScrollContainer = (container: HTMLElement, element: HTMLElement, margin = 0) => {
   const elementRect = element.getBoundingClientRect();
   const containerRect = container.getBoundingClientRect();
   const innerTop = containerRect.top + container.clientTop;
@@ -131,10 +110,7 @@ const revealInScrollContainer = (
       ? container.clientHeight
       : Math.max(0, containerRect.height - container.clientTop);
   const innerBottom = innerTop + innerHeight;
-  const pad = Math.min(
-    margin,
-    Math.max(0, (innerHeight - elementRect.height) / 2)
-  );
+  const pad = Math.min(margin, Math.max(0, (innerHeight - elementRect.height) / 2));
   if (elementRect.top < innerTop + pad) {
     container.scrollTop -= innerTop + pad - elementRect.top;
   } else if (elementRect.bottom > innerBottom - pad) {
@@ -142,9 +118,7 @@ const revealInScrollContainer = (
   }
 };
 
-const usePopoverLinkFocus = (
-  triggerRef: React.RefObject<HTMLButtonElement | null>
-) => {
+const usePopoverLinkFocus = (triggerRef: React.RefObject<HTMLButtonElement | null>) => {
   const focusCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => () => focusCleanupRef.current?.(), []);
@@ -155,7 +129,7 @@ const usePopoverLinkFocus = (
       focusCleanupRef.current = null;
     },
     onFocus: (event: React.FocusEvent<HTMLAnchorElement>) => {
-      if (!event.currentTarget.matches(":focus-visible")) {
+      if (!event.currentTarget.matches(':focus-visible')) {
         return;
       }
       focusCleanupRef.current?.();
@@ -183,8 +157,8 @@ const usePopoverLinkFocus = (
           (triggerRect.top < 0 || triggerRect.bottom > window.innerHeight));
       if (offscreen) {
         triggerRef.current?.scrollIntoView({
-          behavior: "instant",
-          block: "center",
+          behavior: 'instant',
+          block: 'center',
         });
       }
 
@@ -198,12 +172,11 @@ const usePopoverLinkFocus = (
           const settledTrigger = triggerRef.current?.getBoundingClientRect();
           if (
             settledTrigger &&
-            (settledTrigger.top < 0 ||
-              settledTrigger.bottom > window.innerHeight)
+            (settledTrigger.top < 0 || settledTrigger.bottom > window.innerHeight)
           ) {
             triggerRef.current?.scrollIntoView({
-              behavior: "instant",
-              block: "center",
+              behavior: 'instant',
+              block: 'center',
             });
           }
         }
@@ -252,31 +225,29 @@ const LatencyPreview = ({
   }, [beforeMs, reducedMotion]);
 
   return (
-    <div className="flex flex-col gap-2 px-3 py-2.5">
-      {(["before", "after"] as const).map((label) => {
-        const duration = label === "before" ? beforeMs : afterMs;
+    <div className='flex flex-col gap-2 px-3 py-2.5'>
+      {(['before', 'after'] as const).map(label => {
+        const duration = label === 'before' ? beforeMs : afterMs;
         return (
-          <div className="flex flex-col gap-1" key={label}>
-            <div className="mono-meta flex justify-between leading-snug">
+          <div className='flex flex-col gap-1' key={label}>
+            <div className='flex justify-between mono-meta leading-snug'>
               <span>{label}</span>
               <span>
-                {duration >= 1000
-                  ? `${String(duration / 1000)} s`
-                  : `${String(duration)} ms`}
+                {duration >= 1000 ? `${String(duration / 1000)} s` : `${String(duration)} ms`}
               </span>
             </div>
             <CometProgress
               aria-hidden={reducedMotion}
               aria-label={label}
               max={reducedMotion ? beforeMs : duration}
-              motion="manual"
+              motion='manual'
               value={reducedMotion ? duration : elapsed}
             />
           </div>
         );
       })}
       <Link
-        className="mono-meta scroll-my-[max(6px,0.375rem)] self-start leading-snug"
+        className='scroll-my-[max(6px,0.375rem)] self-start mono-meta leading-snug'
         href={cometProgressHref}
         {...linkFocusProps}
       >
@@ -290,69 +261,63 @@ const ImagePreviewBody = ({
   preview,
   src,
 }: Readonly<{ preview: ImagePreviewRun; src: string }>) => {
-  const [status, setStatus] = useState<ImagePreviewStatus>("loading");
+  const [status, setStatus] = useState<ImagePreviewStatus>('loading');
   const imageRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    if (status !== "loading") {
+    if (status !== 'loading') {
       return;
     }
 
     const image = imageRef.current;
-    if (image?.complete) {
-      setStatus(image.naturalWidth > 0 ? "loaded" : "error");
+    if (image?.complete === true) {
+      setStatus(image.naturalWidth > 0 ? 'loaded' : 'error');
       return;
     }
 
     const timer = window.setTimeout(() => {
-      setStatus((current) => (current === "loading" ? "slow" : current));
+      setStatus(current => (current === 'loading' ? 'slow' : current));
     }, loadingIndicatorDelayMs);
     return () => window.clearTimeout(timer);
   }, [status]);
 
-  if (status === "error") {
+  if (status === 'error') {
     return (
-      <p className="mono-meta px-[12px] py-[8px] leading-[20px]" role="alert">
+      <p className='px-[12px] py-[8px] mono-meta leading-[20px]' role='alert'>
         Unable to load the preview.
       </p>
     );
   }
 
-  const isSlow = status === "slow";
+  const isSlow = status === 'slow';
 
   return (
-    <div
-      className={
-        isSlow
-          ? "grid grid-cols-[minmax(0,1fr)] place-items-center"
-          : "relative"
-      }
-    >
+    <div className={isSlow ? 'grid grid-cols-[minmax(0,1fr)] place-items-center' : 'relative'}>
       <Image
         ref={imageRef}
         alt={preview.alt}
         className={cn(
-          "block h-auto w-[calc(var(--preview-width)-2px)] max-w-full",
-          isSlow ? "col-start-1 row-start-1 opacity-0" : undefined
+          'block h-auto w-[calc(var(--preview-width)-2px)] max-w-full',
+          isSlow ? 'col-start-1 row-start-1 opacity-0' : undefined
         )}
         height={preview.height}
-        loading="eager"
-        onError={() => setStatus("error")}
-        onLoad={() => setStatus("loaded")}
+        loading='eager'
+        onError={() => setStatus('error')}
+        onLoad={() => setStatus('loaded')}
         src={src}
         unoptimized
         width={preview.width}
       />
       <output
-        aria-live="polite"
+        aria-live='polite'
         className={
           isSlow
-            ? "mono-meta bg-background pointer-events-none col-start-1 row-start-1 max-w-full px-[12px] py-[8px] text-center leading-[20px]"
-            : "sr-only"
+            ? 'pointer-events-none col-start-1 row-start-1 max-w-full bg-background px-[12px] py-[8px] text-center mono-meta leading-[20px]'
+            : 'sr-only'
         }
-        data-preview-status={isSlow ? "loading" : undefined}
+        data-preview-status={isSlow ? 'loading' : undefined}
       >
-        {isSlow ? "Loading preview…" : ""}
+        {isSlow ? 'Loading preview…' : ''}
       </output>
     </div>
   );
@@ -375,34 +340,29 @@ const ListPreview = ({
   const linkFocusProps = usePopoverLinkFocus(triggerRef);
 
   return (
-    <div className="flex flex-col gap-4 px-3 py-2.5">
-      {preview.groups.map((group) => (
-        <div className="flex flex-col gap-1.5" key={group.label}>
-          <p className="text-muted-foreground font-mono text-[11px] leading-snug">
-            {group.label}
-          </p>
+    <div className='flex flex-col gap-4 px-3 py-2.5'>
+      {preview.groups.map(group => (
+        <div className='flex flex-col gap-1.5' key={group.label}>
+          <p className='font-mono text-[11px] leading-snug text-muted-foreground'>{group.label}</p>
           {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari/VoiceOver drops list semantics on markerless lists. */}
-          <ul className="flex flex-col gap-2" role="list">
-            {group.items.map((item) => (
-              <li
-                className="flex items-baseline justify-between gap-3"
-                key={item.title}
-              >
-                <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+          <ul className='flex flex-col gap-2' role='list'>
+            {group.items.map(item => (
+              <li className='flex items-baseline justify-between gap-3' key={item.title}>
+                <span className='flex min-w-0 flex-wrap items-baseline gap-x-1.5'>
                   <Link
-                    className="text-foreground/90 decoration-muted-foreground/80 dark:decoration-muted-foreground/60 scroll-my-[max(6px,0.375rem)] text-[13px] leading-snug underline-offset-[3px]"
+                    className='scroll-my-[max(6px,0.375rem)] text-[13px] leading-snug text-foreground/90 decoration-muted-foreground/80 underline-offset-[3px] dark:decoration-muted-foreground/60'
                     href={item.href}
                     {...linkFocusProps}
                   >
                     {item.title}
                   </Link>
                   {item.note ? (
-                    <span className="text-muted-foreground font-mono text-[11px] leading-snug">
+                    <span className='font-mono text-[11px] leading-snug text-muted-foreground'>
                       ({item.note})
                     </span>
                   ) : null}
                 </span>
-                <span className="text-muted-foreground shrink-0 font-mono text-[11px] leading-snug tabular-nums">
+                <span className='shrink-0 font-mono text-[11px] leading-snug text-muted-foreground tabular-nums'>
                   {item.meta}
                 </span>
               </li>
@@ -418,10 +378,10 @@ const renderPreviewContent = (
   preview: PreviewRun,
   triggerRef: React.RefObject<HTMLButtonElement | null>
 ) => {
-  if (preview.kind === "image") {
+  if (preview.kind === 'image') {
     return <ImagePreview preview={preview} />;
   }
-  if (preview.kind === "list") {
+  if (preview.kind === 'list') {
     return <ListPreview preview={preview} triggerRef={triggerRef} />;
   }
 
@@ -432,7 +392,7 @@ const InlinePreviewTrigger = ({
   ariaLabel,
   preview,
   trailing,
-  variant = "inline",
+  variant = 'inline',
 }: Readonly<{
   ariaLabel?: string;
   preview: PreviewRun;
@@ -441,16 +401,14 @@ const InlinePreviewTrigger = ({
 }>) => {
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const [initialAvailableHeight, setInitialAvailableHeight] = useState<
-    number | null
-  >(null);
+  const [initialAvailableHeight, setInitialAvailableHeight] = useState<number | null>(null);
   const group = use(PreviewGroup);
   if (!group) {
-    throw new Error("InlinePreviewTrigger requires InlinePreviews");
+    throw new Error('InlinePreviewTrigger requires InlinePreviews');
   }
   const isOpen = group.active === id;
   const preload =
-    preview.kind === "image"
+    preview.kind === 'image'
       ? () => {
           preloadPreviewImage(preview.src);
         }
@@ -465,37 +423,34 @@ const InlinePreviewTrigger = ({
       onOpenChange={(open, details) => {
         if (
           open &&
-          details.reason === "trigger-hover" &&
-          ((document.activeElement?.matches(":focus-visible") &&
+          details.reason === 'trigger-hover' &&
+          ((document.activeElement?.matches(':focus-visible') === true &&
             document.activeElement.closest('[role="dialog"]')) ||
             document.querySelector('#mobile-navigation [aria-expanded="true"]'))
         ) {
           details.cancel();
           return;
         }
-        if (open && details.reason === "trigger-press") {
+        if (open && details.reason === 'trigger-press') {
           triggerRef.current?.scrollIntoView({
-            behavior: "instant",
-            block: "nearest",
+            behavior: 'instant',
+            block: 'nearest',
           });
         }
-        if (open && preview.kind === "image") {
+        if (open && preview.kind === 'image') {
           const rect = triggerRef.current?.getBoundingClientRect();
-          const viewportHeight =
-            window.visualViewport?.height ?? window.innerHeight;
+          const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
           setInitialAvailableHeight(
-            rect
-              ? Math.max(0, rect.top - 20, viewportHeight - rect.bottom - 20)
-              : null
+            rect ? Math.max(0, rect.top - 20, viewportHeight - rect.bottom - 20) : null
           );
         }
-        if (!open && details.reason === "escape-key") {
+        if (!open && details.reason === 'escape-key') {
           triggerRef.current?.scrollIntoView({
-            behavior: "instant",
-            block: "nearest",
+            behavior: 'instant',
+            block: 'nearest',
           });
         }
-        group.setActive((current) => {
+        group.setActive(current => {
           if (open) {
             return id;
           }
@@ -505,23 +460,23 @@ const InlinePreviewTrigger = ({
     >
       <PopoverTrigger
         ref={triggerRef}
-        {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+        {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
         className={triggerClassNames[variant]}
-        data-cuelume-tap=""
-        data-trailing={variant === "inline" ? trailing : undefined}
-        onFocus={(event) => {
+        data-cuelume-tap=''
+        data-trailing={variant === 'inline' ? trailing : undefined}
+        onFocus={event => {
           preload?.();
-          if (event.currentTarget.matches(":focus-visible")) {
+          if (event.currentTarget.matches(':focus-visible')) {
             event.currentTarget.scrollIntoView({
-              behavior: "instant",
-              block: "nearest",
+              behavior: 'instant',
+              block: 'nearest',
             });
           }
         }}
         onPointerEnter={preload}
       >
-        {variant === "inline" ? (
-          <span className="group-hover:text-foreground group-hover:decoration-foreground group-data-open:text-foreground group-data-open:decoration-foreground decoration-muted-foreground underline underline-offset-4 motion-safe:transition-colors">
+        {variant === 'inline' ? (
+          <span className='underline decoration-muted-foreground underline-offset-4 group-hover:text-foreground group-hover:decoration-foreground group-data-open:text-foreground group-data-open:decoration-foreground motion-safe:transition-colors'>
             {preview.label}
           </span>
         ) : (
@@ -530,37 +485,35 @@ const InlinePreviewTrigger = ({
       </PopoverTrigger>
       <PopoverContent
         className={cn(
-          "focus-visible:outline-ring max-w-(--available-width,calc(100vw-24px)) rounded-md border shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2",
+          'max-w-(--available-width,calc(100vw-24px)) rounded-md border shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           popoverContentClassNames[preview.kind]
         )}
         collisionPadding={12}
         container={globalThis.document?.body}
-        finalFocus={group.active && !isOpen ? "none" : "trigger"}
-        initialFocus="content"
-        onFocus={(event) => {
+        finalFocus={group.active && !isOpen ? 'none' : 'trigger'}
+        initialFocus='content'
+        onFocus={event => {
           if (
             event.target !== event.currentTarget ||
-            !event.currentTarget.matches(":focus-visible")
+            !event.currentTarget.matches(':focus-visible')
           ) {
             return;
           }
           const rect = event.currentTarget.getBoundingClientRect();
           const navBottom =
             Number(
-              getComputedStyle(
-                document.documentElement
-              ).scrollPaddingTop.replace(/px$/u, "")
+              getComputedStyle(document.documentElement).scrollPaddingTop.replace(/px$/u, '')
             ) || 0;
           if (rect.top < navBottom || rect.bottom > window.innerHeight) {
             triggerRef.current?.scrollIntoView({
-              behavior: "instant",
-              block: "nearest",
+              behavior: 'instant',
+              block: 'nearest',
             });
           }
         }}
-        side="top"
+        side='top'
         sideOffset={8}
-        {...(preview.kind === "image"
+        {...(preview.kind === 'image'
           ? { style: previewImageStyle(preview, initialAvailableHeight) }
           : {})}
       >

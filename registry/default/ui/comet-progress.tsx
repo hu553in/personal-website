@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import type { ComponentProps } from "react";
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import type { ComponentProps } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { cn } from "@/lib/utils";
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { cn } from '@/lib/utils';
 
 // Five compact rows fit the complete grid into a 20px-high track.
 const rowCount = 5;
@@ -56,26 +56,26 @@ interface RowTip {
 }
 
 type AccessibleNameProps =
-  | Readonly<{ "aria-label": string; "aria-labelledby"?: string }>
-  | Readonly<{ "aria-label"?: string; "aria-labelledby": string }>;
+  | Readonly<{ 'aria-label': string; 'aria-labelledby'?: string }>
+  | Readonly<{ 'aria-label'?: string; 'aria-labelledby': string }>;
 
 type CometProgressProps = Omit<
-  ComponentProps<"div">,
-  | "aria-valuemax"
-  | "aria-valuemin"
-  | "aria-valuenow"
-  | "aria-valuetext"
-  | "aria-label"
-  | "aria-labelledby"
-  | "children"
-  | "dangerouslySetInnerHTML"
-  | "role"
+  ComponentProps<'div'>,
+  | 'aria-valuemax'
+  | 'aria-valuemin'
+  | 'aria-valuenow'
+  | 'aria-valuetext'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'children'
+  | 'dangerouslySetInnerHTML'
+  | 'role'
 > &
   AccessibleNameProps & {
     getValueText?: (value: number, min: number, max: number) => string;
     max?: number;
     min?: number;
-    motion?: "auto" | "manual";
+    motion?: 'auto' | 'manual';
     onAnimationComplete?: () => void;
     value: number;
   };
@@ -84,13 +84,11 @@ const getDefaultValueText = (value: number, min: number, max: number) =>
   `${String(Math.round(((value - min) / (max - min)) * 100))}%`;
 
 const isFiniteNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
+  typeof value === 'number' && Number.isFinite(value);
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
-const isValidRange = (min: number, max: number) =>
-  max > min && Number.isFinite(max - min);
+const isValidRange = (min: number, max: number) => max > min && Number.isFinite(max - min);
 
 const resolveRange = (minProp: number, maxProp: number) => {
   const min = isFiniteNumber(minProp) ? minProp : defaultMin;
@@ -107,21 +105,17 @@ const resolveRange = (minProp: number, maxProp: number) => {
 };
 
 // Registry consumers may server-render on React 18, where useLayoutEffect warns.
-const useClientLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const getFrontLength = (columnCount: number) =>
-  Math.min(columnCount, maxFrontLengthInCells);
+const getFrontLength = (columnCount: number) => Math.min(columnCount, maxFrontLengthInCells);
 
 // Map the full tail travel to 0..1 so 100% has no separate exit phase.
 const getTargetHead = (progress: number, columnCount: number) =>
-  progress *
-  (columnCount + getFrontLength(columnCount) - minRowTipOffsetInCells);
+  progress * (columnCount + getFrontLength(columnCount) - minRowTipOffsetInCells);
 
 const createShimmerCell = (time: number): ShimmerCell => ({
   current: Math.random(),
-  nextTargetAt:
-    time + shimmerRetargetMinMs + Math.random() * shimmerRetargetRangeMs,
+  nextTargetAt: time + shimmerRetargetMinMs + Math.random() * shimmerRetargetRangeMs,
   target: Math.random(),
 });
 
@@ -136,9 +130,8 @@ const resizeShimmerCells = (
   for (let row = 0; row < rowCount; row += 1) {
     for (let column = 0; column < nextColumnCount; column += 1) {
       resizedCells.push(
-        (column < previousColumnCount
-          ? cells[row * previousColumnCount + column]
-          : undefined) ?? createShimmerCell(time)
+        (column < previousColumnCount ? cells[row * previousColumnCount + column] : undefined) ??
+          createShimmerCell(time)
       );
     }
   }
@@ -147,31 +140,23 @@ const resizeShimmerCells = (
 };
 
 const getRandomRowTipOffset = () =>
-  minRowTipOffsetInCells +
-  Math.random() * (maxRowTipOffsetInCells - minRowTipOffsetInCells);
+  minRowTipOffsetInCells + Math.random() * (maxRowTipOffsetInCells - minRowTipOffsetInCells);
 
 const createRowTips = (time: number): RowTip[] =>
   Array.from({ length: rowCount }, () => ({
     currentOffset: getRandomRowTipOffset(),
-    nextTargetAt:
-      time + rowTipRetargetMinMs + Math.random() * rowTipRetargetRangeMs,
+    nextTargetAt: time + rowTipRetargetMinMs + Math.random() * rowTipRetargetRangeMs,
     targetOffset: getRandomRowTipOffset(),
   }));
 
-const updateShimmer = (
-  cell: ShimmerCell,
-  time: number,
-  easingFactor: number,
-  animate: boolean
-) => {
+const updateShimmer = (cell: ShimmerCell, time: number, easingFactor: number, animate: boolean) => {
   if (!animate) {
     return cell.current;
   }
 
   if (time >= cell.nextTargetAt) {
     cell.target = Math.random();
-    cell.nextTargetAt =
-      time + shimmerRetargetMinMs + Math.random() * shimmerRetargetRangeMs;
+    cell.nextTargetAt = time + shimmerRetargetMinMs + Math.random() * shimmerRetargetRangeMs;
   }
 
   cell.current += (cell.target - cell.current) * easingFactor;
@@ -192,12 +177,10 @@ const updateRowTip = (
 
   if (time >= tip.nextTargetAt) {
     tip.targetOffset = getRandomRowTipOffset();
-    tip.nextTargetAt =
-      time + rowTipRetargetMinMs + Math.random() * rowTipRetargetRangeMs;
+    tip.nextTargetAt = time + rowTipRetargetMinMs + Math.random() * rowTipRetargetRangeMs;
   }
 
-  const nextOffset =
-    tip.currentOffset + (tip.targetOffset - tip.currentOffset) * easingFactor;
+  const nextOffset = tip.currentOffset + (tip.targetOffset - tip.currentOffset) * easingFactor;
 
   tip.currentOffset = Math.min(nextOffset, tip.currentOffset + maxAdvance);
 
@@ -226,12 +209,8 @@ const drawProgress = (
 
   context.fillStyle = activeColor;
   const frontLength = getFrontLength(columnCount);
-  const rowTipEasingFactor = animate
-    ? 1 - Math.exp(-elapsed * rowTipResponse)
-    : 0;
-  const shimmerEasingFactor = animate
-    ? 1 - Math.exp(-elapsed * shimmerResponse)
-    : 0;
+  const rowTipEasingFactor = animate ? 1 - Math.exp(-elapsed * rowTipResponse) : 0;
+  const shimmerEasingFactor = animate ? 1 - Math.exp(-elapsed * shimmerResponse) : 0;
 
   for (let row = 0; row < rowCount; row += 1) {
     const rowTip = rowTips[row];
@@ -242,8 +221,7 @@ const drawProgress = (
     }
 
     const rowHead =
-      head +
-      updateRowTip(rowTip, time, rowTipEasingFactor, maxRowTipAdvance, animate);
+      head + updateRowTip(rowTip, time, rowTipEasingFactor, maxRowTipAdvance, animate);
     const candidateColumnCount = clamp(
       Math.ceil(rowHead + frontSparkReachInCells),
       0,
@@ -257,12 +235,7 @@ const drawProgress = (
         continue;
       }
 
-      const shimmer = updateShimmer(
-        shimmerCell,
-        time,
-        shimmerEasingFactor,
-        animate
-      );
+      const shimmer = updateShimmer(shimmerCell, time, shimmerEasingFactor, animate);
       const cellCenter = column + 0.5;
       const distanceFromHead = rowHead - cellCenter;
       let opacity: number;
@@ -277,10 +250,7 @@ const drawProgress = (
           frontSparkThresholdBase +
           (distanceAhead / frontSparkReachInCells) * frontSparkThresholdGrowth;
 
-        if (
-          distanceAhead > frontSparkReachInCells ||
-          shimmer <= sparkThreshold
-        ) {
+        if (distanceAhead > frontSparkReachInCells || shimmer <= sparkThreshold) {
           continue;
         }
 
@@ -289,33 +259,25 @@ const drawProgress = (
           frontTipOpacityCeiling * (1 - distanceAhead / frontSparkReachInCells);
 
         opacity = Math.min(sparkOpacity, sparkOpacityCeiling);
+      } else if (distanceFromHead > frontLength) {
+        opacity = settledOpacityFloor + shimmer * (1 - settledOpacityFloor);
       } else {
-        const settledOpacity =
-          settledOpacityFloor + shimmer * (1 - settledOpacityFloor);
+        const rawFrontProgress = distanceFromHead / frontLength;
+        const frontInset = isOuterRow ? outerRowFrontInset : 0;
 
-        if (distanceFromHead > frontLength) {
-          opacity = settledOpacity;
-        } else {
-          const rawFrontProgress = distanceFromHead / frontLength;
-          const frontInset = isOuterRow ? outerRowFrontInset : 0;
-
-          if (rawFrontProgress <= frontInset) {
-            continue;
-          }
-
-          const frontProgress =
-            (rawFrontProgress - frontInset) / (1 - frontInset);
-          const easedFrontProgress =
-            frontProgress * frontProgress * (3 - 2 * frontProgress);
-          const frontOpacity = shimmer ** frontShimmerExponent;
-          const blendedOpacity =
-            frontOpacity + (settledOpacity - frontOpacity) * easedFrontProgress;
-          const tipOpacityCeiling = isOuterRow ? 0 : frontTipOpacityCeiling;
-          const opacityCeiling =
-            tipOpacityCeiling + (1 - tipOpacityCeiling) * easedFrontProgress;
-
-          opacity = Math.min(blendedOpacity, opacityCeiling);
+        if (rawFrontProgress <= frontInset) {
+          continue;
         }
+
+        const settledOpacity = settledOpacityFloor + shimmer * (1 - settledOpacityFloor);
+        const frontProgress = (rawFrontProgress - frontInset) / (1 - frontInset);
+        const easedFrontProgress = frontProgress * frontProgress * (3 - 2 * frontProgress);
+        const frontOpacity = shimmer ** frontShimmerExponent;
+        const blendedOpacity = frontOpacity + (settledOpacity - frontOpacity) * easedFrontProgress;
+        const tipOpacityCeiling = isOuterRow ? 0 : frontTipOpacityCeiling;
+        const opacityCeiling = tipOpacityCeiling + (1 - tipOpacityCeiling) * easedFrontProgress;
+
+        opacity = Math.min(blendedOpacity, opacityCeiling);
       }
 
       if (opacity < minimumVisibleOpacity) {
@@ -343,19 +305,17 @@ const CometProgress = ({
   getValueText = getDefaultValueText,
   max: maxProp = 100,
   min: minProp = 0,
-  motion = "auto",
+  motion = 'auto',
   onAnimationComplete,
   value: valueProp,
   ...props
 }: CometProgressProps) => {
   const reducedMotion = useReducedMotion(false);
-  const staticFrame = reducedMotion || motion === "manual";
-  const proportional = reducedMotion && motion === "manual";
+  const staticFrame = reducedMotion || motion === 'manual';
+  const proportional = reducedMotion && motion === 'manual';
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const patternId = useId().replaceAll(":", "");
-  const redrawStaticProgressRef = useRef<((progress: number) => void) | null>(
-    null
-  );
+  const patternId = useId().replaceAll(':', '');
+  const redrawStaticProgressRef = useRef<((progress: number) => void) | null>(null);
   const resetProgressRef = useRef<(() => void) | null>(null);
   const resumeAnimationRef = useRef<(() => void) | null>(null);
   const animationCompletedRef = useRef(false);
@@ -391,7 +351,7 @@ const CometProgress = ({
       return;
     }
 
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext('2d');
 
     if (!context) {
       return;
@@ -414,8 +374,7 @@ const CometProgress = ({
       }
 
       const currentProgress =
-        staticProgress ??
-        (staticFrame ? progressRef.current : displayedProgress);
+        staticProgress ?? (staticFrame ? progressRef.current : displayedProgress);
 
       drawProgress(
         context,
@@ -478,7 +437,7 @@ const CometProgress = ({
 
     resizeObserver.observe(canvas);
     // ResizeObserver tracks layout; window resize also catches pixel-ratio changes.
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
     const refreshActiveColor = () => {
@@ -493,20 +452,16 @@ const CometProgress = ({
     };
     const colorObserver = new MutationObserver(refreshActiveColor);
 
-    for (
-      let ancestor = canvas.parentElement;
-      ancestor;
-      ancestor = ancestor.parentElement
-    ) {
+    for (let ancestor = canvas.parentElement; ancestor; ancestor = ancestor.parentElement) {
       colorObserver.observe(ancestor, {
-        attributeFilter: ["class", "data-color-scheme", "data-theme", "style"],
+        attributeFilter: ['class', 'data-color-scheme', 'data-theme', 'style'],
         attributes: true,
       });
     }
 
-    const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
 
-    colorScheme.addEventListener("change", refreshActiveColor);
+    colorScheme.addEventListener('change', refreshActiveColor);
     let animationFrame: number | undefined;
     let previousTime: number | null = null;
     const stopAnimation = () => {
@@ -541,23 +496,17 @@ const CometProgress = ({
       }
 
       const elapsed =
-        previousTime === null
-          ? 0
-          : Math.min((time - previousTime) / 1000, maxFrameElapsedSeconds);
+        previousTime === null ? 0 : Math.min((time - previousTime) / 1000, maxFrameElapsedSeconds);
       const previousHead = getTargetHead(displayedProgress, columnCount);
 
-      const transitionFraction = Math.min(
-        (time - transitionStartedAt) / progressTransitionMs,
-        1
-      );
+      const transitionFraction = Math.min((time - transitionStartedAt) / progressTransitionMs, 1);
 
       // Advance the old transition before retargeting, even when value changes every frame.
       displayedProgress =
         targetProgress >= 1
           ? targetProgress
           : transitionFromProgress +
-            (transitionTargetProgress - transitionFromProgress) *
-              transitionFraction;
+            (transitionTargetProgress - transitionFromProgress) * transitionFraction;
 
       if (targetProgress !== transitionTargetProgress) {
         transitionFromProgress = displayedProgress;
@@ -642,10 +591,10 @@ const CometProgress = ({
       }
 
       colorObserver.disconnect();
-      colorScheme.removeEventListener("change", refreshActiveColor);
+      colorScheme.removeEventListener('change', refreshActiveColor);
       visibilityObserver?.disconnect();
       resizeObserver.disconnect();
-      window.removeEventListener("resize", resizeCanvas);
+      window.removeEventListener('resize', resizeCanvas);
     };
   }, [proportional, staticFrame]);
 
@@ -669,30 +618,23 @@ const CometProgress = ({
       aria-valuenow={value}
       aria-valuetext={valueText}
       className={cn(
-        "bg-muted ring-foreground/10 w-full rounded-lg p-1 ring-1 ring-inset",
+        'w-full rounded-lg bg-muted p-1 ring-1 ring-foreground/10 ring-inset',
         className
       )}
-      data-slot="comet-progress"
-      role="progressbar"
+      data-slot='comet-progress'
+      role='progressbar'
     >
-      <div
-        className="relative w-full overflow-hidden rounded-sm"
-        style={{ height: gridHeight }}
-      >
-        <svg
-          aria-hidden="true"
-          className="absolute inset-0 size-full"
-          focusable="false"
-        >
+      <div className='relative w-full overflow-hidden rounded-sm' style={{ height: gridHeight }}>
+        <svg aria-hidden='true' className='absolute inset-0 size-full' focusable='false'>
           <defs>
             <pattern
               height={cellStep}
               id={`${patternId}-empty`}
-              patternUnits="userSpaceOnUse"
+              patternUnits='userSpaceOnUse'
               width={cellStep}
             >
               <rect
-                fill="var(--comet-progress-empty, color-mix(in oklab, var(--muted-foreground) 10%, transparent))"
+                fill='var(--comet-progress-empty, color-mix(in oklab, var(--muted-foreground) 10%, transparent))'
                 height={cellSize}
                 rx={cellRadius}
                 width={cellSize}
@@ -701,17 +643,17 @@ const CometProgress = ({
               />
             </pattern>
           </defs>
-          <rect fill={`url(#${patternId}-empty)`} height="100%" width="100%" />
+          <rect fill={`url(#${patternId}-empty)`} height='100%' width='100%' />
         </svg>
         <canvas
-          aria-hidden="true"
-          className="absolute inset-0 size-full"
+          aria-hidden='true'
+          className='absolute inset-0 size-full'
           height={gridHeight}
           ref={canvasRef}
           style={{
             color:
-              "var(--comet-progress-active, color-mix(in oklab, var(--primary) 72%, var(--muted)))",
-            imageRendering: "pixelated",
+              'var(--comet-progress-active, color-mix(in oklab, var(--primary) 72%, var(--muted)))',
+            imageRendering: 'pixelated',
           }}
           width={0}
         />

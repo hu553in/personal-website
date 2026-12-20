@@ -1,9 +1,6 @@
-import { characterLimitIndicatorDocumentation } from "./character-limit-indicator-documentation";
-import { CharacterLimitIndicatorPreview } from "./character-limit-indicator-preview";
-import {
-  RegistryComponentCodeTabs,
-  RegistryDemoSection,
-} from "./documentation-primitives";
+import { characterLimitIndicatorDocumentation } from './character-limit-indicator-documentation';
+import { CharacterLimitIndicatorPreview } from './character-limit-indicator-preview';
+import { RegistryComponentCodeTabs, RegistryDemoSection } from './documentation-primitives';
 
 const CharacterLimitIndicatorDemo = () => (
   <RegistryDemoSection
@@ -13,9 +10,7 @@ const CharacterLimitIndicatorDemo = () => (
     title={characterLimitIndicatorDocumentation.title}
   >
     <CharacterLimitIndicatorPreview />
-    <RegistryComponentCodeTabs
-      documentation={characterLimitIndicatorDocumentation}
-    />
+    <RegistryComponentCodeTabs documentation={characterLimitIndicatorDocumentation} />
   </RegistryDemoSection>
 );
 

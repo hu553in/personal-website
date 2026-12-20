@@ -1,18 +1,15 @@
-import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
+import { Button as ButtonPrimitive } from '@ui-sdk/react/button';
 
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
 const buttonClassName =
-  "focus-visible:outline-ring rounded-sm motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
+  'focus-visible:outline-ring rounded-sm motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
 const iconButtonClassName = cn(
   buttonClassName,
-  "text-muted-foreground hover:text-foreground flex size-[32px] items-center justify-center"
+  'flex size-[32px] items-center justify-center text-muted-foreground hover:text-foreground'
 );
 
-type ButtonProps = Omit<
-  React.ComponentProps<typeof ButtonPrimitive>,
-  "className"
-> & {
+type ButtonProps = Omit<React.ComponentProps<typeof ButtonPrimitive>, 'className'> & {
   className?: string;
 };
 

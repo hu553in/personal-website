@@ -1,26 +1,23 @@
-import type {
-  AsciiFullBackground,
-  AsciiMode,
-} from "@/registry/default/ui/ascii-media";
+import type { AsciiFullBackground, AsciiMode } from '@/registry/default/ui/ascii-media';
 
-import { site } from "../site-data";
-import type { DocumentationParagraph } from "./documentation-primitives";
+import { site } from '../site-data';
+import type { DocumentationParagraph } from './documentation-primitives';
 
 const asciiMediaPresets = {
   adaptive: {
-    fullBackground: "same",
-    label: "adaptive",
-    mode: "adaptive",
+    fullBackground: 'same',
+    label: 'adaptive',
+    mode: 'adaptive',
   },
-  "no-box": {
-    fullBackground: "same",
-    label: "no-box",
-    mode: "no-box",
+  'no-box': {
+    fullBackground: 'same',
+    label: 'no-box',
+    mode: 'no-box',
   },
   dark: {
-    fullBackground: "dark",
-    label: "dark",
-    mode: "no-box",
+    fullBackground: 'dark',
+    label: 'dark',
+    mode: 'no-box',
   },
 } as const satisfies Readonly<
   Record<
@@ -35,11 +32,10 @@ const asciiMediaPresets = {
 
 type AsciiMediaPresetKey = keyof typeof asciiMediaPresets;
 
-const asciiMediaPresetKeys = Object.keys(
-  asciiMediaPresets
-) as readonly AsciiMediaPresetKey[];
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.keys returns the exact own keys of asciiMediaPresets.
+const asciiMediaPresetKeys = Object.keys(asciiMediaPresets) as readonly AsciiMediaPresetKey[];
 
-const formatAsciiMediaUsage = (presetKey: AsciiMediaPresetKey = "adaptive") => {
+const formatAsciiMediaUsage = (presetKey: AsciiMediaPresetKey = 'adaptive') => {
   const { fullBackground, mode } = asciiMediaPresets[presetKey];
 
   return `'use client';
@@ -67,35 +63,29 @@ import { AsciiMedia } from '@/components/ui/ascii-media';
 };
 
 const theming = {
-  background: "--ascii-media-background",
-  defaultBackground: "#060608",
+  background: '--ascii-media-background',
+  defaultBackground: '#060608',
 } as const;
 
 const asciiMediaDocumentation = {
   description:
-    "An image and video frame with a whole-cell ASCII hover trail, cellular reveal wave, and full-frame toggle.",
+    'An image and video frame with a whole-cell ASCII hover trail, cellular reveal wave, and full-frame toggle.',
   details: [
-    "Use same-origin media so the 2D canvas can sample pixels. Glyphs inherit ",
-    { code: "font-mono" },
-    ", and ",
+    'Use same-origin media so the 2D canvas can sample pixels. Glyphs inherit ',
+    { code: 'font-mono' },
+    ', and ',
     { code: theming.background },
-    " sets the dark backdrop (defaults to ",
+    ' sets the dark backdrop (defaults to ',
     { code: theming.defaultBackground },
-    "). Reduced motion disables the hover trail and snaps straight to a static ASCII frame.",
+    '). Reduced motion disables the hover trail and snaps straight to a static ASCII frame.',
   ] satisfies DocumentationParagraph,
-  id: "ascii-media",
-  installCommand:
-    "npx shadcn@latest add https://hu553in.dev/r/ascii-media.json",
+  id: 'ascii-media',
+  installCommand: 'npx shadcn@latest add https://hu553in.dev/r/ascii-media.json',
   sourceHref: `${site.repository}/blob/main/registry/default/ui/ascii-media.tsx`,
   theming,
-  title: "ASCII media",
+  title: 'ASCII media',
   usage: formatAsciiMediaUsage(),
 } as const;
 
-export {
-  asciiMediaDocumentation,
-  asciiMediaPresetKeys,
-  asciiMediaPresets,
-  formatAsciiMediaUsage,
-};
+export { asciiMediaDocumentation, asciiMediaPresetKeys, asciiMediaPresets, formatAsciiMediaUsage };
 export type { AsciiMediaPresetKey };

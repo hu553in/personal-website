@@ -12,11 +12,7 @@ const readingGeometry = (viewport: number, maxScroll: number) => {
   };
 };
 
-const readingPosition = (
-  scrollY: number,
-  viewport: number,
-  maxScroll: number
-) => {
+const readingPosition = (scrollY: number, viewport: number, maxScroll: number) => {
   const y = Math.max(0, Math.min(scrollY, maxScroll));
   const { base, slope, tailStart } = readingGeometry(viewport, maxScroll);
   return y + base + Math.max(0, y - tailStart) * slope;
@@ -32,7 +28,7 @@ const getPageLocation = (
     return null;
   }
   const position = readingPosition(scrollY, viewport, maxScroll);
-  return sections.findLast((section) => section.top <= position)?.id ?? null;
+  return sections.findLast(section => section.top <= position)?.id ?? null;
 };
 
 const getSectionScrollTarget = (
@@ -42,7 +38,7 @@ const getSectionScrollTarget = (
   maxScroll: number,
   scrollMargin: number
 ) => {
-  const index = sections.findIndex((section) => section.id === id);
+  const index = sections.findIndex(section => section.id === id);
   const section = sections[index];
   if (!section) {
     return null;
@@ -50,9 +46,7 @@ const getSectionScrollTarget = (
   const boundary = (top: number) => {
     const { base, slope, tailStart } = readingGeometry(viewport, maxScroll);
     const position =
-      top <= tailStart + base
-        ? top - base
-        : (top - base + tailStart * slope) / (1 + slope);
+      top <= tailStart + base ? top - base : (top - base + tailStart * slope) / (1 + slope);
     return Math.max(0, Math.min(position, maxScroll));
   };
   const start = boundary(section.top);
@@ -61,10 +55,7 @@ const getSectionScrollTarget = (
   // Prefer normal anchor alignment; keep short end sections inside their interval.
   return Math.max(
     start + Math.min(1, (end - start) / 2),
-    Math.min(
-      section.top - scrollMargin,
-      next ? end - Math.min(1, (end - start) / 2) : end
-    )
+    Math.min(section.top - scrollMargin, next ? end - Math.min(1, (end - start) / 2) : end)
   );
 };
 

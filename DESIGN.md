@@ -50,7 +50,7 @@ their accessible name (`voomy website`).
 
 Three faces, each with one job (`app/globals.css`):
 
-- Exposure, static instance at `EXPO -10`, weight 400–500: the page title, the Open Graph title
+- Exposure, static instance at `EXPO -10`, weight 400-500: the page title, the Open Graph title
   line, and the LinkedIn cover headings.
 - OpenRunde, 400 and 500: body text and all other headings.
 - JetBrains Mono: the metadata register. Navigation, roles, periods, metadata and action link labels
@@ -198,18 +198,18 @@ are supported, retrying on load failure.
 
 ## Media
 
-Hero: 832 × 464 WebP poster with a muted, looping WebM/MP4 video on top, a hover ASCII proximity
+Hero: 832 x 464 WebP poster with a muted, looping WebM/MP4 video on top, a hover ASCII proximity
 lens (`lib/ascii-media-renderer.ts`, `lib/ascii-media-runtime.ts`, `lib/ascii-media-controller.ts`,
 `registry/default/ui/ascii-media.tsx`, `app/hero-media.tsx`), dark overlay controls in the
 bottom-right corner (`11px` mono `ASCII` toggle and `12px` play/pause icon in `32px` buttons), and a
 dark `ASCII media` registry link in the top-right corner whenever ASCII mode is pinned. Playback
 failure falls back to the poster.
 
-Open Graph image: 1200 × 630, `#0e0e11` background, Exposure 88px title and OpenRunde 34px muted
+Open Graph image: 1200 x 630, `#0e0e11` background, Exposure 88px title and OpenRunde 34px muted
 description, 96px side padding (`app/_og/create-image.tsx`). The editor at `/open-graph-image`
 renders through the same function.
 
-LinkedIn cover image: 1584 × 396, dark diagonal gradient, geometry in pixels so the export does not
+LinkedIn cover image: 1584 x 396, dark diagonal gradient, geometry in pixels so the export does not
 depend on the browser font size. Exports at 1x and 2x.
 
 ## Text surfaces

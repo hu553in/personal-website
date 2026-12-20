@@ -1,9 +1,6 @@
-import { cometProgressDocumentation } from "./comet-progress-documentation";
-import { CometProgressPreview } from "./comet-progress-preview";
-import {
-  RegistryComponentCodeTabs,
-  RegistryDemoSection,
-} from "./documentation-primitives";
+import { cometProgressDocumentation } from './comet-progress-documentation';
+import { CometProgressPreview } from './comet-progress-preview';
+import { RegistryComponentCodeTabs, RegistryDemoSection } from './documentation-primitives';
 
 const CometProgressDemo = () => (
   <RegistryDemoSection

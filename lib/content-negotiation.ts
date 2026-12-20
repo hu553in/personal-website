@@ -9,7 +9,7 @@ type AcceptEntry = Readonly<{
   type: string;
 }>;
 
-type NegotiationDecision = "html" | "markdown" | "not-acceptable" | "rsc";
+type NegotiationDecision = 'html' | 'markdown' | 'not-acceptable' | 'rsc';
 
 const tokenPattern = /^[!#$%&'*+\-.^_`|~0-9a-z]+$/iu;
 const mediaRangePattern =
@@ -30,7 +30,7 @@ const splitUnquoted = (input: string, delimiter: string): string[] | null => {
     }
 
     if (inQuotes) {
-      if (char === "\\") {
+      if (char === '\\') {
         escaped = true;
       } else if (char === '"') {
         inQuotes = false;
@@ -63,18 +63,18 @@ const parseParameterValue = (rawValue: string): string | null => {
     return null;
   }
 
-  let unquoted = "";
+  let unquoted = '';
   let escaped = false;
 
   for (let index = 1; index < rawValue.length - 1; index += 1) {
-    const char = rawValue[index] ?? "";
+    const char = rawValue[index] ?? '';
     if (escaped) {
       unquoted += char;
       escaped = false;
       continue;
     }
 
-    if (char === "\\") {
+    if (char === '\\') {
       escaped = true;
       continue;
     }
@@ -90,12 +90,12 @@ const parseParameterValue = (rawValue: string): string | null => {
 };
 
 const parseMediaRange = (segment: string): AcceptEntry | null => {
-  const parts = splitUnquoted(segment, ";");
+  const parts = splitUnquoted(segment, ';');
   if (!parts) {
     return null;
   }
 
-  const [rawType = "", ...rawParams] = parts;
+  const [rawType = '', ...rawParams] = parts;
   const type = rawType.trim().toLowerCase();
   if (!mediaRangePattern.test(type)) {
     return null;
@@ -111,7 +111,7 @@ const parseMediaRange = (segment: string): AcceptEntry | null => {
       continue;
     }
 
-    const separatorIndex = trimmed.indexOf("=");
+    const separatorIndex = trimmed.indexOf('=');
     if (separatorIndex === -1) {
       return null;
     }
@@ -122,7 +122,7 @@ const parseMediaRange = (segment: string): AcceptEntry | null => {
       return null;
     }
 
-    if (key === "q") {
+    if (key === 'q') {
       if (sawQuality || !qualityValuePattern.test(rawValue)) {
         return null;
       }
@@ -145,14 +145,14 @@ const parseMediaRange = (segment: string): AcceptEntry | null => {
 
 const parseAccept = (header: string | null): readonly AcceptEntry[] => {
   if (header === null) {
-    return [{ params: [], q: 1, type: "*/*" }];
+    return [{ params: [], q: 1, type: '*/*' }];
   }
 
   if (header.trim().length === 0) {
     return [];
   }
 
-  const segments = splitUnquoted(header, ",");
+  const segments = splitUnquoted(header, ',');
   if (!segments) {
     return [];
   }
@@ -170,9 +170,7 @@ const parseAccept = (header: string | null): readonly AcceptEntry[] => {
 
 const matchesUtf8Parameters = (entryParams: readonly MediaParameter[]) =>
   entryParams.every(
-    (param) =>
-      param.key === "charset" &&
-      (param.value === "utf-8" || param.value === "csutf8")
+    param => param.key === 'charset' && (param.value === 'utf-8' || param.value === 'csutf8')
   );
 
 const matchMediaType = (
@@ -181,7 +179,7 @@ const matchMediaType = (
   hasUtf8Charset: boolean
 ): Readonly<{ explicit: boolean; q: number }> => {
   const normalized = candidate.toLowerCase();
-  const mainType = normalized.slice(0, normalized.indexOf("/"));
+  const mainType = normalized.slice(0, normalized.indexOf('/'));
   const typeWildcard = `${mainType}/*`;
 
   let bestSpecificity = 0;
@@ -195,19 +193,18 @@ const matchMediaType = (
       continue;
     }
 
-    let baseSpecificity = 0;
+    let baseSpecificity: number;
     if (entry.type === normalized) {
       baseSpecificity = 3;
     } else if (entry.type === typeWildcard) {
       baseSpecificity = 2;
-    } else if (entry.type === "*/*") {
+    } else if (entry.type === '*/*') {
       baseSpecificity = 1;
     } else {
       continue;
     }
 
-    const specificity =
-      baseSpecificity * 10 + (entry.params.length > 0 ? 1 : 0);
+    const specificity = baseSpecificity * 10 + (entry.params.length > 0 ? 1 : 0);
     if (
       specificity > bestSpecificity ||
       (specificity === bestSpecificity && entry.q > bestQuality)
@@ -228,11 +225,11 @@ const negotiateRepresentation = (
   supportsMarkdown: boolean
 ): NegotiationDecision => {
   const entries = parseAccept(acceptHeader);
-  const html = matchMediaType(entries, "text/html", true);
+  const html = matchMediaType(entries, 'text/html', true);
   const markdown = supportsMarkdown
-    ? matchMediaType(entries, "text/markdown", true)
+    ? matchMediaType(entries, 'text/markdown', true)
     : { explicit: false, q: 0 };
-  const rsc = matchMediaType(entries, "text/x-component", false);
+  const rsc = matchMediaType(entries, 'text/x-component', false);
 
   if (
     rsc.explicit &&
@@ -241,26 +238,26 @@ const negotiateRepresentation = (
     rsc.q >= markdown.q &&
     (rsc.q > html.q || (rsc.q === html.q && !html.explicit))
   ) {
-    return "rsc";
+    return 'rsc';
   }
 
   if (!supportsMarkdown) {
-    return html.q === 0 ? "not-acceptable" : "html";
+    return html.q === 0 ? 'not-acceptable' : 'html';
   }
 
   if (markdown.q === 0 && html.q === 0) {
-    return "not-acceptable";
+    return 'not-acceptable';
   }
 
   if (markdown.q > html.q) {
-    return "markdown";
+    return 'markdown';
   }
 
   if (html.q > markdown.q) {
-    return "html";
+    return 'html';
   }
 
-  return markdown.explicit ? "markdown" : "html";
+  return markdown.explicit ? 'markdown' : 'html';
 };
 
 export { negotiateRepresentation };

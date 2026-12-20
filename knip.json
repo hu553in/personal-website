@@ -7,7 +7,6 @@
     "registry/default/ui/comet-progress.tsx",
     "registry/default/ui/tag-cloud.tsx"
   ],
-  "playwright": true,
-  "ignoreBinaries": ["shfmt"],
-  "ignoreDependencies": ["@commitlint/cli"]
+  "ignoreBinaries": ["actionlint", "shellcheck", "shfmt"],
+  "ignoreDependencies": ["happy-dom"]
 }

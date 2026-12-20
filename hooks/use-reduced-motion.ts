@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore } from 'react';
 
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 const subscribe = (notify: () => void) => {
   const query = window.matchMedia(reducedMotionQuery);
-  query.addEventListener("change", notify);
-  return () => query.removeEventListener("change", notify);
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
 };
 const getSnapshot = () => window.matchMedia(reducedMotionQuery).matches;
 

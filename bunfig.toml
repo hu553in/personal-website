@@ -1,2 +1,75 @@
 [install]
-minimumReleaseAge = 259200
+minimumReleaseAge = "3d"
+
+[fmt]
+arrowParens = "avoid"
+bracketSameLine = false
+bracketSpacing = true
+endOfLine = "lf"
+jsxSingleQuote = true
+printWidth = 100
+proseWrap = "always"
+quoteProps = "as-needed"
+semi = true
+singleQuote = true
+sortImports = true
+sortPackageJson = { sortScripts = true }
+tabWidth = 2
+trailingComma = "es5"
+useTabs = false
+
+[fmt.sortTailwindcss]
+stylesheet = "./app/globals.css"
+
+[lint]
+reportUnusedDisableDirectives = "error"
+typeAware = true
+
+[lint.categories]
+correctness = "error"
+pedantic = "error"
+perf = "error"
+suspicious = "error"
+
+[lint.rules]
+"import/max-dependencies" = "off"
+"import/no-unassigned-import" = ["error", { allow = ["**/*.css"] }]
+"max-lines" = "off"
+"max-lines-per-function" = "off"
+"no-alert" = "error"
+"prefer-const" = "error"
+"react-perf/jsx-no-jsx-as-prop" = "off"
+"react-perf/jsx-no-new-array-as-prop" = "off"
+"react-perf/jsx-no-new-function-as-prop" = "off"
+"react-perf/jsx-no-new-object-as-prop" = "off"
+"react/no-danger" = "error"
+"react/self-closing-comp" = "error"
+"typescript/ban-ts-comment" = [
+  "error",
+  { minimumDescriptionLength = 3, "ts-check" = false, "ts-expect-error" = "allow-with-description" },
+]
+"typescript/consistent-return" = "off"
+"typescript/no-confusing-void-expression" = ["error", { ignoreArrowShorthand = true }]
+"typescript/no-explicit-any" = "error"
+"typescript/prefer-readonly-parameter-types" = "off"
+"typescript/return-await" = ["error", "always"]
+"typescript/strict-boolean-expressions" = ["error", { allowNullableString = true }]
+"unicorn/no-array-callback-reference" = "off"
+"unicorn/no-useless-undefined" = "off"
+
+[[lint.overrides]]
+files = ["**/*.test.{ts,tsx}", "**/*.test-utils.ts", "tests/**/*.ts"]
+
+[lint.overrides.rules]
+"typescript/no-unsafe-assignment" = "off"
+"typescript/no-unsafe-type-assertion" = "off"
+"typescript/strict-void-return" = "off"
+"typescript/unbound-method" = "off"
+
+[test]
+coveragePathIgnorePatterns = ["test.setup.ts", "**/*.test-utils.ts"]
+coverageSkipTestFiles = true
+coverageThreshold = { functions = 0.7, lines = 0.85 }
+environment = "happy-dom"
+pathIgnorePatterns = ["tests/e2e/**"]
+preload = ["./test.setup.ts"]

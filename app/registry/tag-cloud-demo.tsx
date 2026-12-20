@@ -1,11 +1,8 @@
-import { skills } from "@/app/profile-data";
-import { SkillsCloud } from "@/app/skills-cloud";
+import { skills } from '@/app/profile-data';
+import { SkillsCloud } from '@/app/skills-cloud';
 
-import {
-  RegistryComponentCodeTabs,
-  RegistryDemoSection,
-} from "./documentation-primitives";
-import { tagCloudDocumentation } from "./tag-cloud-documentation";
+import { RegistryComponentCodeTabs, RegistryDemoSection } from './documentation-primitives';
+import { tagCloudDocumentation } from './tag-cloud-documentation';
 
 const TagCloudDemo = () => (
   <RegistryDemoSection

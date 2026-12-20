@@ -1,7 +1,8 @@
-/* oxlint-disable max-classes-per-file, promise/prefer-await-to-callbacks -- Browser API mocks implement several constructable, callback-based interfaces. */
+/* oxlint-disable max-classes-per-file -- Browser API mocks implement several constructable interfaces. */
 
-import { act } from "@testing-library/react";
-import { vi } from "vitest";
+import { vi } from 'bun:test';
+
+import { act } from '@testing-library/react';
 
 const createCanvas2DMock = (canvas: HTMLCanvasElement) =>
   ({
@@ -9,38 +10,34 @@ const createCanvas2DMock = (canvas: HTMLCanvasElement) =>
     canvas,
     clearRect: vi.fn(),
     fill: vi.fn(),
-    fillStyle: "",
+    fillStyle: '',
     globalAlpha: 1,
   }) as unknown as CanvasRenderingContext2D;
 
 const mockCanvas2DContext = (
-  createContext: (
-    canvas: HTMLCanvasElement
-  ) => Partial<CanvasRenderingContext2D>
+  createContext: (canvas: HTMLCanvasElement) => Partial<CanvasRenderingContext2D>
 ) => {
-  vi.spyOn(window.HTMLCanvasElement.prototype, "getContext").mockImplementation(
-    function getContext(this: HTMLCanvasElement, contextId: string) {
-      if (contextId !== "2d") {
-        return null;
-      }
-
-      const canvasMock = createCanvas2DMock(this);
-
-      Object.defineProperties(
-        canvasMock,
-        Object.getOwnPropertyDescriptors(createContext(this))
-      );
-
-      return canvasMock;
+  vi.spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockImplementation(function getContext(
+    this: HTMLCanvasElement,
+    contextId: string
+  ) {
+    if (contextId !== '2d') {
+      return null;
     }
-  );
+
+    const canvasMock = createCanvas2DMock(this);
+
+    Object.defineProperties(canvasMock, Object.getOwnPropertyDescriptors(createContext(this)));
+
+    return canvasMock;
+  } as typeof window.HTMLCanvasElement.prototype.getContext);
 };
 
 const mockCanvasWidth = (width: number | (() => number)) => {
-  const getWidth = typeof width === "function" ? width : () => width;
+  const getWidth = typeof width === 'function' ? width : () => width;
   const { getComputedStyle } = globalThis;
 
-  vi.spyOn(globalThis, "getComputedStyle").mockImplementation((element) => {
+  vi.spyOn(globalThis, 'getComputedStyle').mockImplementation(element => {
     const style = getComputedStyle(element);
 
     return element instanceof window.HTMLCanvasElement
@@ -52,7 +49,7 @@ const mockCanvasWidth = (width: number | (() => number)) => {
   });
 
   return vi
-    .spyOn(window.HTMLCanvasElement.prototype, "getBoundingClientRect")
+    .spyOn(window.HTMLCanvasElement.prototype, 'getBoundingClientRect')
     .mockImplementation(() => new window.DOMRect(0, 0, getWidth(), 20));
 };
 
@@ -60,15 +57,13 @@ const mockAnimationFrame = () => {
   const frames = new Map<number, FrameRequestCallback>();
   let nextFrameId = 0;
 
-  vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
-    (callback) => {
-      nextFrameId += 1;
-      frames.set(nextFrameId, callback);
+  vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(callback => {
+    nextFrameId += 1;
+    frames.set(nextFrameId, callback);
 
-      return nextFrameId;
-    }
-  );
-  vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((frameId) => {
+    return nextFrameId;
+  });
+  vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(frameId => {
     frames.delete(frameId);
   });
 
@@ -91,13 +86,13 @@ const mockAnimationFrame = () => {
 const createDrawing = (initialWidth = 200) => {
   let width = initialWidth;
   const cells = new Map<string, number>();
-  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
   mockCanvasWidth(() => width);
   const frame = mockAnimationFrame();
 
-  mockCanvas2DContext((canvas) => {
+  mockCanvas2DContext(canvas => {
     let alpha = 1;
-    let position = "";
+    let position = '';
     let canvasWidth = canvas.width;
     let canvasHeight = canvas.height;
 
@@ -145,7 +140,7 @@ const createDrawing = (initialWidth = 200) => {
     resize(nextWidth: number) {
       width = nextWidth;
       act(() => {
-        window.dispatchEvent(new Event("resize"));
+        window.dispatchEvent(new Event('resize'));
       });
     },
   };
@@ -154,14 +149,12 @@ const createDrawing = (initialWidth = 200) => {
 const mockMediaQueries = () => {
   const listeners = new Map<string, Set<EventListener>>();
   const mediaQueries = new Map<string, MediaQueryList>();
-  const addEventListener = vi.fn(
-    (query: string, listener: EventListenerOrEventListenerObject) => {
-      const queryListeners = listeners.get(query) ?? new Set<EventListener>();
+  const addEventListener = vi.fn((query: string, listener: EventListenerOrEventListenerObject) => {
+    const queryListeners = listeners.get(query) ?? new Set<EventListener>();
 
-      queryListeners.add(listener as EventListener);
-      listeners.set(query, queryListeners);
-    }
-  );
+    queryListeners.add(listener as EventListener);
+    listeners.set(query, queryListeners);
+  });
   const removeEventListener = vi.fn(
     (query: string, listener: EventListenerOrEventListenerObject) => {
       listeners.get(query)?.delete(listener as EventListener);
@@ -169,7 +162,7 @@ const mockMediaQueries = () => {
   );
   let reducedMotion = false;
 
-  vi.spyOn(window, "matchMedia").mockImplementation((query) => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(query => {
     const existingQuery = mediaQueries.get(query);
 
     if (existingQuery) {
@@ -177,22 +170,16 @@ const mockMediaQueries = () => {
     }
 
     const mediaQuery = {
-      addEventListener: (
-        _type: string,
-        listener: EventListenerOrEventListenerObject
-      ) => {
+      addEventListener: (_type: string, listener: EventListenerOrEventListenerObject) => {
         addEventListener(query, listener);
       },
       dispatchEvent: vi.fn(),
       get matches() {
-        return query === "(prefers-reduced-motion: reduce)" && reducedMotion;
+        return query === '(prefers-reduced-motion: reduce)' && reducedMotion;
       },
       media: query,
       onchange: null,
-      removeEventListener: (
-        _type: string,
-        listener: EventListenerOrEventListenerObject
-      ) => {
+      removeEventListener: (_type: string, listener: EventListenerOrEventListenerObject) => {
         removeEventListener(query, listener);
       },
     } as unknown as MediaQueryList;
@@ -207,9 +194,7 @@ const mockMediaQueries = () => {
     setReducedMotion(matches: boolean) {
       reducedMotion = matches;
 
-      for (const listener of listeners.get(
-        "(prefers-reduced-motion: reduce)"
-      ) ?? []) {
+      for (const listener of listeners.get('(prefers-reduced-motion: reduce)') ?? []) {
         listener({ matches } as MediaQueryListEvent);
       }
     },
@@ -230,13 +215,14 @@ const mockIntersectionObserver = () => {
       return;
     }
 
-    return callback(
+    callback(
       [{ isIntersecting, target: element } as IntersectionObserverEntry],
       {} as IntersectionObserver
     );
   });
 
-  vi.spyOn(globalThis, "IntersectionObserver").mockImplementation(
+  vi.stubGlobal(
+    'IntersectionObserver',
     class implements IntersectionObserver {
       constructor(nextCallback: IntersectionObserverCallback) {
         callback = nextCallback;
@@ -245,8 +231,8 @@ const mockIntersectionObserver = () => {
       disconnect = disconnect;
       observe = observe;
       root = null;
-      rootMargin = "0px";
-      scrollMargin = "0px";
+      rootMargin = '0px';
+      scrollMargin = '0px';
       takeRecords = takeRecords;
       thresholds = [0];
       unobserve = unobserve;
@@ -263,7 +249,7 @@ const mockIntersectionObserver = () => {
         return;
       }
 
-      return callback(
+      callback(
         [
           {
             isIntersecting,
@@ -281,7 +267,8 @@ const mockResizeObserver = () => {
   const disconnect = vi.fn();
   const observe = vi.fn();
 
-  vi.spyOn(globalThis, "ResizeObserver").mockImplementation(
+  vi.stubGlobal(
+    'ResizeObserver',
     class implements ResizeObserver {
       constructor(callback: ResizeObserverCallback) {
         notifyResize = () => {

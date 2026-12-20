@@ -53,8 +53,7 @@ const layoutTagCloud = (
   groups: readonly TagCloudGroup[],
   { compact, gap, sizes, width }: TagCloudMetrics
 ): readonly TagCloudRow[] => {
-  const safeWidth =
-    Number.isFinite(width) && width > 0 ? width : desktopMetrics.width;
+  const safeWidth = Number.isFinite(width) && width > 0 ? width : desktopMetrics.width;
   const safeGap = Number.isFinite(gap) && gap >= 0 ? gap : desktopMetrics.gap;
 
   const queue: LaidOutTag[] = groups.flatMap(({ items, label }, groupIndex) =>
@@ -71,7 +70,7 @@ const layoutTagCloud = (
       };
     })
   );
-  // oxlint-disable-next-line unicorn/no-array-sort -- Standalone registry consumers may target ES2022 without Array.prototype.toSorted.
+  // Standalone registry consumers may target ES2022 without Array.prototype.toSorted.
   queue.sort((a, b) => b.weight - a.weight || b.span - a.span);
 
   if (queue.length === 0) {
@@ -81,13 +80,10 @@ const layoutTagCloud = (
   const extent = (items: readonly LaidOutTag[]) =>
     items.reduce((total, item) => total + item.span, 0);
   const limit = Math.max(1, safeWidth + safeGap - 2);
-  const strongest = queue.filter((tag) => tag.weight === 4);
+  const strongest = queue.filter(tag => tag.weight === 4);
   const reserveCore = strongest.length > 1 && extent(strongest) <= limit;
   const minRows = reserveCore && strongest.length < queue.length ? 2 : 1;
-  const count = Math.min(
-    queue.length,
-    Math.max(minRows, Math.round(extent(queue) / limit / 0.7))
-  );
+  const count = Math.min(queue.length, Math.max(minRows, Math.round(extent(queue) / limit / 0.7)));
   const rows = Array.from({ length: count }, (_, index) => ({
     items: [] as LaidOutTag[],
     used: 0,
@@ -122,8 +118,8 @@ const layoutTagCloud = (
   }
 
   return rows
-    .filter((row) => row.items.length > 0)
-    .map((row) => {
+    .filter(row => row.items.length > 0)
+    .map(row => {
       const items = row.items.slice(0, 1);
       let balance = 0;
       for (const tag of row.items.slice(1)) {
@@ -136,9 +132,7 @@ const layoutTagCloud = (
         }
       }
       const wide =
-        row === core &&
-        !compact &&
-        row.used + (items.length - 1) * (wideCoreGap - safeGap) < limit;
+        row === core && !compact && row.used + (items.length - 1) * (wideCoreGap - safeGap) < limit;
       return { items, wide };
     });
 };

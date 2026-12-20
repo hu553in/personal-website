@@ -1,35 +1,28 @@
-import { buttonClassName } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { buttonClassName } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 const linkClassNames = {
   inline:
-    "underline underline-offset-4 decoration-muted-foreground hover:text-foreground hover:decoration-foreground",
-  quiet: "hover:text-foreground",
+    'underline underline-offset-4 decoration-muted-foreground hover:text-foreground hover:decoration-foreground',
+  quiet: 'hover:text-foreground',
 } as const;
 
-type LinkProps = React.ComponentProps<"a"> & {
+type LinkProps = React.ComponentProps<'a'> & {
   variant?: keyof typeof linkClassNames;
 };
 
-const Link = ({
-  children,
-  className,
-  href,
-  target,
-  variant = "inline",
-  ...props
-}: LinkProps) => {
-  const isExternal = href?.startsWith("http");
-  const opensInNewTab = isExternal || target === "_blank";
+const Link = ({ children, className, href, target, variant = 'inline', ...props }: LinkProps) => {
+  const isExternal = href?.startsWith('http') ?? false;
+  const opensInNewTab = isExternal || target === '_blank';
 
   return (
     <a
       {...props}
       className={cn(buttonClassName, linkClassNames[variant], className)}
       href={href}
-      data-cuelume-tap=""
-      rel={opensInNewTab ? "noreferrer" : undefined}
-      target={opensInNewTab ? "_blank" : target}
+      data-cuelume-tap=''
+      rel={opensInNewTab ? 'noreferrer' : undefined}
+      target={opensInNewTab ? '_blank' : target}
     >
       {children}
     </a>

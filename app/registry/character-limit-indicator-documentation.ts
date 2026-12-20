@@ -1,30 +1,29 @@
-import { site } from "../site-data";
-import type { DocumentationParagraph } from "./documentation-primitives";
+import { site } from '../site-data';
+import type { DocumentationParagraph } from './documentation-primitives';
 
 const theming = {
-  active: "--character-limit-active",
-  limit: "--character-limit-limit",
-  track: "--character-limit-track",
+  active: '--character-limit-active',
+  limit: '--character-limit-limit',
+  track: '--character-limit-track',
 } as const;
 
 const characterLimitIndicatorDocumentation = {
   description:
-    "A compact circular character-limit ring that hides when empty, turns destructive at capacity, and reveals the exact count on hover, tap, or keyboard activation.",
+    'A compact circular character-limit ring that hides when empty, turns destructive at capacity, and reveals the exact count on hover, tap, or keyboard activation.',
   details: [
-    "Still interactive inside a disabled fieldset. Customize its colors with ",
+    'Still interactive inside a disabled fieldset. Customize its colors with ',
     { code: theming.track },
-    ", ",
+    ', ',
     { code: theming.active },
-    ", and ",
+    ', and ',
     { code: theming.limit },
-    ".",
+    '.',
   ] satisfies DocumentationParagraph,
-  id: "character-limit-indicator",
-  installCommand:
-    "npx shadcn@latest add https://hu553in.dev/r/character-limit-indicator.json",
+  id: 'character-limit-indicator',
+  installCommand: 'npx shadcn@latest add https://hu553in.dev/r/character-limit-indicator.json',
   sourceHref: `${site.repository}/blob/main/registry/default/ui/character-limit-indicator.tsx`,
   theming,
-  title: "Character limit indicator",
+  title: 'Character limit indicator',
   usage: `'use client';
 
 import { useState } from 'react';

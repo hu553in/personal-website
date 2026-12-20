@@ -8,12 +8,12 @@ const glyphAspect = 0.56;
 
 const densityBands = [
   ".,'`",
-  ":;-~",
-  "+*=^/\\",
-  "17ilrcsvxz",
-  "234569aknuy?",
-  "08bdeghpq%&",
-  "ABDEGHKMNQRWX#@$",
+  ':;-~',
+  '+*=^/\\',
+  '17ilrcsvxz',
+  '234569aknuy?',
+  '08bdeghpq%&',
+  'ABDEGHKMNQRWX#@$',
 ] as const;
 const darkThreshold = 0.045;
 const minAlphaThreshold = 16;
@@ -30,8 +30,8 @@ const noBoxBrightGlyphBoost = 1.5;
 const noBoxBrightGlyphLift = 80;
 const darkGlyphBoost = 1.18;
 const darkGlyphLift = 36;
-const defaultAsciiBackground = "#060608";
-const defaultFontFamily = "ui-monospace, monospace";
+const defaultAsciiBackground = '#060608';
+const defaultFontFamily = 'ui-monospace, monospace';
 const opacitySteps = 20;
 const glyphHeatPower = 0.75;
 const backdropHeatPower = 2.4;
@@ -62,10 +62,10 @@ type LensPoint = Readonly<{
 }>;
 
 type AsciiSource = HTMLImageElement | HTMLVideoElement;
-type AsciiVisualState = "full" | "hidden" | "lens";
-type AsciiMode = "adaptive" | "no-box";
-type AsciiFullBackground = "dark" | "same";
-type AsciiRenderPhase = "full" | "lens" | "wave";
+type AsciiVisualState = 'full' | 'hidden' | 'lens';
+type AsciiMode = 'adaptive' | 'no-box';
+type AsciiFullBackground = 'dark' | 'same';
+type AsciiRenderPhase = 'full' | 'lens' | 'wave';
 
 type AsciiRenderOptions = Readonly<{
   backgroundColor?: string;
@@ -75,7 +75,7 @@ type AsciiRenderOptions = Readonly<{
   phase?: AsciiRenderPhase;
 }>;
 
-type ResolvedRenderStyle = "adaptive" | "dark" | "no-box";
+type ResolvedRenderStyle = 'adaptive' | 'dark' | 'no-box';
 
 interface AsciiField {
   cols: number;
@@ -86,10 +86,7 @@ interface AsciiField {
 }
 
 const hasValidDimensions = (cssWidth: number, cssHeight: number) =>
-  Number.isFinite(cssWidth) &&
-  Number.isFinite(cssHeight) &&
-  cssWidth > 0 &&
-  cssHeight > 0;
+  Number.isFinite(cssWidth) && Number.isFinite(cssHeight) && cssWidth > 0 && cssHeight > 0;
 
 const getAsciiGrid = (cssWidth: number, cssHeight?: number): AsciiGrid => {
   const safeWidth = Number.isFinite(cssWidth) && cssWidth > 0 ? cssWidth : 592;
@@ -97,37 +94,21 @@ const getAsciiGrid = (cssWidth: number, cssHeight?: number): AsciiGrid => {
     cssHeight !== undefined && Number.isFinite(cssHeight) && cssHeight > 0
       ? cssHeight / safeWidth
       : defaultAspect;
-  let cols = Math.min(
-    maxCols,
-    Math.max(minCols, Math.round(safeWidth / targetCellWidth))
-  );
+  let cols = Math.min(maxCols, Math.max(minCols, Math.round(safeWidth / targetCellWidth)));
   let rows = Math.max(minRows, Math.round(cols * aspect * glyphAspect));
   if (cols * rows > maxCells) {
     const scale = Math.sqrt(maxCells / (cols * rows));
     cols = Math.max(1, Math.floor(cols * scale));
-    rows = Math.max(
-      1,
-      Math.min(Math.floor(maxCells / cols), Math.floor(rows * scale))
-    );
+    rows = Math.max(1, Math.min(Math.floor(maxCells / cols), Math.floor(rows * scale)));
   }
   return { cols, rows };
 };
 
 const getBrushRadius = (cssWidth: number) =>
-  Math.min(
-    maxBrushRadius,
-    Math.max(minBrushRadius, cssWidth * brushWidthRatio)
-  );
+  Math.min(maxBrushRadius, Math.max(minBrushRadius, cssWidth * brushWidthRatio));
 
-const getCoverRadius = (
-  origin: LensPoint,
-  cssWidth: number,
-  cssHeight: number
-) =>
-  Math.hypot(
-    Math.max(origin.x, cssWidth - origin.x),
-    Math.max(origin.y, cssHeight - origin.y)
-  ) +
+const getCoverRadius = (origin: LensPoint, cssWidth: number, cssHeight: number) =>
+  Math.hypot(Math.max(origin.x, cssWidth - origin.x), Math.max(origin.y, cssHeight - origin.y)) +
   waveJaggedness * 1.5;
 
 // Deterministic spatial hash in [0, 1) for irregular whole-cell edges and decay.
@@ -175,15 +156,9 @@ const stampBrushPoint = (
   const cellHeight = cssHeight / field.rows;
 
   const minCol = Math.max(0, Math.floor((point.x - radiusX) / cellWidth));
-  const maxCol = Math.min(
-    field.cols - 1,
-    Math.ceil((point.x + radiusX) / cellWidth)
-  );
+  const maxCol = Math.min(field.cols - 1, Math.ceil((point.x + radiusX) / cellWidth));
   const minRow = Math.max(0, Math.floor((point.y - radiusY) / cellHeight));
-  const maxRow = Math.min(
-    field.rows - 1,
-    Math.ceil((point.y + radiusY) / cellHeight)
-  );
+  const maxRow = Math.min(field.rows - 1, Math.ceil((point.y + radiusY) / cellHeight));
 
   for (let row = minRow; row <= maxRow; row += 1) {
     const centerY = (row + 0.5) * cellHeight;
@@ -209,13 +184,7 @@ const stampBrushPoint = (
       const strength =
         distance <= brushCoreRatio
           ? 1
-          : Math.min(
-              1,
-              Math.max(
-                brushRimMinStrength,
-                (edge - distance) / brushRimSoftness
-              )
-            );
+          : Math.min(1, Math.max(brushRimMinStrength, (edge - distance) / brushRimSoftness));
 
       if (strength > (field.heat[index] ?? 0)) {
         field.heat[index] = strength;
@@ -337,13 +306,8 @@ const applyRevealWave = (
       const centerX = (col + 0.5) * cellWidth;
       const index = row * field.cols + col;
       const jitter = field.noise[index] ?? 0;
-      const distance =
-        Math.hypot(centerX - origin.x, centerY - origin.y) +
-        jitter * waveJaggedness;
-      const progress = Math.min(
-        1,
-        Math.max(0, (waveRadius - distance) / (waveJaggedness * 0.45))
-      );
+      const distance = Math.hypot(centerX - origin.x, centerY - origin.y) + jitter * waveJaggedness;
+      const progress = Math.min(1, Math.max(0, (waveRadius - distance) / (waveJaggedness * 0.45)));
 
       if (expanding) {
         const next = Math.max(field.heat[index] ?? 0, progress);
@@ -369,19 +333,15 @@ const applyRevealWave = (
   };
 };
 
-const getWaveSpeed = (coverRadius: number) =>
-  Math.max(1, coverRadius / waveDurationSeconds);
+const getWaveSpeed = (coverRadius: number) => Math.max(1, coverRadius / waveDurationSeconds);
 
 const pickAsciiGlyph = (value: number, col: number, row: number) => {
   const clamped = Math.min(1, Math.max(0, value));
-  const bandIndex = Math.min(
-    densityBands.length - 1,
-    Math.floor(clamped * densityBands.length)
-  );
-  const pool = densityBands[bandIndex] ?? ".";
+  const bandIndex = Math.min(densityBands.length - 1, Math.floor(clamped * densityBands.length));
+  const pool = densityBands[bandIndex] ?? '.';
   const microLevel = Math.floor(clamped * 28);
   const hash = Math.abs(col * 73 + row * 151 + microLevel * 31);
-  return pool[hash % pool.length] ?? ".";
+  return pool[hash % pool.length] ?? '.';
 };
 
 const quantizeChannel = (channel: number) =>
@@ -397,8 +357,8 @@ const resolveRenderStyle = (
   fullBackground: AsciiFullBackground,
   phase: AsciiRenderPhase
 ): ResolvedRenderStyle => {
-  if (fullBackground === "dark" && phase !== "lens") {
-    return "dark";
+  if (fullBackground === 'dark' && phase !== 'lens') {
+    return 'dark';
   }
   return mode;
 };
@@ -423,24 +383,18 @@ const pickGlyphStyle = (
   cellOpacity: number,
   style: ResolvedRenderStyle
 ) => {
-  if (style === "dark") {
-    const alpha = quantizeAlpha(
-      Math.min(1, (0.2 + value * 0.88) * cellOpacity)
-    );
+  if (style === 'dark') {
+    const alpha = quantizeAlpha(Math.min(1, (0.2 + value * 0.88) * cellOpacity));
     if (alpha <= 0) {
       return null;
     }
     return `rgba(${quantizeChannel(red * darkGlyphBoost + darkGlyphLift)},${quantizeChannel(green * darkGlyphBoost + darkGlyphLift)},${quantizeChannel(blue * darkGlyphBoost + darkGlyphLift)},${alpha.toFixed(2)})`;
   }
 
-  if (style === "no-box") {
+  if (style === 'no-box') {
     if (luminance >= noBoxBrightPolarityThreshold) {
       const alpha = quantizeAlpha(
-        Math.min(
-          0.9,
-          (0.72 + (luminance - noBoxBrightPolarityThreshold) * 0.45) *
-            cellOpacity
-        )
+        Math.min(0.9, (0.72 + (luminance - noBoxBrightPolarityThreshold) * 0.45) * cellOpacity)
       );
       if (alpha <= 0) {
         return null;
@@ -448,9 +402,7 @@ const pickGlyphStyle = (
       return `rgba(${quantizeChannel(red * noBoxDarkInkScale)},${quantizeChannel(green * noBoxDarkInkScale)},${quantizeChannel(blue * noBoxDarkInkScale)},${alpha.toFixed(2)})`;
     }
 
-    const alpha = quantizeAlpha(
-      Math.min(1, (0.42 + value * 0.7) * cellOpacity)
-    );
+    const alpha = quantizeAlpha(Math.min(1, (0.42 + value * 0.7) * cellOpacity));
     if (alpha <= 0) {
       return null;
     }
@@ -459,8 +411,7 @@ const pickGlyphStyle = (
 
   if (luminance >= brightPolarityThreshold) {
     const alpha = quantizeAlpha(
-      Math.min(0.92, 0.78 + (luminance - brightPolarityThreshold) * 0.35) *
-        cellOpacity
+      Math.min(0.92, 0.78 + (luminance - brightPolarityThreshold) * 0.35) * cellOpacity
     );
     if (alpha <= 0) {
       return null;
@@ -479,10 +430,7 @@ const getBackdropAlpha = (cellHeat: number, fullFrame: boolean) =>
   fullFrame
     ? 1
     : quantizeAlpha(
-        Math.min(
-          maxTrailBackdropOpacity,
-          cellHeat ** backdropHeatPower * maxTrailBackdropOpacity
-        )
+        Math.min(maxTrailBackdropOpacity, cellHeat ** backdropHeatPower * maxTrailBackdropOpacity)
       );
 
 const getGlyphOpacity = (cellHeat: number, fullFrame: boolean) =>
@@ -528,9 +476,7 @@ const drawAdaptiveBackdrops = (
         continue;
       }
 
-      setFillStyle(
-        pickCellBackdropStyle(red, green, blue, luminance, backdropAlpha)
-      );
+      setFillStyle(pickCellBackdropStyle(red, green, blue, luminance, backdropAlpha));
       const cellLeft = Math.round(col * cellWidth);
       const cellRectWidth = Math.round((col + 1) * cellWidth) - cellLeft;
       context.fillRect(cellLeft, cellTop, cellRectWidth, cellRectHeight);
@@ -618,25 +564,13 @@ const drawAsciiGlyphs = (
 
       const cellOpacity = getGlyphOpacity(cellHeat, fullFrame);
       const value = Math.min(1, luminance) ** luminanceGamma;
-      const glyphStyle = pickGlyphStyle(
-        red,
-        green,
-        blue,
-        luminance,
-        value,
-        cellOpacity,
-        style
-      );
+      const glyphStyle = pickGlyphStyle(red, green, blue, luminance, value, cellOpacity, style);
       if (!glyphStyle) {
         continue;
       }
 
       setFillStyle(glyphStyle);
-      context.fillText(
-        pickAsciiGlyph(value, col, row),
-        (col + 0.5) * cellWidth,
-        drawY
-      );
+      context.fillText(pickAsciiGlyph(value, col, row), (col + 0.5) * cellWidth, drawY);
     }
   }
 };
@@ -657,25 +591,31 @@ const drawAsciiPixels = (
   const cellHeight = cssHeight / grid.rows;
   const fontSize = Math.max(7.5, Math.min(cellHeight * 0.92, cellWidth * 1.48));
   const fullFrame = !heat;
-  const mode = options?.mode ?? "adaptive";
-  const fullBackground = options?.fullBackground ?? "same";
-  const phase = options?.phase ?? (fullFrame ? "full" : "lens");
+  const mode = options?.mode ?? 'adaptive';
+  const fullBackground = options?.fullBackground ?? 'same';
+  const phase = options?.phase ?? (fullFrame ? 'full' : 'lens');
   const style = resolveRenderStyle(mode, fullBackground, phase);
-  const backgroundColor = options?.backgroundColor || defaultAsciiBackground;
-  const fontFamily = options?.fontFamily || defaultFontFamily;
+  const backgroundColor =
+    options?.backgroundColor !== undefined && options.backgroundColor.length > 0
+      ? options.backgroundColor
+      : defaultAsciiBackground;
+  const fontFamily =
+    options?.fontFamily !== undefined && options.fontFamily.length > 0
+      ? options.fontFamily
+      : defaultFontFamily;
 
   context.clearRect(0, 0, cssWidth, cssHeight);
-  const paintSolidBackground = fullFrame && style !== "no-box";
+  const paintSolidBackground = fullFrame && style !== 'no-box';
   if (paintSolidBackground) {
     context.fillStyle = backgroundColor;
     context.fillRect(0, 0, cssWidth, cssHeight);
   }
 
   context.font = `500 ${fontSize.toFixed(1)}px ${fontFamily}`;
-  context.textAlign = "center";
-  context.textBaseline = "middle";
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
 
-  let lastStyle = paintSolidBackground ? backgroundColor : "";
+  let lastStyle = paintSolidBackground ? backgroundColor : '';
   const setFillStyle = (nextStyle: string) => {
     if (nextStyle !== lastStyle) {
       context.fillStyle = nextStyle;
@@ -684,7 +624,7 @@ const drawAsciiPixels = (
   };
 
   // Batch backdrops before glyphs so consecutive cells share fillStyle states.
-  if (style === "adaptive") {
+  if (style === 'adaptive') {
     drawAdaptiveBackdrops(
       context,
       pixels,
@@ -695,7 +635,7 @@ const drawAsciiPixels = (
       setFillStyle,
       heat
     );
-  } else if (style === "dark" && !fullFrame && heat) {
+  } else if (style === 'dark' && heat !== undefined) {
     drawDarkWaveBackdrops(
       context,
       grid,
@@ -721,7 +661,7 @@ const drawAsciiPixels = (
 };
 
 const isSourceReady = (source: AsciiSource) => {
-  if ("readyState" in source) {
+  if ('readyState' in source) {
     return !source.error && source.readyState >= 2 && source.videoWidth > 0;
   }
 
@@ -729,16 +669,16 @@ const isSourceReady = (source: AsciiSource) => {
 };
 
 type AsciiSampleResult =
-  | Readonly<{ kind: "blocked" }>
-  | Readonly<{ kind: "not-ready" }>
-  | Readonly<{ kind: "ok"; pixels: Uint8ClampedArray }>;
+  | Readonly<{ kind: 'blocked' }>
+  | Readonly<{ kind: 'not-ready' }>
+  | Readonly<{ kind: 'ok'; pixels: Uint8ClampedArray }>;
 
 const supportsAsciiCanvas = () => {
   try {
-    const probe = document.createElement("canvas");
+    const probe = document.createElement('canvas');
     probe.width = 1;
     probe.height = 1;
-    const context = probe.getContext("2d", { willReadFrequently: true });
+    const context = probe.getContext('2d', { willReadFrequently: true });
     if (!context) {
       return false;
     }
@@ -754,14 +694,14 @@ const sampleAsciiSource = (
   grid: AsciiGrid
 ): AsciiSampleResult => {
   if (!isSourceReady(source)) {
-    return { kind: "not-ready" };
+    return { kind: 'not-ready' };
   }
 
-  const sampleContext = sampleCanvas.getContext("2d", {
+  const sampleContext = sampleCanvas.getContext('2d', {
     willReadFrequently: true,
   });
   if (!sampleContext) {
-    return { kind: "blocked" };
+    return { kind: 'blocked' };
   }
 
   if (sampleCanvas.width !== grid.cols || sampleCanvas.height !== grid.rows) {
@@ -773,16 +713,16 @@ const sampleAsciiSource = (
     sampleContext.clearRect(0, 0, grid.cols, grid.rows);
     sampleContext.drawImage(source, 0, 0, grid.cols, grid.rows);
   } catch {
-    return { kind: "not-ready" };
+    return { kind: 'not-ready' };
   }
 
   try {
     return {
-      kind: "ok",
+      kind: 'ok',
       pixels: sampleContext.getImageData(0, 0, grid.cols, grid.rows).data,
     };
   } catch {
-    return { kind: "blocked" };
+    return { kind: 'blocked' };
   }
 };
 
@@ -800,7 +740,7 @@ const renderAsciiFrame = (
     return false;
   }
 
-  const displayContext = displayCanvas.getContext("2d");
+  const displayContext = displayCanvas.getContext('2d');
   if (!displayContext) {
     return false;
   }
@@ -812,24 +752,12 @@ const renderAsciiFrame = (
   const pixelWidth = Math.max(1, Math.round(cssWidth * dpr));
   const pixelHeight = Math.max(1, Math.round(cssHeight * dpr));
 
-  if (
-    displayCanvas.width !== pixelWidth ||
-    displayCanvas.height !== pixelHeight
-  ) {
+  if (displayCanvas.width !== pixelWidth || displayCanvas.height !== pixelHeight) {
     displayCanvas.width = pixelWidth;
     displayCanvas.height = pixelHeight;
   }
 
-  drawAsciiPixels(
-    displayContext,
-    pixels,
-    grid,
-    cssWidth,
-    cssHeight,
-    dpr,
-    heat,
-    options
-  );
+  drawAsciiPixels(displayContext, pixels, grid, cssWidth, cssHeight, dpr, heat, options);
   return true;
 };
 

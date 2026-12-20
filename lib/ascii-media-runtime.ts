@@ -4,13 +4,13 @@ import type {
   AsciiMode,
   AsciiVisualState,
   LensPoint,
-} from "./ascii-media-renderer";
+} from './ascii-media-renderer';
 import {
   applyRevealWave,
   defaultAsciiBackground,
   defaultFontFamily,
   getWaveSpeed,
-} from "./ascii-media-renderer";
+} from './ascii-media-renderer';
 
 interface RevealWave {
   expanding: boolean;
@@ -47,11 +47,7 @@ const stepRevealWave = ({
   const direction = activeWave.expanding ? 1 : -1;
   activeWave.radius = Math.min(
     activeWave.maxRadius,
-    Math.max(
-      0,
-      activeWave.radius +
-        direction * getWaveSpeed(activeWave.maxRadius) * elapsed
-    )
+    Math.max(0, activeWave.radius + direction * getWaveSpeed(activeWave.maxRadius) * elapsed)
   );
   const { allFull, anyVisible } = applyRevealWave(
     activeField,
@@ -62,26 +58,23 @@ const stepRevealWave = ({
     size.height
   );
 
-  if (
-    activeWave.expanding &&
-    (allFull || activeWave.radius >= activeWave.maxRadius)
-  ) {
+  if (activeWave.expanding && (allFull || activeWave.radius >= activeWave.maxRadius)) {
     activeField.heat.fill(1);
-    return { finished: true, keepAnimating: false, nextState: "full" };
+    return { finished: true, keepAnimating: false, nextState: 'full' };
   }
 
   if (!activeWave.expanding && (!anyVisible || activeWave.radius <= 0)) {
     if (stampActiveHover(activeField)) {
-      return { finished: true, keepAnimating: true, nextState: "lens" };
+      return { finished: true, keepAnimating: true, nextState: 'lens' };
     }
     activeField.heat.fill(0);
-    return { finished: true, keepAnimating: false, nextState: "hidden" };
+    return { finished: true, keepAnimating: false, nextState: 'hidden' };
   }
 
   if (!activeWave.expanding) {
     stampActiveHover(activeField);
   }
-  return { finished: false, keepAnimating: true, nextState: "lens" };
+  return { finished: false, keepAnimating: true, nextState: 'lens' };
 };
 
 type VideoFrameHost = HTMLVideoElement & {
@@ -98,23 +91,16 @@ const fallbackVideoFrameIntervalMs = 32;
 const maxPendingStrokePoints = 64;
 const sizeChangeEpsilon = 0.5;
 
-const readContainerStyles = (
-  container: HTMLDivElement,
-  canvas: HTMLCanvasElement
-) => ({
+const readContainerStyles = (container: HTMLDivElement, canvas: HTMLCanvasElement) => ({
   backgroundColor: getComputedStyle(canvas).color || defaultAsciiBackground,
   fontFamily: getComputedStyle(container).fontFamily || defaultFontFamily,
 });
 
-const isPosterBroken = (
-  poster: HTMLImageElement | null,
-  posterFailed: boolean
-) => posterFailed || Boolean(poster?.complete && poster.naturalWidth === 0);
+const isPosterBroken = (poster: HTMLImageElement | null, posterFailed: boolean) =>
+  posterFailed || (poster?.complete === true && poster.naturalWidth === 0);
 
-const isInsideControls = (
-  controls: HTMLDivElement | null,
-  target: EventTarget | null
-) => target instanceof Node && Boolean(controls?.contains(target));
+const isInsideControls = (controls: HTMLDivElement | null, target: EventTarget | null) =>
+  target instanceof Node && Boolean(controls?.contains(target));
 
 const resolveToggleOrigin = (
   rect: DOMRect,
@@ -139,8 +125,7 @@ const enqueuePendingPoint = (
   lastStampedPoint: LensPoint | null,
   point: LensPoint
 ): Readonly<{ queued: boolean; resetLastStamped: boolean }> => {
-  const previous =
-    pendingPoints.length > 0 ? pendingPoints.at(-1) : lastStampedPoint;
+  const previous = pendingPoints.length > 0 ? pendingPoints.at(-1) : lastStampedPoint;
   if (
     previous &&
     Math.abs(point.x - previous.x) <= sizeChangeEpsilon &&
@@ -207,7 +192,7 @@ const createVideoFrameScheduler = ({
       return;
     }
 
-    if (typeof video.requestVideoFrameCallback === "function") {
+    if (typeof video.requestVideoFrameCallback === 'function') {
       if (videoFrameHandle !== null && videoFrameTarget === video) {
         return;
       }
@@ -249,7 +234,7 @@ const createVideoFrameScheduler = ({
       const video = getVideo();
       return Boolean(
         video &&
-        typeof video.requestVideoFrameCallback !== "function" &&
+        typeof video.requestVideoFrameCallback !== 'function' &&
         now - lastSampleAt >= fallbackVideoFrameIntervalMs
       );
     },
@@ -287,13 +272,12 @@ const observeAsciiMediaEnvironment = ({
   onVisibilityChange: () => void;
   poster: HTMLImageElement | null;
 }>) => {
-  const resizeObserver =
-    typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
+  const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
   resizeObserver?.observe(container);
 
   const intersectionObserver =
-    typeof IntersectionObserver === "function"
-      ? new IntersectionObserver((entries) => {
+    typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(entries => {
           const entry = entries.at(-1);
           if (entry) {
             onIntersectionChange(entry.isIntersecting);
@@ -303,9 +287,7 @@ const observeAsciiMediaEnvironment = ({
   intersectionObserver?.observe(container);
 
   const styleObserver =
-    typeof MutationObserver === "function"
-      ? new MutationObserver(onStyleChange)
-      : null;
+    typeof MutationObserver === 'function' ? new MutationObserver(onStyleChange) : null;
   if (styleObserver) {
     for (
       let ancestor: HTMLElement | null = container;
@@ -313,20 +295,20 @@ const observeAsciiMediaEnvironment = ({
       ancestor = ancestor.parentElement
     ) {
       styleObserver.observe(ancestor, {
-        attributeFilter: ["class", "data-color-scheme", "data-theme", "style"],
+        attributeFilter: ['class', 'data-color-scheme', 'data-theme', 'style'],
         attributes: true,
       });
     }
   }
 
   const colorScheme =
-    typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-color-scheme: dark)")
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
       : null;
-  colorScheme?.addEventListener("change", onStyleChange);
+  colorScheme?.addEventListener('change', onStyleChange);
 
-  poster?.addEventListener("load", onPosterLoad);
-  poster?.addEventListener("error", onPosterError);
+  poster?.addEventListener('load', onPosterLoad);
+  poster?.addEventListener('error', onPosterError);
 
   const watchFonts = async () => {
     await document.fonts?.ready;
@@ -334,22 +316,22 @@ const observeAsciiMediaEnvironment = ({
   };
   void watchFonts();
 
-  window.addEventListener("blur", onBlur);
-  window.addEventListener("resize", onResize);
-  window.addEventListener("scroll", onScroll, { capture: true, passive: true });
-  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener('blur', onBlur);
+  window.addEventListener('resize', onResize);
+  window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   return () => {
-    poster?.removeEventListener("load", onPosterLoad);
-    poster?.removeEventListener("error", onPosterError);
+    poster?.removeEventListener('load', onPosterLoad);
+    poster?.removeEventListener('error', onPosterError);
     resizeObserver?.disconnect();
     intersectionObserver?.disconnect();
     styleObserver?.disconnect();
-    colorScheme?.removeEventListener("change", onStyleChange);
-    window.removeEventListener("blur", onBlur);
-    window.removeEventListener("resize", onResize);
-    window.removeEventListener("scroll", onScroll, true);
-    document.removeEventListener("visibilitychange", onVisibilityChange);
+    colorScheme?.removeEventListener('change', onStyleChange);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('scroll', onScroll, true);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
   };
 };
 
@@ -364,4 +346,4 @@ export {
   sizeChangeEpsilon,
   stepRevealWave,
 };
-export type { AsciiMediaState, RevealWave, Size, VideoFrameHost };
+export type { AsciiMediaState, RevealWave, Size };

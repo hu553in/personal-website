@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
 
 type SocialImage = Readonly<{
   alt: string;
@@ -17,16 +17,16 @@ const createSocialMetadata = ({
   image: SocialImage;
   title: string;
   url: string;
-}>): Pick<Metadata, "openGraph" | "twitter"> => ({
+}>): Pick<Metadata, 'openGraph' | 'twitter'> => ({
   openGraph: {
     description,
     images: [image],
     title,
-    type: "website",
+    type: 'website',
     url,
   },
   twitter: {
-    card: "summary_large_image",
+    card: 'summary_large_image',
     description,
     images: [image],
     title,

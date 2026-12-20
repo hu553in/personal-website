@@ -1,21 +1,22 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
-import { StrictMode } from "react";
-import { afterEach, beforeEach, describe, expect, vi, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 
 import {
   createDrawing,
   mockIntersectionObserver,
   mockMediaQueries,
-} from "@/registry/default/ui/comet-progress.test-utils";
+} from '@/registry/default/ui/comet-progress.test-utils';
 
-import { CometProgressPreview } from "./comet-progress-preview";
+import { CometProgressPreview } from './comet-progress-preview';
 
 let mediaQueries: ReturnType<typeof mockMediaQueries>;
 
 describe(CometProgressPreview, () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    vi.spyOn(performance, "now").mockReturnValue(0);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    vi.spyOn(performance, 'now').mockReturnValue(0);
     mediaQueries = mockMediaQueries();
     mockIntersectionObserver();
   });
@@ -24,15 +25,16 @@ describe(CometProgressPreview, () => {
     cleanup();
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
-  it("paints intermediate progress, completes and starts another cycle", () => {
+  it('paints intermediate progress, completes and starts another cycle', () => {
     const drawing = createDrawing(400);
     render(<CometProgressPreview />);
-    const progress = screen.getByRole("progressbar", {
-      name: "Comet progress demo",
+    const progress = screen.getByRole('progressbar', {
+      name: 'Comet progress demo',
     });
-    expect(progress.getAttribute("aria-valuenow")).toBe("0");
+    expect(progress.getAttribute('aria-valuenow')).toBe('0');
 
     for (let tick = 1; tick <= 10; tick += 1) {
       act(() => {
@@ -40,7 +42,7 @@ describe(CometProgressPreview, () => {
       });
       drawing.frame(tick * 200);
     }
-    expect(progress.getAttribute("aria-valuenow")).toBe("50");
+    expect(progress.getAttribute('aria-valuenow')).toBe('50');
     expect(drawing.cells.size).toBeGreaterThan(0);
     expect(drawing.cells.size).toBeLessThan(500);
 
@@ -50,35 +52,33 @@ describe(CometProgressPreview, () => {
       });
       drawing.frame(tick * 200);
     }
-    expect(progress.getAttribute("aria-valuenow")).toBe("100");
+    expect(progress.getAttribute('aria-valuenow')).toBe('100');
     expect(drawing.cells.size).toBe(500);
     drawing.frame(4016);
-    expect(progress.getAttribute("aria-valuenow")).toBe("100");
+    expect(progress.getAttribute('aria-valuenow')).toBe('100');
 
     act(() => {
       vi.advanceTimersByTime(200);
     });
-    expect(progress.getAttribute("aria-valuenow")).toBe("0");
+    expect(progress.getAttribute('aria-valuenow')).toBe('0');
     expect(drawing.cells.size).toBe(0);
     act(() => {
       vi.advanceTimersByTime(200);
     });
-    expect(progress.getAttribute("aria-valuenow")).toBe("5");
+    expect(progress.getAttribute('aria-valuenow')).toBe('5');
   });
 
-  it("keeps a static completed frame under reduced motion", () => {
+  it('keeps a static completed frame under reduced motion', () => {
     mediaQueries.setReducedMotion(true);
     const drawing = createDrawing();
     render(<CometProgressPreview />);
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
-      "100"
-    );
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('100');
     expect(drawing.cells.size).toBe(250);
     expect(drawing.frames.size).toBe(0);
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("reacts to reduced-motion changes and cleans up in Strict Mode", () => {
+  it('reacts to reduced-motion changes and cleans up in Strict Mode', () => {
     const drawing = createDrawing();
     const { unmount } = render(
       <StrictMode>
@@ -89,16 +89,12 @@ describe(CometProgressPreview, () => {
     act(() => {
       vi.advanceTimersByTime(200);
     });
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
-      "5"
-    );
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('5');
 
     act(() => {
       mediaQueries.setReducedMotion(true);
     });
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
-      "100"
-    );
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('100');
     expect(drawing.cells.size).toBe(250);
     expect(drawing.frames.size).toBe(0);
     expect(vi.getTimerCount()).toBe(0);
@@ -106,15 +102,13 @@ describe(CometProgressPreview, () => {
     act(() => {
       mediaQueries.setReducedMotion(false);
     });
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
-      "0"
-    );
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('0');
     expect(vi.getTimerCount()).toBe(1);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
     expect(drawing.frames.size).toBe(0);
     expect(mediaQueries.removeEventListener).toHaveBeenCalledWith(
-      "(prefers-reduced-motion: reduce)",
+      '(prefers-reduced-motion: reduce)',
       expect.any(Function)
     );
   });

@@ -1,27 +1,21 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, vi, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 
-import { CodeBlockCopyButton } from "./code-block-copy-button";
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+
+import { CodeBlockCopyButton } from './code-block-copy-button';
 
 const audio = vi.hoisted(() => ({ play: vi.fn() }));
-vi.mock(import("@/lib/sounds"), () => audio);
+// oxlint-disable-next-line typescript/no-floating-promises -- Bun hoists bare vi.mock() calls above imports; void or await breaks hoisting.
+vi.mock(import('@/lib/sounds'), () => audio);
 
-const writeText = vi.fn<(text: string) => Promise<unknown>>(() =>
-  Promise.resolve()
-);
+const writeText = vi.fn<(text: string) => Promise<unknown>>(() => Promise.resolve());
 
 describe(CodeBlockCopyButton, () => {
   beforeEach(() => {
     vi.useFakeTimers();
     writeText.mockClear();
     audio.play.mockClear();
-    Object.defineProperty(navigator, "clipboard", {
+    Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText },
     });
@@ -33,60 +27,56 @@ describe(CodeBlockCopyButton, () => {
     vi.useRealTimers();
   });
 
-  it("copies the source and temporarily reports success", async () => {
-    render(<CodeBlockCopyButton code="const value = 42;" />);
+  it('copies the source and temporarily reports success', async () => {
+    render(<CodeBlockCopyButton code='const value = 42;' />);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "copy code" }));
+      fireEvent.click(screen.getByRole('button', { name: 'copy code' }));
       await Promise.resolve();
     });
 
-    expect(writeText).toHaveBeenCalledWith("const value = 42;");
-    expect(audio.play).toHaveBeenCalledExactlyOnceWith("success");
+    expect(writeText).toHaveBeenCalledWith('const value = 42;');
+    expect(audio.play).toHaveBeenCalledExactlyOnceWith('success');
 
-    screen.getByRole("button", { name: "copied" });
-    expect(screen.getByText("code copied")).toBeDefined();
+    screen.getByRole('button', { name: 'copied' });
+    expect(screen.getByText('code copied')).toBeDefined();
 
     act(() => {
       vi.runAllTimers();
     });
 
-    expect(screen.getByRole("button", { name: "copy code" })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'copy code' })).toBeDefined();
   });
 
-  it("reports clipboard failures and allows a successful retry", async () => {
-    writeText.mockRejectedValueOnce(new Error("Clipboard unavailable"));
-    render(<CodeBlockCopyButton code="const value = 42;" />);
+  it('reports clipboard failures and allows a successful retry', async () => {
+    writeText.mockRejectedValueOnce(new Error('Clipboard unavailable'));
+    render(<CodeBlockCopyButton code='const value = 42;' />);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "copy code" }));
+      fireEvent.click(screen.getByRole('button', { name: 'copy code' }));
       await Promise.resolve();
     });
 
-    expect(
-      screen.getByRole("button", { name: "copy failed, retry" })
-    ).toBeDefined();
-    expect(screen.getByText("copy failed")).toBeDefined();
-    expect(screen.queryByText("code copied")).toBeNull();
+    expect(screen.getByRole('button', { name: 'copy failed, retry' })).toBeDefined();
+    expect(screen.getByText('copy failed')).toBeDefined();
+    expect(screen.queryByText('code copied')).toBeNull();
     expect(audio.play).not.toHaveBeenCalled();
 
     await act(async () => {
-      fireEvent.click(
-        screen.getByRole("button", { name: "copy failed, retry" })
-      );
+      fireEvent.click(screen.getByRole('button', { name: 'copy failed, retry' }));
       await Promise.resolve();
     });
 
-    expect(screen.getByRole("button", { name: "copied" })).toBeDefined();
-    expect(screen.getByText("code copied")).toBeDefined();
-    expect(audio.play).toHaveBeenCalledExactlyOnceWith("success");
+    expect(screen.getByRole('button', { name: 'copied' })).toBeDefined();
+    expect(screen.getByText('code copied')).toBeDefined();
+    expect(audio.play).toHaveBeenCalledExactlyOnceWith('success');
   });
 
-  it("restarts the copied-state timeout after another successful copy", async () => {
-    render(<CodeBlockCopyButton code="const value = 42;" />);
+  it('restarts the copied-state timeout after another successful copy', async () => {
+    render(<CodeBlockCopyButton code='const value = 42;' />);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "copy code" }));
+      fireEvent.click(screen.getByRole('button', { name: 'copy code' }));
       await Promise.resolve();
     });
 
@@ -95,7 +85,7 @@ describe(CodeBlockCopyButton, () => {
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "copied" }));
+      fireEvent.click(screen.getByRole('button', { name: 'copied' }));
       await Promise.resolve();
     });
 
@@ -103,52 +93,48 @@ describe(CodeBlockCopyButton, () => {
       vi.advanceTimersByTime(1000);
     });
 
-    expect(screen.getByRole("button", { name: "copied" })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'copied' })).toBeDefined();
 
     act(() => {
       vi.advanceTimersByTime(1000);
     });
 
-    expect(screen.getByRole("button", { name: "copy code" })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'copy code' })).toBeDefined();
   });
 
-  it("ignores an older clipboard result that settles last", async () => {
+  it('ignores an older clipboard result that settles last', async () => {
     const firstWrite = Promise.withResolvers<null>();
     const secondWrite = Promise.withResolvers<null>();
 
-    writeText
-      .mockReturnValueOnce(firstWrite.promise)
-      .mockReturnValueOnce(secondWrite.promise);
-    render(<CodeBlockCopyButton code="const value = 42;" />);
+    writeText.mockReturnValueOnce(firstWrite.promise).mockReturnValueOnce(secondWrite.promise);
+    render(<CodeBlockCopyButton code='const value = 42;' />);
 
-    fireEvent.click(screen.getByRole("button", { name: "copy code" }));
-    fireEvent.click(screen.getByRole("button", { name: "copy code" }));
+    fireEvent.click(screen.getByRole('button', { name: 'copy code' }));
+    fireEvent.click(screen.getByRole('button', { name: 'copy code' }));
 
     await act(async () => {
       secondWrite.resolve(null);
       await secondWrite.promise;
     });
 
-    expect(screen.getByRole("button", { name: "copied" })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'copied' })).toBeDefined();
 
     await act(async () => {
-      firstWrite.reject(new Error("Stale clipboard failure"));
+      firstWrite.reject(new Error('Stale clipboard failure'));
       await firstWrite.promise.catch(() => null);
     });
 
-    expect(screen.getByRole("button", { name: "copied" })).toBeDefined();
-    expect(screen.queryByText("copy failed")).toBeNull();
+    expect(screen.getByRole('button', { name: 'copied' })).toBeDefined();
+    expect(screen.queryByText('copy failed')).toBeNull();
   });
 
-  it("ignores a pending clipboard result after unmount", async () => {
+  it('ignores a pending clipboard result after unmount', async () => {
     const pendingWrite = Promise.withResolvers<null>();
 
     writeText.mockReturnValueOnce(pendingWrite.promise);
-    const { unmount } = render(
-      <CodeBlockCopyButton code="const value = 42;" />
-    );
+    const { unmount } = render(<CodeBlockCopyButton code='const value = 42;' />);
 
-    fireEvent.click(screen.getByRole("button", { name: "copy code" }));
+    fireEvent.click(screen.getByRole('button', { name: 'copy code' }));
     unmount();
 
     await act(async () => {

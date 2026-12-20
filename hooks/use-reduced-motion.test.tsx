@@ -1,8 +1,9 @@
-import { act, cleanup, renderHook } from "@testing-library/react";
-import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, vi, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 
-import { useReducedMotion } from "./use-reduced-motion";
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+
+import { useReducedMotion } from './use-reduced-motion';
 
 const Snapshot = ({ serverSnapshot }: { serverSnapshot?: boolean }) => (
   <span>{String(useReducedMotion(serverSnapshot))}</span>
@@ -14,22 +15,20 @@ describe(useReducedMotion, () => {
     vi.restoreAllMocks();
   });
 
-  it("uses the requested server snapshot without reading browser preferences", () => {
-    const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation(() => {
-      throw new Error("Browser preference accessed during SSR");
+  it('uses the requested server snapshot without reading browser preferences', () => {
+    const matchMedia = vi.spyOn(window, 'matchMedia').mockImplementation(() => {
+      throw new Error('Browser preference accessed during SSR');
     });
-    expect(renderToString(<Snapshot />)).toBe("<span>true</span>");
-    expect(renderToString(<Snapshot serverSnapshot={false} />)).toBe(
-      "<span>false</span>"
-    );
+    expect(renderToString(<Snapshot />)).toBe('<span>true</span>');
+    expect(renderToString(<Snapshot serverSnapshot={false} />)).toBe('<span>false</span>');
     expect(matchMedia).not.toHaveBeenCalled();
   });
 
-  it("reads live preferences and removes its subscription on unmount", () => {
+  it('reads live preferences and removes its subscription on unmount', () => {
     let matches = false;
     const query = new EventTarget();
-    const remove = vi.spyOn(query, "removeEventListener");
-    vi.spyOn(window, "matchMedia").mockImplementation(
+    const remove = vi.spyOn(query, 'removeEventListener');
+    vi.spyOn(window, 'matchMedia').mockImplementation(
       () =>
         ({
           addEventListener: query.addEventListener.bind(query),
@@ -43,10 +42,10 @@ describe(useReducedMotion, () => {
     expect(result.current).toBeFalsy();
     act(() => {
       matches = true;
-      query.dispatchEvent(new Event("change"));
+      query.dispatchEvent(new Event('change'));
     });
     expect(result.current).toBeTruthy();
     unmount();
-    expect(remove).toHaveBeenCalledWith("change", expect.any(Function));
+    expect(remove).toHaveBeenCalledWith('change', expect.any(Function));
   });
 });

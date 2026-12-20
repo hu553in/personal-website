@@ -1,26 +1,26 @@
-"use client";
+'use client';
 
-import { Fragment, useState } from "react";
+import { Fragment, useState } from 'react';
 
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { AsciiMedia } from "@/registry/default/ui/ascii-media";
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { AsciiMedia } from '@/registry/default/ui/ascii-media';
 
-import heroPoster from "../hero.webp";
-import type { AsciiMediaPresetKey } from "./ascii-media-documentation";
+import heroPoster from '../hero.webp';
+import type { AsciiMediaPresetKey } from './ascii-media-documentation';
 import {
   asciiMediaDocumentation,
   asciiMediaPresetKeys,
   asciiMediaPresets,
-} from "./ascii-media-documentation";
-import { ComponentCodeTabs } from "./component-code-tabs";
+} from './ascii-media-documentation';
+import { ComponentCodeTabs } from './component-code-tabs';
 
 const previewSources = [
-  { src: "/hero.webm", type: "video/webm" },
-  { src: "/hero.mp4", type: "video/mp4" },
+  { src: '/hero.webm', type: 'video/webm' },
+  { src: '/hero.mp4', type: 'video/mp4' },
 ] as const;
 
 const asciiToggleProps = {
-  "data-cuelume-toggle": "",
+  'data-cuelume-toggle': '',
 } as const;
 
 interface AsciiMediaPreviewProps {
@@ -28,19 +28,16 @@ interface AsciiMediaPreviewProps {
   usageBlocks: Readonly<Record<AsciiMediaPresetKey, React.ReactNode>>;
 }
 
-const AsciiMediaPreview = ({
-  installBlock,
-  usageBlocks,
-}: Readonly<AsciiMediaPreviewProps>) => {
-  const [preset, setPreset] = useState<AsciiMediaPresetKey>("adaptive");
+const AsciiMediaPreview = ({ installBlock, usageBlocks }: Readonly<AsciiMediaPreviewProps>) => {
+  const [preset, setPreset] = useState<AsciiMediaPresetKey>('adaptive');
   const [pinned, setPinned] = useState(true);
   const activePreset = asciiMediaPresets[preset];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3">
+    <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-3'>
         <AsciiMedia
-          alt="Interactive ASCII media preview"
+          alt='Interactive ASCII media preview'
           asciiButtonProps={asciiToggleProps}
           fullBackground={activePreset.fullBackground}
           height={464}
@@ -53,7 +50,7 @@ const AsciiMediaPreview = ({
         />
 
         <ToggleGroup
-          aria-label="ASCII preview presets"
+          aria-label='ASCII preview presets'
           onValueChange={([nextPreset]) => {
             if (nextPreset) {
               setPreset(nextPreset);
@@ -64,8 +61,8 @@ const AsciiMediaPreview = ({
           }}
           value={pinned ? [preset] : []}
         >
-          {asciiMediaPresetKeys.map((key) => (
-            <ToggleGroupItem key={key} data-cuelume-select="" value={key}>
+          {asciiMediaPresetKeys.map(key => (
+            <ToggleGroupItem key={key} data-cuelume-select='' value={key}>
               {asciiMediaPresets[key].label}
             </ToggleGroupItem>
           ))}

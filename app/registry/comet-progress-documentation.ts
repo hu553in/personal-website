@@ -1,27 +1,25 @@
-import { site } from "../site-data";
-import type { DocumentationParagraph } from "./documentation-primitives";
+import { site } from '../site-data';
+import type { DocumentationParagraph } from './documentation-primitives';
 
 const theming = {
-  active: "--comet-progress-active",
-  empty: "--comet-progress-empty",
+  active: '--comet-progress-active',
+  empty: '--comet-progress-empty',
 } as const;
 
 const cometProgressDocumentation = {
-  description:
-    "An accessible grid progress bar with a fading, randomized comet tail.",
+  description: 'An accessible grid progress bar with a fading, randomized comet tail.',
   details: [
-    "Customize the filled and empty cells with ",
+    'Customize the filled and empty cells with ',
     { code: theming.active },
-    " and ",
+    ' and ',
     { code: theming.empty },
-    ".",
+    '.',
   ] satisfies DocumentationParagraph,
-  id: "comet-progress",
-  installCommand:
-    "npx shadcn@latest add https://hu553in.dev/r/comet-progress.json",
+  id: 'comet-progress',
+  installCommand: 'npx shadcn@latest add https://hu553in.dev/r/comet-progress.json',
   sourceHref: `${site.repository}/blob/main/registry/default/ui/comet-progress.tsx`,
   theming,
-  title: "Comet progress",
+  title: 'Comet progress',
   usage: `'use client';
 
 import { CometProgress } from '@/components/ui/comet-progress';

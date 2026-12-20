@@ -2,7 +2,6 @@
 Thumbs.db
 node_modules/
 .next/
-coverage/
 .vscode/
 .idea/
 public/r/

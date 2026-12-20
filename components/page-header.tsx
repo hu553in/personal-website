@@ -1,11 +1,11 @@
-import { Link } from "./link";
-import { PageTitle } from "./page-title";
+import { Link } from './link';
+import { PageTitle } from './page-title';
 
 const homeLink = (
-  <Link className="mono-meta self-start" href="/" variant="quiet">
-    <span aria-hidden="true" className="inline-block -rotate-90">
+  <Link className='self-start mono-meta' href='/' variant='quiet'>
+    <span aria-hidden='true' className='inline-block -rotate-90'>
       ↑
-    </span>{" "}
+    </span>{' '}
     home
   </Link>
 );
@@ -19,7 +19,7 @@ const PageHeader = ({
   leading?: React.ReactNode;
   title: string;
 }>) => (
-  <header className="flex flex-col gap-3 pb-10">
+  <header className='flex flex-col gap-3 pb-10'>
     {leading}
     <PageTitle>{title}</PageTitle>
     {children}

@@ -1,16 +1,16 @@
-import { site } from "../site-data";
-import type { DocumentationParagraph } from "./documentation-primitives";
+import { site } from '../site-data';
+import type { DocumentationParagraph } from './documentation-primitives';
 
 const tagCloudDocumentation = {
   description:
-    "An elliptical monospace tag cloud with a proximity hover lens and accessible category filters.",
+    'An elliptical monospace tag cloud with a proximity hover lens and accessible category filters.',
   details: [
-    "Use the arrow keys to preview categories and Escape to clear the filter; a single group disables filters while keeping the hover lens. The layout adapts to word lengths, weights, and container width.",
+    'Use the arrow keys to preview categories and Escape to clear the filter; a single group disables filters while keeping the hover lens. The layout adapts to word lengths, weights, and container width.',
   ] satisfies DocumentationParagraph,
-  id: "tag-cloud",
-  installCommand: "npx shadcn@latest add https://hu553in.dev/r/tag-cloud.json",
+  id: 'tag-cloud',
+  installCommand: 'npx shadcn@latest add https://hu553in.dev/r/tag-cloud.json',
   sourceHref: `${site.repository}/blob/main/registry/default/ui/tag-cloud.tsx`,
-  title: "Tag cloud",
+  title: 'Tag cloud',
   usage: `'use client';
 
 import { TagCloud } from '@/components/ui/tag-cloud';

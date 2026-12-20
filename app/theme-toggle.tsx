@@ -1,26 +1,26 @@
-"use client";
+'use client';
 
-import { Moon02Icon, SunMediumIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
-import type { ColorSchemeValue } from "@ui-sdk/core";
-import { createColorScheme, createLocalStorage } from "@ui-sdk/core";
-import { Preferences, usePreference } from "@ui-sdk/react/preferences";
-import { useShortcut } from "@ui-sdk/react/shortcuts";
-import { useEffect, useRef } from "react";
+import { Moon02Icon, SunMediumIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import type { ColorSchemeValue } from '@ui-sdk/core';
+import { createColorScheme, createLocalStorage } from '@ui-sdk/core';
+import { Preferences, usePreference } from '@ui-sdk/react/preferences';
+import { useShortcut } from '@ui-sdk/react/shortcuts';
+import { useEffect, useRef } from 'react';
 
-import { Button, iconButtonClassName } from "@/components/ui/button";
-import { play } from "@/lib/sounds";
+import { Button, iconButtonClassName } from '@/components/ui/button';
+import { play } from '@/lib/sounds';
 
-import { site } from "./site-data";
+import { site } from './site-data';
 
 const colorScheme = createColorScheme({
   global: true,
-  storage: createLocalStorage("theme"),
+  storage: createLocalStorage('theme'),
 });
 
 const canAnimateTheme = () =>
-  typeof document.startViewTransition === "function" &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  typeof document.startViewTransition === 'function' &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let maskPreloaded = false;
 
@@ -32,13 +32,13 @@ const preloadThemeTransitionMask = () => {
   maskPreloaded = true;
   const image = new Image();
   image.addEventListener(
-    "error",
+    'error',
     () => {
       maskPreloaded = false;
     },
     { once: true }
   );
-  image.src = "/theme-toggle.gif";
+  image.src = '/theme-toggle.gif';
 };
 
 const ThemePreferences = () => <Preferences preferences={[colorScheme]} />;
@@ -51,23 +51,23 @@ const ThemeToggle = () => {
   // The viewport meta tags are media-based; keep their content in sync with
   // the resolved theme so the browser chrome follows manual switches too.
   useEffect(() => {
-    if (resolved === "unknown") {
+    if (resolved === 'unknown') {
       return;
     }
 
     const color = site.themeColor[resolved];
 
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-      meta.setAttribute("content", color);
+      meta.setAttribute('content', color);
     }
   }, [resolved]);
 
   const toggle = () => {
     const { system, value } = colorScheme.get();
     const current = pending.current?.value ?? value;
-    const active = current === "system" ? system : current;
-    const target = active === "dark" ? "light" : "dark";
-    const next = { value: target === system ? "system" : target } as const;
+    const active = current === 'system' ? system : current;
+    const target = active === 'dark' ? 'light' : 'dark';
+    const next = { value: target === system ? 'system' : target } as const;
     pending.current = next;
     const apply = () => {
       if (pending.current === next) {
@@ -78,14 +78,14 @@ const ThemeToggle = () => {
     if (canAnimateTheme()) {
       const id = transitionId.current + 1;
       transitionId.current = id;
-      document.documentElement.dataset["themeTransition"] = "";
+      document.documentElement.dataset['themeTransition'] = '';
       const transition = document.startViewTransition(apply);
       void transition.ready.catch(() => null);
       void transition.finished
         .catch(() => null)
         .finally(() => {
           if (transitionId.current === id) {
-            delete document.documentElement.dataset["themeTransition"];
+            delete document.documentElement.dataset['themeTransition'];
           }
         });
     } else {
@@ -93,31 +93,31 @@ const ThemeToggle = () => {
     }
   };
 
-  useShortcut("d", () => {
-    play("toggle");
+  useShortcut('d', () => {
+    play('toggle');
     toggle();
   });
 
   return (
     <Button
-      aria-keyshortcuts="d"
-      aria-label="toggle theme"
-      title="toggle theme"
-      data-cuelume-toggle=""
+      aria-keyshortcuts='d'
+      aria-label='toggle theme'
+      title='toggle theme'
+      data-cuelume-toggle=''
       onClick={toggle}
       onFocus={preloadThemeTransitionMask}
       onPointerEnter={preloadThemeTransitionMask}
       className={iconButtonClassName}
     >
       <HugeiconsIcon
-        aria-hidden="true"
-        className="size-[16px] shrink-0 dark:hidden"
+        aria-hidden='true'
+        className='size-[16px] shrink-0 dark:hidden'
         icon={Moon02Icon}
         strokeWidth={2}
       />
       <HugeiconsIcon
-        aria-hidden="true"
-        className="hidden size-[16px] shrink-0 dark:block"
+        aria-hidden='true'
+        className='hidden size-[16px] shrink-0 dark:block'
         icon={SunMediumIcon}
         strokeWidth={2}
       />

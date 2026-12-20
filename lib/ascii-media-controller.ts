@@ -1,11 +1,6 @@
-import type { RefObject } from "react";
+import type { RefObject } from 'react';
 
-import type {
-  AsciiField,
-  AsciiSource,
-  AsciiVisualState,
-  LensPoint,
-} from "./ascii-media-renderer";
+import type { AsciiField, AsciiSource, AsciiVisualState, LensPoint } from './ascii-media-renderer';
 import {
   applyRevealWave,
   createAsciiField,
@@ -18,13 +13,8 @@ import {
   sampleAsciiSource,
   stampBrushStroke,
   stepAsciiTrail,
-} from "./ascii-media-renderer";
-import type {
-  AsciiMediaState,
-  RevealWave,
-  Size,
-  VideoFrameHost,
-} from "./ascii-media-runtime";
+} from './ascii-media-renderer';
+import type { AsciiMediaState, RevealWave, Size } from './ascii-media-runtime';
 import {
   createVideoFrameScheduler,
   enqueuePendingPoint,
@@ -35,7 +25,7 @@ import {
   resolveToggleOrigin,
   sizeChangeEpsilon,
   stepRevealWave,
-} from "./ascii-media-runtime";
+} from './ascii-media-runtime';
 
 interface AsciiMediaControllerOptions {
   asciiToggleRef: RefObject<HTMLButtonElement | null>;
@@ -67,8 +57,8 @@ const createAsciiMediaController = ({
   videoRef,
 }: AsciiMediaControllerOptions): AsciiMediaController => {
   let state: AsciiMediaState = {
-    fullBackground: "same",
-    mode: "adaptive",
+    fullBackground: 'same',
+    mode: 'adaptive',
     pinned: false,
     reducedMotion: false,
     showVideo: false,
@@ -102,22 +92,15 @@ const createAsciiMediaController = ({
 
   const syncComputedStyles = () => {
     const next = readContainerStyles(container, canvas);
-    const changed =
-      next.backgroundColor !== backgroundColor ||
-      next.fontFamily !== fontFamily;
+    const changed = next.backgroundColor !== backgroundColor || next.fontFamily !== fontFamily;
     ({ backgroundColor, fontFamily } = next);
     return changed;
   };
 
-  const hasMediaSource = () =>
-    state.showVideo || !isPosterBroken(posterRef.current, posterFailed);
+  const hasMediaSource = () => state.showVideo || !isPosterBroken(posterRef.current, posterFailed);
 
   const isViewportActive = () =>
-    !disposed &&
-    !unavailable &&
-    hasMediaSource() &&
-    isIntersecting &&
-    !document.hidden;
+    !disposed && !unavailable && hasMediaSource() && isIntersecting && !document.hidden;
 
   const measure = () => {
     const rect = container.getBoundingClientRect();
@@ -136,13 +119,7 @@ const createAsciiMediaController = ({
     if (!hovering || !hoverPoint || state.reducedMotion) {
       return false;
     }
-    stampBrushStroke(
-      activeField,
-      lastStampedPoint,
-      hoverPoint,
-      size.width,
-      size.height
-    );
+    stampBrushStroke(activeField, lastStampedPoint, hoverPoint, size.width, size.height);
     lastStampedPoint = hoverPoint;
     return true;
   };
@@ -154,14 +131,7 @@ const createAsciiMediaController = ({
       const radius = Math.min(maxRadius, Math.max(0, wave.radius));
       wave = { ...wave, maxRadius, origin, radius };
       activeField.heat.fill(wave.expanding ? 0 : 1);
-      applyRevealWave(
-        activeField,
-        origin,
-        radius,
-        wave.expanding,
-        size.width,
-        size.height
-      );
+      applyRevealWave(activeField, origin, radius, wave.expanding, size.width, size.height);
       if (!wave.expanding) {
         lastStampedPoint = null;
         pendingPoints.length = 0;
@@ -170,13 +140,13 @@ const createAsciiMediaController = ({
       return;
     }
 
-    if (visualState === "full") {
+    if (visualState === 'full') {
       activeField.heat.fill(1);
       return;
     }
 
     if (
-      visualState === "lens" &&
+      visualState === 'lens' &&
       size.width > 0 &&
       size.height > 0 &&
       hovering &&
@@ -196,23 +166,22 @@ const createAsciiMediaController = ({
       measure();
     }
     const grid = getAsciiGrid(size.width || 592, size.height || undefined);
-    const gridChanged =
-      !field || field.cols !== grid.cols || field.rows !== grid.rows;
+    const gridChanged = !field || field.cols !== grid.cols || field.rows !== grid.rows;
     const sizeChanged =
       size.width > 0 &&
       size.height > 0 &&
       (Math.abs(size.width - fieldSize.width) > sizeChangeEpsilon ||
         Math.abs(size.height - fieldSize.height) > sizeChangeEpsilon);
 
-    if (gridChanged) {
-      const initialHeat =
-        visualState === "full" || (wave && !wave.expanding) ? 1 : 0;
-      field = createAsciiField(grid, initialHeat);
+    let activeField = field;
+    if (gridChanged || !activeField) {
+      const initialHeat = visualState === 'full' || (wave && !wave.expanding) ? 1 : 0;
+      activeField = createAsciiField(grid, initialHeat);
+      field = activeField;
       cachedPixels = null;
       pixelsDirty = true;
     }
 
-    const activeField = field as AsciiField;
     if (gridChanged || sizeChanged) {
       fieldSize = { height: size.height, width: size.width };
       projectFieldGeometry(activeField);
@@ -226,12 +195,12 @@ const createAsciiMediaController = ({
       return;
     }
     visualState = next;
-    const visible = next !== "hidden";
-    canvas.style.opacity = visible ? "1" : "0";
-    canvas.style.visibility = visible ? "visible" : "hidden";
-    canvas.dataset["asciiState"] = next;
+    const visible = next !== 'hidden';
+    canvas.style.opacity = visible ? '1' : '0';
+    canvas.style.visibility = visible ? 'visible' : 'hidden';
+    canvas.dataset['asciiState'] = next;
     if (!visible) {
-      canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
     }
   };
 
@@ -265,21 +234,12 @@ const createAsciiMediaController = ({
     if (!isViewportActive() || !state.showVideo) {
       return false;
     }
-    if (
-      visualState === "hidden" &&
-      animationFrame === null &&
-      !wave &&
-      !state.pinned
-    ) {
+    if (visualState === 'hidden' && animationFrame === null && !wave && !state.pinned) {
       return false;
     }
     const video = videoRef.current;
     return Boolean(
-      video &&
-      isSourceReady(video) &&
-      video.readyState >= 3 &&
-      !video.paused &&
-      !video.ended
+      video && isSourceReady(video) && video.readyState >= 3 && !video.paused && !video.ended
     );
   };
 
@@ -300,7 +260,7 @@ const createAsciiMediaController = ({
     lastRenderedGeometry = { dpr: 0, height: 0, width: 0 };
     stopAnimationLoop();
     videoFrames.stop();
-    setCanvasState("hidden");
+    setCanvasState('hidden');
   };
 
   const failUnavailable = () => {
@@ -317,13 +277,13 @@ const createAsciiMediaController = ({
     if (!source) {
       return cachedPixels;
     }
-    sampleCanvas ??= document.createElement("canvas");
+    sampleCanvas ??= document.createElement('canvas');
     const sample = sampleAsciiSource(sampleCanvas, source, activeField);
-    if (sample.kind === "blocked") {
+    if (sample.kind === 'blocked') {
       failUnavailable();
       return null;
     }
-    if (sample.kind === "ok") {
+    if (sample.kind === 'ok') {
       cachedPixels = sample.pixels;
       pixelsDirty = false;
       videoFrames.markSampled(now);
@@ -343,21 +303,18 @@ const createAsciiMediaController = ({
     }
 
     const activeField = ensureField();
-    const pixels =
-      pixelsDirty || !cachedPixels
-        ? refreshPixels(activeField, now)
-        : cachedPixels;
+    const pixels = pixelsDirty || !cachedPixels ? refreshPixels(activeField, now) : cachedPixels;
 
     if (!pixels) {
       return false;
     }
 
     const dpr = window.devicePixelRatio || 1;
-    let phase: "full" | "lens" | "wave" = "lens";
+    let phase: 'full' | 'lens' | 'wave' = 'lens';
     if (fullFrame) {
-      phase = "full";
+      phase = 'full';
     } else if (wave) {
-      phase = "wave";
+      phase = 'wave';
     }
     const rendered = renderAsciiFrame(
       canvas,
@@ -384,26 +341,26 @@ const createAsciiMediaController = ({
   };
 
   const videoFrames = createVideoFrameScheduler({
-    getVideo: () => videoRef.current as VideoFrameHost | null,
+    getVideo: () => videoRef.current,
     isAnimating: () => animationFrame !== null,
-    onFallbackTick: (now) => {
-      if (visualState && visualState !== "hidden") {
+    onFallbackTick: now => {
+      if (visualState && visualState !== 'hidden') {
         pixelsDirty = true;
-        drawCurrentFrame(visualState === "full", now);
+        drawCurrentFrame(visualState === 'full', now);
       }
     },
     onVideoFrame: () => {
       pixelsDirty = true;
-      if (animationFrame === null && visualState && visualState !== "hidden") {
-        drawCurrentFrame(visualState === "full", performance.now());
+      if (animationFrame === null && visualState && visualState !== 'hidden') {
+        drawCurrentFrame(visualState === 'full', performance.now());
       }
     },
     shouldTrackVideo,
   });
 
   const redrawVisibleFrame = () => {
-    if (visualState && visualState !== "hidden" && isViewportActive()) {
-      drawCurrentFrame(visualState === "full", performance.now());
+    if (visualState && visualState !== 'hidden' && isViewportActive()) {
+      drawCurrentFrame(visualState === 'full', performance.now());
     }
   };
 
@@ -417,7 +374,7 @@ const createAsciiMediaController = ({
         return;
       }
     }
-    setCanvasState("full");
+    setCanvasState('full');
     videoFrames.schedule();
   };
 
@@ -433,11 +390,10 @@ const createAsciiMediaController = ({
     if (state.pinned) {
       activeField.heat.fill(1);
       pendingPoints.length = 0;
-      return { changed: true, keepAnimating: false, nextState: "full" };
+      return { changed: true, keepAnimating: false, nextState: 'full' };
     }
 
-    const activePoint =
-      hovering && hoverPoint && !state.reducedMotion ? hoverPoint : null;
+    const activePoint = hovering && hoverPoint && !state.reducedMotion ? hoverPoint : null;
     const strokePoints: readonly (LensPoint | null)[] =
       pendingPoints.length === 0 && activePoint ? [activePoint] : pendingPoints;
 
@@ -449,19 +405,17 @@ const createAsciiMediaController = ({
       size.width,
       size.height
     );
-    lastStampedPoint = activePoint
-      ? (strokePoints.at(-1) ?? activePoint)
-      : null;
+    lastStampedPoint = activePoint ? (strokePoints.at(-1) ?? activePoint) : null;
     pendingPoints.length = 0;
 
     if (!anyVisible) {
-      return { changed, keepAnimating: false, nextState: "hidden" };
+      return { changed, keepAnimating: false, nextState: 'hidden' };
     }
 
     return {
       changed,
       keepAnimating: !activePoint || isFirstFrame || elapsed <= 0 || changed,
-      nextState: "lens",
+      nextState: 'lens',
     };
   };
 
@@ -473,8 +427,7 @@ const createAsciiMediaController = ({
     }
 
     const isFirstFrame = previousFrameTime === null;
-    const elapsed =
-      previousFrameTime === null ? 0 : (now - previousFrameTime) / 1000;
+    const elapsed = previousFrameTime === null ? 0 : (now - previousFrameTime) / 1000;
     previousFrameTime = now;
 
     const activeField = ensureField();
@@ -482,9 +435,9 @@ const createAsciiMediaController = ({
       pixelsDirty = true;
     }
 
-    let keepAnimating = false;
-    let nextState: AsciiVisualState = "hidden";
-    let shouldDraw = false;
+    let keepAnimating: boolean;
+    let nextState: AsciiVisualState;
+    let shouldDraw: boolean;
 
     if (wave) {
       const waveStep = stepRevealWave({
@@ -498,17 +451,16 @@ const createAsciiMediaController = ({
         wave = null;
       }
       ({ keepAnimating, nextState } = waveStep);
-      shouldDraw = nextState !== "hidden";
+      shouldDraw = nextState !== 'hidden';
     } else {
       const trail = advanceTrailFrame(activeField, elapsed, isFirstFrame);
       ({ keepAnimating, nextState } = trail);
       shouldDraw =
-        nextState !== "hidden" &&
-        (trail.changed || pixelsDirty || visualState !== nextState);
+        nextState !== 'hidden' && (trail.changed || pixelsDirty || visualState !== nextState);
     }
 
     if (shouldDraw) {
-      drawCurrentFrame(nextState === "full", now);
+      drawCurrentFrame(nextState === 'full', now);
       if (unavailable) {
         return;
       }
@@ -547,8 +499,7 @@ const createAsciiMediaController = ({
     }
 
     const activeField = ensureField();
-    const strokePoints =
-      pendingPoints.length > 0 ? pendingPoints : [hoverPoint];
+    const strokePoints = pendingPoints.length > 0 ? pendingPoints : [hoverPoint];
     let cursor = lastStampedPoint;
     for (const point of strokePoints) {
       if (!point) {
@@ -567,7 +518,7 @@ const createAsciiMediaController = ({
         return;
       }
     }
-    setCanvasState("lens");
+    setCanvasState('lens');
     startAnimationLoop();
     videoFrames.schedule();
   };
@@ -579,7 +530,7 @@ const createAsciiMediaController = ({
     hovering = false;
     hoverPoint = null;
     clientPointer = null;
-    if (visualState === "lens" && !wave && !state.pinned) {
+    if (visualState === 'lens' && !wave && !state.pinned) {
       if (pendingPoints.length > 0) {
         if (pendingPoints.at(-1) !== null) {
           pendingPoints.push(null);
@@ -613,9 +564,7 @@ const createAsciiMediaController = ({
       clientPointer.x <= rect.right &&
       clientPointer.y >= rect.top &&
       clientPointer.y <= rect.bottom;
-    const hit = inside
-      ? document.elementFromPoint(clientPointer.x, clientPointer.y)
-      : null;
+    const hit = inside ? document.elementFromPoint(clientPointer.x, clientPointer.y) : null;
 
     if (
       !inside ||
@@ -640,9 +589,7 @@ const createAsciiMediaController = ({
     snapOnReconcile = false;
     const origin = getToggleOrigin();
     const maxRadius = getCoverRadius(origin, size.width, size.height);
-    const startRadius = wave
-      ? Math.min(maxRadius, Math.max(0, wave.radius))
-      : null;
+    const startRadius = wave ? Math.min(maxRadius, Math.max(0, wave.radius)) : null;
     lastStampedPoint = null;
     pendingPoints.length = 0;
 
@@ -659,7 +606,7 @@ const createAsciiMediaController = ({
       return;
     }
 
-    if (visualState === "hidden" && (!wave || wave.radius <= 0)) {
+    if (visualState === 'hidden' && (!wave || wave.radius <= 0)) {
       wave = null;
       stopAnimationLoop();
       if (hovering && hoverPoint && !state.reducedMotion) {
@@ -687,7 +634,7 @@ const createAsciiMediaController = ({
       unavailable ||
       !hasMediaSource() ||
       !state.pinned ||
-      visualState !== "hidden" ||
+      visualState !== 'hidden' ||
       wave
     ) {
       return false;
@@ -714,8 +661,7 @@ const createAsciiMediaController = ({
     const pinnedChanged = next.pinned !== previous.pinned;
     const showVideoChanged = next.showVideo !== previous.showVideo;
     const styleChanged =
-      next.mode !== previous.mode ||
-      next.fullBackground !== previous.fullBackground;
+      next.mode !== previous.mode || next.fullBackground !== previous.fullBackground;
 
     if (showVideoChanged) {
       videoFrames.stop();
@@ -732,7 +678,7 @@ const createAsciiMediaController = ({
         return;
       }
       ensureField().heat.fill(0);
-      setCanvasState("hidden");
+      setCanvasState('hidden');
       videoFrames.schedule();
       return;
     }
@@ -763,12 +709,7 @@ const createAsciiMediaController = ({
   };
 
   const setHoverFromEvent = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (
-      unavailable ||
-      !hasMediaSource() ||
-      event.pointerType !== "mouse" ||
-      state.reducedMotion
-    ) {
+    if (unavailable || !hasMediaSource() || event.pointerType !== 'mouse' || state.reducedMotion) {
       return;
     }
     if (isInsideControls(controlsRef.current, event.target)) {
@@ -792,7 +733,7 @@ const createAsciiMediaController = ({
     }
 
     const queued = pushPoint(nextPoint);
-    if (visualState === "hidden") {
+    if (visualState === 'hidden') {
       enterHoverLens();
       return;
     }
@@ -803,7 +744,7 @@ const createAsciiMediaController = ({
   };
 
   const handlePointerExit = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse") {
+    if (event.pointerType === 'mouse') {
       stopHover();
     }
   };
@@ -813,10 +754,10 @@ const createAsciiMediaController = ({
       if (reconcilePinnedState()) {
         return;
       }
-      if (wave || visualState === "lens") {
+      if (wave || visualState === 'lens') {
         pixelsDirty = true;
         startAnimationLoop();
-      } else if (visualState === "full") {
+      } else if (visualState === 'full') {
         pixelsDirty = true;
         drawCurrentFrame(true, performance.now());
       }
@@ -839,11 +780,7 @@ const createAsciiMediaController = ({
       Math.abs(size.width - lastRenderedGeometry.width) > sizeChangeEpsilon ||
       Math.abs(size.height - lastRenderedGeometry.height) > sizeChangeEpsilon ||
       currentDpr !== lastRenderedGeometry.dpr;
-    if (
-      (geometryChanged || stylesChanged) &&
-      visualState &&
-      visualState !== "hidden"
-    ) {
+    if ((geometryChanged || stylesChanged) && visualState && visualState !== 'hidden') {
       if (geometryChanged) {
         ensureField();
         pixelsDirty = true;
@@ -864,7 +801,7 @@ const createAsciiMediaController = ({
   };
 
   syncComputedStyles();
-  setCanvasState("hidden");
+  setCanvasState('hidden');
 
   const disposeEnvironment = observeAsciiMediaEnvironment({
     container,
@@ -875,7 +812,7 @@ const createAsciiMediaController = ({
         redrawVisibleFrame();
       }
     },
-    onIntersectionChange: (nextIntersecting) => {
+    onIntersectionChange: nextIntersecting => {
       isIntersecting = nextIntersecting;
       syncViewportActivity();
     },

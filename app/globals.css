@@ -1,13 +1,13 @@
 @layer ui-sdk;
 
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark {
-  &:where([data-color-scheme="dark"], [data-color-scheme="dark"] *) {
+  &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *) {
     @slot;
   }
   @media (prefers-color-scheme: dark) {
-    &:where([data-color-scheme="system"], [data-color-scheme="system"] *) {
+    &:where([data-color-scheme='system'], [data-color-scheme='system'] *) {
       @slot;
     }
   }
@@ -29,12 +29,12 @@
 }
 
 @utility mono-meta {
-  @apply text-muted-foreground font-mono text-[13px];
+  @apply font-mono text-[13px] text-muted-foreground;
 }
 
 @font-face {
   font-family: Exposure;
-  src: url("/fonts/Exposure-205TF-EXPO-10.woff2") format("woff2");
+  src: url('/fonts/Exposure-205TF-EXPO-10.woff2') format('woff2');
   font-style: normal;
   font-weight: 400 500;
   font-display: swap;
@@ -42,21 +42,21 @@
 
 @font-face {
   font-family: OpenRunde;
-  src: url("/fonts/OpenRunde-Regular.woff2") format("woff2");
+  src: url('/fonts/OpenRunde-Regular.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: OpenRunde;
-  src: url("/fonts/OpenRunde-Medium.woff2") format("woff2");
+  src: url('/fonts/OpenRunde-Medium.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Variable.woff2') format('woff2');
   font-weight: 100 800;
   font-display: swap;
 }
@@ -106,7 +106,7 @@
 
 /* Dedicated full-viewport layer so the theme-toggle mascot dances above hero and editor media. */
 html[data-theme-transition]::after {
-  content: "";
+  content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -124,8 +124,8 @@ html[data-theme-transition]::after {
 }
 
 ::view-transition-new(root) {
-  mask: radial-gradient(circle closest-side, #000 99.5%, transparent 100%)
-    center / 0vmax 0vmax no-repeat;
+  mask: radial-gradient(circle closest-side, #000 99.5%, transparent 100%) center / 0vmax 0vmax
+    no-repeat;
   animation: theme-root-reveal 3s linear both;
   mix-blend-mode: normal;
 }
@@ -160,9 +160,7 @@ html[data-theme-transition]::after {
 
 ::view-transition-image-pair(theme-mascot) {
   isolation: isolate;
-  filter: drop-shadow(
-    0 0 2px color-mix(in srgb, var(--foreground) 38%, transparent)
-  );
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--foreground) 38%, transparent));
 }
 
 ::view-transition-old(theme-mascot) {
@@ -171,7 +169,7 @@ html[data-theme-transition]::after {
 
 ::view-transition-new(theme-mascot) {
   background-color: var(--background);
-  mask: url("/theme-toggle.gif") center / 0vmax no-repeat;
+  mask: url('/theme-toggle.gif') center / 0vmax no-repeat;
   animation: theme-mascot-dance 3s linear both;
   mix-blend-mode: normal;
 }
@@ -221,7 +219,7 @@ html[data-theme-transition]::after {
   }
 
   html {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background font-sans text-foreground;
     min-height: 100%;
     overscroll-behavior: none;
     scroll-padding-top: var(--page-scroll-padding-top, 0px);
@@ -242,7 +240,7 @@ html[data-theme-transition]::after {
   }
 
   a[href],
-  button:not(:disabled, [aria-disabled="true"]) {
+  button:not(:disabled, [aria-disabled='true']) {
     cursor: pointer;
   }
 
