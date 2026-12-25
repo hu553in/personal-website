@@ -30,12 +30,12 @@
     "types:next": "vinext typegen"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/core-free-icons": "^4.5.1",
     "@hugeicons/react": "^1.1.11",
-    "@shikijs/core": "^4.6.1",
-    "@shikijs/engine-javascript": "^4.6.1",
-    "@shikijs/langs": "^4.6.1",
-    "@shikijs/themes": "^4.6.1",
+    "@shikijs/core": "^4.8.2",
+    "@shikijs/engine-javascript": "^4.8.2",
+    "@shikijs/langs": "^4.8.2",
+    "@shikijs/themes": "^4.8.2",
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/react": "0.1.0-beta.26",
     "@vinext/cloudflare": "^1.5.1",
@@ -48,7 +48,7 @@
     "vinext": "^1.4.9"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.2.0",
+    "@cloudflare/vite-plugin": "2.2.3",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
@@ -57,17 +57,17 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitejs/plugin-rsc": "^0.5.41",
-    "cf": "1.2.0",
+    "cf": "1.4.0",
     "happy-dom": "^21.0.4",
-    "knip": "^6.56.2",
+    "knip": "^6.58.0",
     "lefthook": "^2.3.3",
     "next": "^16.5.3",
-    "oxc-transform-react": "^0.163.0",
+    "oxc-transform-react": "^0.164.0",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   },
   "overrides": {
     "satori": {

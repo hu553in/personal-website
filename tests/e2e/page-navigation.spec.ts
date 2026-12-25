@@ -197,7 +197,7 @@ test('registry mobile menu supports keyboard dismissal and responsive closing', 
 }) => {
   await openPage(page, '/registry');
   await toggle(page).click();
-  await expect(mobilePanel(page).getByRole('link')).toHaveCount(4);
+  await expect(mobilePanel(page).getByRole('link')).toHaveCount(5);
   await mobilePanel(page).getByRole('link').first().focus();
   await page.keyboard.press('Escape');
   await expect(toggle(page)).toBeFocused();
@@ -416,7 +416,7 @@ test('Shift+Tab keeps focused section controls clear of sticky mobile navigation
   const shiftTab = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';
   const assertFocusBelowNav = async () => {
     const nextLink = page.getByRole('link', {
-      name: 'Invites for Keycloak github',
+      name: 'Garrote website',
     });
     const voomyPreview = page.getByRole('button', { name: 'voomy preview' });
     await nextLink.evaluate(el => {
@@ -909,3 +909,29 @@ test.describe('animated navigation', () => {
     await expect(page).toHaveURL('/');
   });
 });
+
+for (const width of [375, 768]) {
+  test(`mobile navigation toggles full-bleed sticky backdrop without horizontal overflow at ${String(width)}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 812, width });
+    await openPage(page, '/registry');
+
+    const nav = page.locator('#mobile-navigation');
+    await expect(nav).not.toHaveAttribute('data-stuck', '');
+
+    await page.evaluate(() => scrollTo({ behavior: 'instant', top: 600 }));
+    await expect(nav).toHaveAttribute('data-stuck', '');
+
+    const metrics = await page.evaluate(() => ({
+      innerWidth: window.innerWidth,
+      navHeight: document.querySelector('#mobile-navigation')?.getBoundingClientRect().height ?? 0,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(metrics.scrollWidth).toBe(metrics.innerWidth);
+    expect(metrics.navHeight).toBeGreaterThanOrEqual(56);
+
+    await page.evaluate(() => scrollTo({ behavior: 'instant', top: 0 }));
+    await expect(nav).not.toHaveAttribute('data-stuck', '');
+  });
+}

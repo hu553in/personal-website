@@ -4,6 +4,7 @@ import { within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import Home from './page';
+import type { RichText } from './profile-data';
 import {
   connectLabels,
   connectLinks,
@@ -20,6 +21,27 @@ const renderHome = () => {
   return { container, page: within(container) };
 };
 
+const plainProjectParagraph = (paragraph: RichText | string) => {
+  if (typeof paragraph === 'string') {
+    return paragraph;
+  }
+
+  return paragraph
+    .map(run => {
+      if (typeof run === 'string') {
+        return run;
+      }
+      if ('code' in run) {
+        return run.code;
+      }
+      if ('emphasis' in run) {
+        return run.emphasis;
+      }
+      return run.label;
+    })
+    .join('');
+};
+
 describe('home page', () => {
   it('short links identify their destination without changing visible labels', () => {
     const { page } = renderHome();
@@ -34,6 +56,14 @@ describe('home page', () => {
     const website = page.getByRole('link', { name: 'voomy website' });
     expect(website.textContent).toBe('website');
     expect(website.getAttribute('href')).toBe('https://voomy.tv/product');
+
+    const garroteWebsite = page.getByRole('link', { name: 'Garrote website' });
+    expect(garroteWebsite.textContent).toBe('website');
+    expect(garroteWebsite.getAttribute('href')).toBe('https://garrote.hu553in.dev');
+
+    const garroteRepository = page.getByRole('link', { name: 'Garrote github' });
+    expect(garroteRepository.textContent).toBe('github');
+    expect(garroteRepository.getAttribute('href')).toBe('https://github.com/hu553in/garrote');
 
     const linkedInTemplate = page.getByRole('link', {
       name: 'Social image generators linkedin cover',
@@ -92,7 +122,7 @@ describe('home page', () => {
 
     for (const project of featuredProjects) {
       for (const paragraph of project.description) {
-        expect(projectSection?.textContent).toContain(paragraph);
+        expect(projectSection?.textContent).toContain(plainProjectParagraph(paragraph));
       }
       for (const link of project.links) {
         expect(
@@ -100,6 +130,9 @@ describe('home page', () => {
         ).toBe(link.href);
       }
     }
+    expect(
+      [...(projectSection?.querySelectorAll('code') ?? [])].map(node => node.textContent)
+    ).toStrictEqual(['libproc', '/proc', 'lsof', 'SIGINT', 'SIGTERM', 'SIGKILL']);
     for (const project of compactProjects) {
       expect(projectSection?.textContent).toContain(project.description);
       for (const link of project.links) {

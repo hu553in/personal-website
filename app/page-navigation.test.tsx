@@ -844,4 +844,33 @@ describe(PageNavigation, () => {
     expect(mobileLink.textContent).toContain('Character limit indicator');
     expect(mobileLink.getAttribute('aria-label')).toBeNull();
   });
+
+  it('tracks sticky state on mobile navigation without leaking it into desktop mode', () => {
+    const resizeListeners = new Map<ResizeObserverCallback, Set<Element>>();
+    vi.stubGlobal('ResizeObserver', createObserverStub(resizeListeners));
+
+    mount();
+    const { mobileNav, setMode } = getNavigationControls();
+    const sentinel = mobileNav.previousElementSibling;
+    if (!(sentinel instanceof HTMLElement)) {
+      throw new TypeError('Expected sentinel element before #mobile-navigation');
+    }
+
+    let sentinelTop = 240;
+    vi.spyOn(sentinel, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, sentinelTop, 320, 0)
+    );
+
+    setMode('mobile');
+    notifyResize(resizeListeners, mobileNav);
+    expect(mobileNav.dataset['stuck']).toBeUndefined();
+
+    sentinelTop = -12;
+    scroll(300);
+    expect(mobileNav.dataset['stuck']).toBe('');
+
+    setMode('desktop');
+    notifyResize(resizeListeners, mobileNav);
+    expect(mobileNav.dataset['stuck']).toBeUndefined();
+  });
 });

@@ -12,6 +12,7 @@ import type { Metadata } from 'next';
 import { Fragment } from 'react';
 
 import { BodyText } from '@/components/body-text';
+import { InlineCode } from '@/components/inline-code';
 import { Link } from '@/components/link';
 import { MetaLine } from '@/components/meta-line';
 import { Page } from '@/components/page';
@@ -21,6 +22,7 @@ import { Section } from '@/components/section';
 import { Separator } from '@/components/ui/separator';
 
 import { ExperienceEntry } from './experience-entry';
+import { GarroteProject } from './garrote-project';
 import { HeroMedia } from './hero-media';
 import { InlinePreviews, InlinePreviewTrigger } from './inline-preview';
 import { PageNavigation } from './page-navigation';
@@ -116,7 +118,13 @@ const RichTextContent = ({ runs }: Readonly<{ runs: RichText }>) => (
           typeof previous === 'object' && 'kind' in previous
             ? run.replace(leadingPunctuationPattern, '')
             : run;
-        return text ? <Fragment key={run}>{text}</Fragment> : null;
+        // oxlint-disable-next-line react/no-array-index-key -- Static rich-text runs never reorder and may repeat short connectors like " to ".
+        return text ? <Fragment key={index}>{text}</Fragment> : null;
+      }
+
+      if ('code' in run) {
+        // oxlint-disable-next-line react/no-array-index-key -- Static rich-text runs never reorder.
+        return <InlineCode key={index}>{run.code}</InlineCode>;
       }
 
       if ('href' in run) {
@@ -242,19 +250,33 @@ const Home = () => (
       <Section {...homeSections.projects}>
         <div className='flex flex-col gap-6'>
           <div className='flex flex-col gap-4'>
-            {featuredProjects.map(project => (
-              <div key={project.name} className='flex flex-col gap-1.5'>
-                <div className='flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1'>
-                  <h3 className='text-[15px] font-medium'>{project.name}</h3>
-                  <MetaLine items={[{ label: project.role }, ...projectMetaItems(project)]} />
+            {featuredProjects.map(project => {
+              const metaItems = [{ label: project.role }, ...projectMetaItems(project)];
+              const paragraphs = project.description.map((paragraph, index) => (
+                // oxlint-disable-next-line react/no-array-index-key -- Static project paragraphs never reorder.
+                <BodyText key={index}>
+                  {typeof paragraph === 'string' ? paragraph : <RichTextContent runs={paragraph} />}
+                </BodyText>
+              ));
+
+              if (project.theme === 'garrote') {
+                return (
+                  <GarroteProject key={project.name} metaItems={metaItems} name={project.name}>
+                    {paragraphs}
+                  </GarroteProject>
+                );
+              }
+
+              return (
+                <div key={project.name} className='flex flex-col gap-1.5'>
+                  <div className='flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1'>
+                    <h3 className='text-[15px] font-medium'>{project.name}</h3>
+                    <MetaLine items={metaItems} />
+                  </div>
+                  <div className='flex flex-col gap-2.5'>{paragraphs}</div>
                 </div>
-                <div className='flex flex-col gap-2.5'>
-                  {project.description.map(paragraph => (
-                    <BodyText key={paragraph}>{paragraph}</BodyText>
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           {projectGroups.map(group => (
             <div key={group.label} className='flex flex-col gap-2.5'>

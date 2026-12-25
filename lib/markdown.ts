@@ -13,6 +13,7 @@ import {
   writing,
 } from '@/app/profile-data';
 import { asciiMediaDocumentation } from '@/app/registry/ascii-media-documentation';
+import { bloodRainDocumentation } from '@/app/registry/blood-rain-documentation';
 import { characterLimitIndicatorDocumentation } from '@/app/registry/character-limit-indicator-documentation';
 import { cometProgressDocumentation } from '@/app/registry/comet-progress-documentation';
 import type { DocumentationParagraph } from '@/app/registry/documentation-primitives';
@@ -63,6 +64,10 @@ const toMarkdownUrl = (href: string) => {
 const renderTextRun = (run: TextRun) => {
   if (typeof run === 'string') {
     return run;
+  }
+
+  if ('code' in run) {
+    return `\`${run.code}\``;
   }
 
   if ('href' in run) {
@@ -126,7 +131,9 @@ const renderProfileMarkdown = () => {
     ...featuredProjects.map(project =>
       [
         `### ${project.name} (${project.role})`,
-        ...project.description,
+        ...project.description.map(paragraph =>
+          typeof paragraph === 'string' ? paragraph : renderRichText(paragraph)
+        ),
         project.links.map(link => `[${link.label}](${toMarkdownUrl(link.href)})`).join(' · '),
       ].join('\n\n')
     ),
@@ -194,6 +201,7 @@ const registryDocumentations = [
   tagCloudDocumentation,
   asciiMediaDocumentation,
   characterLimitIndicatorDocumentation,
+  bloodRainDocumentation,
 ] as const;
 
 const renderRegistryMarkdown = () =>

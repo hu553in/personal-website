@@ -18,8 +18,8 @@ products, languages, tools, acronyms (`PNG`, `MIT`, `CLI`), lowercase brands (`v
 `hu553in`), company names as the company styles them (`QIC digital hub`), published titles of
 articles and talks as published, and project names as the project's own README spells them. Registry
 component names follow the same rule (`Comet progress`, `Tag cloud`, `ASCII media`,
-`Character limit indicator`), and so do roles and kinds in the title row (`senior Java developer`,
-`Data Center plugin`, `macOS app`).
+`Character limit indicator`, `Blood rain`), and so do roles and kinds in the title row
+(`senior Java developer`, `Data Center plugin`, `macOS app`).
 
 Destination tags are the one exception: they stay lowercase even when they name a brand or a format
 (`github`, `telegram`, `pdf`, `medium en`), both as visible link labels and inside accessible
@@ -48,7 +48,7 @@ their accessible name (`voomy website`).
 
 ## Typography
 
-Three faces, each with one job (`app/globals.css`):
+Three core faces, each with one job (`app/globals.css`):
 
 - Exposure, static instance at `EXPO -10`, weight 400-500: the page title, the Open Graph title
   line, and the LinkedIn cover headings.
@@ -57,7 +57,9 @@ Three faces, each with one job (`app/globals.css`):
   (entry links, download actions, footer document links), form labels, status output, and code all
   use `mono-meta` or `font-mono`.
 
-All four `@font-face` declarations use `font-display: swap`.
+Anton (regular, condensed uppercase) is loaded specifically for the `Garrote` featured project
+wordmark (`app/garrote-project.tsx`) to echo its standalone risograph site. All `@font-face`
+declarations use `font-display: swap`.
 
 Page titles use 26px below `sm` and 48px from `sm` up, both with a line height of 1.2. Named
 registry component headings use 18px `font-medium` with a line height of 1.3. Entry titles and body
@@ -74,7 +76,9 @@ The palette is neutral only. Light is near-black ink on a warm off-white (`#fffd
 off-white ink on a cool near-black (`#0e0e11`). Tokens live in `app/globals.css` and are exposed
 through Tailwind theme variables. In the interface chrome, the only chromatic colors are the emerald
 check after a successful copy and the red character-limit ring at capacity; code samples use Shiki's
-GitHub high-contrast syntax colors.
+GitHub high-contrast syntax colors. The `Garrote` featured project entry (`app/garrote-project.tsx`)
+is an intentional risograph exception matching `garrote.hu553in.dev`: crimson ink (`#bd1626`) on
+warm paper (`#faf6f2`) in light mode, and `#dc1f3a` on obsidian (`#090909`) in dark mode.
 
 Dividers, navigation borders, and preview frames use ink overlays, `black/10` in light and
 `white/10` in dark; code blocks, tab lists, and character-limit tooltips use `--border`, and text
@@ -92,7 +96,8 @@ manual switches (`app/theme-toggle.tsx`).
 One column, `max-w-160`, `px-6`, top padding `pt-24` growing to `pt-32` on `sm`. Each regular page
 renders a top-level `<footer>` outside `<main>` with the matching bottom padding (`pb-24 sm:pb-32`)
 and quiet links to the page's text documents (`DESIGN.md`, its Markdown twin when one exists, and
-`llms.txt`). Sections are `py-10` with a hairline `<hr>` between them, never cards or backgrounds.
+`llms.txt`). Sections are `py-10` with a hairline `<hr>` between them, never cards or backgrounds,
+with the single exception of the `Garrote` featured project plate (`app/garrote-project.tsx`).
 Inside entry lists (`work`, `volunteer`, featured `projects`, `writing & speaking`), entries stack
 with `gap-4`, each entry pairs its title row and description with `gap-1.5`, and multi-paragraph
 entry descriptions separate paragraphs with `gap-2.5`. Compact lists and prose (`about`,
@@ -113,7 +118,8 @@ intro paragraphs.
 Page navigation lives in a `w-44` sidebar when the page container reaches the `sidebar` threshold
 (`@sidebar/page`, `69rem`), positioned left of the column and sticky near the top of the column
 (`--sidebar-top`). Below that threshold it becomes a sticky `on this page` disclosure under the
-header with a floating panel capped at `50dvh`.
+header with a floating panel capped at `50dvh`, transparent at rest and backed by a full-width
+frosted bar (`100cqw`, `bg-background/85`, `backdrop-blur-md`) once stuck.
 
 Navigation rows are `min-h-[40px]`; page-chrome icon buttons are `size-[32px]`; segmented tab lists
 are `h-[32px]`; toggle-group items are `min-h-[32px]` with `px-[8px]`; the copy button inside code
@@ -163,9 +169,11 @@ native link behavior.
 
 With `prefers-reduced-motion`, the hero shows its poster and disables its hover ASCII lens (the
 explicit `ASCII mode` toggle still switches instantaneously to a static ASCII frame), Comet progress
-draws its final frame, latency previews show static bars proportional to each duration, and the
-skills cloud disables its proximity lens. Theme changes, the disclosure chevron, and the skills
-cloud skip their transitions.
+draws its final frame, latency previews show static bars proportional to each duration, the skills
+cloud disables its proximity lens, and `Blood rain` (`registry/default/ui/blood-rain.tsx`, also used
+behind the `Garrote` hover backdrop where it additionally requires a fine hover pointer) stays
+disabled (as it does in forced colors). Theme changes, the disclosure chevron, and the skills cloud
+skip their transitions.
 
 Theme switching is a 3s View Transition with an exponential ease (`--expo-in`). A dedicated
 full-viewport mascot layer (`html[data-theme-transition]::after`, `z-index: 2`) dances with the
@@ -176,18 +184,18 @@ full-viewport mascot layer (`html[data-theme-transition]::after`, `z-index: 2`) 
 does not flash blank when live video capture is skipped.
 
 The disclosure chevron rotates over 150ms, and the character-limit ring animates `stroke-dashoffset`
-over 300ms when motion is allowed. Outside the skills cloud, theme changes, and those two controls,
-other transitions affect color only.
+over 300ms when motion is allowed. Outside the skills cloud, theme changes, the `Garrote` plate, and
+those two controls, other transitions affect color only.
 
 ## Sound
 
 Interface sounds come from `cuelume` (`lib/sounds.ts`). They are off by default, stored under the
-`interface-sounds` localStorage key, and play at volume 0.2. `tap` on links, inline preview
-triggers, and `back to top`, `select` on skill names, category filters, ASCII preview presets,
-registry code tabs, and section navigation rows (with `direction: "back"` when Escape clears a
-pinned skill category), `toggle` on the theme and ASCII toggles, subtle `open` / `close` on the
-mobile navigation disclosure, and `success` on copy and LinkedIn cover export. Enabling sound calls
-`unlock()` and plays one `toggle` as confirmation.
+`interface-sounds` localStorage key, and play at volume 0.2. `tap` on links, inline and Blood rain
+preview triggers, and `back to top`, `select` on skill names, category filters, registry preview
+presets, registry code tabs, and section navigation rows (with `direction: "back"` when Escape
+clears a pinned skill category), `toggle` on the theme and ASCII toggles, subtle `open` / `close` on
+the mobile navigation disclosure, and `success` on copy and LinkedIn cover export. Enabling sound
+calls `unlock()` and plays one `toggle` as confirmation.
 
 ## Theme
 

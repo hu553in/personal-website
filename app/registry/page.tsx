@@ -13,6 +13,8 @@ import { PageNavigation } from '../page-navigation';
 import { codeRegistry, identity, registrySocialImage } from '../site-data';
 import { AsciiMediaDemo } from './ascii-media-demo';
 import { asciiMediaDocumentation } from './ascii-media-documentation';
+import { BloodRainDemo } from './blood-rain-demo';
+import { bloodRainDocumentation } from './blood-rain-documentation';
 import { CharacterLimitIndicatorDemo } from './character-limit-indicator-demo';
 import { characterLimitIndicatorDocumentation } from './character-limit-indicator-documentation';
 import { CometProgressDemo } from './comet-progress-demo';
@@ -53,6 +55,11 @@ const registryItems = [
     id: characterLimitIndicatorDocumentation.id,
     sidebarTitle: 'Character limit',
     title: characterLimitIndicatorDocumentation.title,
+  },
+  {
+    content: <BloodRainDemo />,
+    id: bloodRainDocumentation.id,
+    title: bloodRainDocumentation.title,
   },
 ] as const;
 

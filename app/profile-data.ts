@@ -49,7 +49,11 @@ type ListPreviewRun = Readonly<{
 type PreviewRun = ImagePreviewRun | LatencyPreviewRun | ListPreviewRun;
 
 type TextRun =
-  string | Readonly<{ href: string; label: string }> | Readonly<{ emphasis: string }> | PreviewRun;
+  | string
+  | Readonly<{ code: string }>
+  | Readonly<{ emphasis: string }>
+  | Readonly<{ href: string; label: string }>
+  | PreviewRun;
 
 type RichText = readonly TextRun[];
 
@@ -73,11 +77,12 @@ type ProjectLink = Readonly<{
 }>;
 
 type FeaturedProject = Readonly<{
-  description: readonly string[];
+  description: readonly (RichText | string)[];
   links: readonly ProjectLink[];
   name: string;
   preview?: PreviewImage;
   role: string;
+  theme?: 'garrote';
 }>;
 
 type CompactProject = Readonly<{
@@ -302,6 +307,38 @@ const featuredProjects: readonly FeaturedProject[] = [
       width: 1200,
     },
     role: 'independent product',
+  },
+  {
+    description: [
+      [
+        'A process and port killer for macOS and Linux written in Blood that reads ',
+        { code: 'libproc' },
+        ' and ',
+        { code: '/proc' },
+        ' directly\u00A0— roughly 3× faster than ',
+        { code: 'lsof' },
+        '. It escalates from ',
+        { code: 'SIGINT' },
+        ' to ',
+        { code: 'SIGTERM' },
+        ' to ',
+        { code: 'SIGKILL' },
+        ', stops subtrees parent-first, refuses to touch its own ancestors, and has a strict JSON mode for scripts and coding agents.',
+      ],
+    ],
+    links: [
+      {
+        href: 'https://garrote.hu553in.dev',
+        label: 'website',
+      },
+      {
+        href: 'https://github.com/hu553in/garrote',
+        label: 'github',
+      },
+    ],
+    name: 'Garrote',
+    role: 'CLI tool',
+    theme: 'garrote',
   },
   {
     description: [

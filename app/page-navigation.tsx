@@ -217,9 +217,11 @@ const PageNavigationPanel = ({
 const PageNavigation = ({ items, titlePosition = 'page-start' }: PageNavigationProps) => {
   const { activeId, navigate } = usePageLocation(items);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isMobileStuck, setIsMobileStuck] = useState(false);
   const [skipFinalFocus, setSkipFinalFocus] = useState(false);
   const desktopNavRef = useRef<HTMLElement>(null);
   const mobileNavRef = useRef<HTMLElement>(null);
+  const mobileSentinelRef = useRef<HTMLDivElement>(null);
   const focusCleanupRef = useRef<(() => void) | null>(null);
   useEffect(() => () => focusCleanupRef.current?.(), []);
 
@@ -304,19 +306,31 @@ const PageNavigation = ({ items, titlePosition = 'page-start' }: PageNavigationP
       return;
     }
 
+    let isMobileHidden = true;
+
+    const syncStuck = () => {
+      if (isMobileHidden) {
+        setIsMobileStuck(false);
+        return;
+      }
+      const sentinel = mobileSentinelRef.current;
+      setIsMobileStuck(sentinel !== null && sentinel.getBoundingClientRect().top < 0);
+    };
+
     const sync = () => {
-      const isHidden = getComputedStyle(mobileNav).display === 'none';
-      if (isHidden && transferMobileFocusToDesktop(mobileNav, desktopNav)) {
+      isMobileHidden = getComputedStyle(mobileNav).display === 'none';
+      if (isMobileHidden && transferMobileFocusToDesktop(mobileNav, desktopNav)) {
         setSkipFinalFocus(true);
         setIsMobileOpen(false);
-      } else if (!isHidden) {
+      } else if (!isMobileHidden) {
         transferDesktopFocusToMobile(mobileNav, desktopNav);
       }
-      const height = isHidden ? 0 : mobileNav.getBoundingClientRect().height;
+      const height = isMobileHidden ? 0 : mobileNav.getBoundingClientRect().height;
       document.documentElement.style.setProperty(
         '--page-scroll-padding-top',
         `${String(height)}px`
       );
+      syncStuck();
     };
 
     const onMobileFocusOut = (event: FocusEvent) => {
@@ -350,11 +364,13 @@ const PageNavigation = ({ items, titlePosition = 'page-start' }: PageNavigationP
     observer.observe(document.documentElement);
     mobileNav.addEventListener('focusout', onMobileFocusOut);
     desktopNav?.addEventListener('focusout', onDesktopFocusOut);
+    window.addEventListener('scroll', syncStuck, { passive: true });
     sync();
     return () => {
       observer.disconnect();
       mobileNav.removeEventListener('focusout', onMobileFocusOut);
       desktopNav?.removeEventListener('focusout', onDesktopFocusOut);
+      window.removeEventListener('scroll', syncStuck);
       document.documentElement.style.removeProperty('--page-scroll-padding-top');
     };
   }, [hasItems]);
@@ -418,11 +434,18 @@ const PageNavigation = ({ items, titlePosition = 'page-start' }: PageNavigationP
         </div>
       </nav>
 
+      <div
+        aria-hidden='true'
+        className='pointer-events-none h-0 @sidebar/page:hidden'
+        ref={mobileSentinelRef}
+      />
+
       <nav
         ref={mobileNavRef}
         aria-label='page sections'
+        data-stuck={isMobileStuck ? '' : undefined}
         id='mobile-navigation'
-        className='sticky top-0 z-20 border-y border-black/10 bg-background py-[8px] @sidebar/page:hidden dark:border-white/10'
+        className='sticky top-0 z-20 border-y border-black/10 py-[8px] before:pointer-events-none before:absolute before:-inset-y-px before:left-1/2 before:-z-10 before:hidden before:w-[100cqw] before:-translate-x-1/2 before:border-b before:border-black/10 before:bg-background/85 before:backdrop-blur-md data-stuck:border-transparent data-stuck:before:block @sidebar/page:hidden dark:border-white/10 dark:before:border-white/10'
       >
         <Popover
           open={isMobileOpen}

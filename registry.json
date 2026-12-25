@@ -86,6 +86,28 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "blood-rain",
+      "type": "registry:ui",
+      "title": "Blood rain",
+      "description": "A canvas overlay of viscous blood trails with branching drips and smooth fade-out for containers or full-viewport backdrops.",
+      "author": "Ruslan Khasanshin",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/blood-rain.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "lib/blood-rain-engine.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "hooks/use-reduced-motion.ts",
+          "type": "registry:hook"
+        }
+      ]
     }
   ]
 }

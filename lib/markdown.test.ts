@@ -6,9 +6,11 @@ import path from 'node:path';
 import { GET as getProfileMarkdown } from '@/app/index.md/route';
 import { GET as getLlmsFull } from '@/app/llms-full.txt/route';
 import { GET as getLlmsIndex } from '@/app/llms.txt/route';
+import type { RichText } from '@/app/profile-data';
 import { featuredProjects, projectGroups } from '@/app/profile-data';
 import { GET as getRegistryMarkdown } from '@/app/registry.md/route';
 import { asciiMediaDocumentation } from '@/app/registry/ascii-media-documentation';
+import { bloodRainDocumentation } from '@/app/registry/blood-rain-documentation';
 import { characterLimitIndicatorDocumentation } from '@/app/registry/character-limit-indicator-documentation';
 import { cometProgressDocumentation } from '@/app/registry/comet-progress-documentation';
 import { tagCloudDocumentation } from '@/app/registry/tag-cloud-documentation';
@@ -22,6 +24,27 @@ import {
 } from '@/app/site-data';
 
 const designMarkdown = readFileSync(path.join(process.cwd(), 'DESIGN.md'), 'utf-8');
+
+const expectedProjectParagraphMarkdown = (paragraph: RichText | string) => {
+  if (typeof paragraph === 'string') {
+    return paragraph;
+  }
+
+  return paragraph
+    .map(run => {
+      if (typeof run === 'string') {
+        return run;
+      }
+      if ('code' in run) {
+        return `\`${run.code}\``;
+      }
+      if ('emphasis' in run) {
+        return `*${run.emphasis}*`;
+      }
+      return run.label;
+    })
+    .join('');
+};
 
 describe('generated Markdown and llms text routes', () => {
   it('serves /index.md with UTF-8 headers, canonical HTML link, no Vary: Accept, and complete absolute links', async () => {
@@ -77,12 +100,16 @@ describe('generated Markdown and llms text routes', () => {
     for (const [index, project] of featuredProjects.entries()) {
       const block = projectSubsections[index] ?? '';
       for (const paragraph of project.description) {
-        expect(block).toContain(paragraph);
+        expect(block).toContain(expectedProjectParagraphMarkdown(paragraph));
       }
       for (const link of project.links) {
         expect(block).toContain(`[${link.label}](${link.href})`);
       }
     }
+    expect(projectsSection).toContain(
+      '`libproc` and `/proc` directly\u00A0— roughly 3× faster than `lsof`.'
+    );
+    expect(projectsSection).toContain('from `SIGINT` to `SIGTERM` to `SIGKILL`');
 
     const internalMarkdownHrefs: Record<string, string> = {
       [codeRegistry.href]: `${site.url}${codeRegistry.href}.md`,
@@ -138,6 +165,13 @@ describe('generated Markdown and llms text routes', () => {
       `\`\`\`bash\n${characterLimitIndicatorDocumentation.installCommand}\n\`\`\``
     );
     expect(registry).toContain(`\`\`\`tsx\n${characterLimitIndicatorDocumentation.usage}\n\`\`\``);
+    expect(registry).toContain(`## ${bloodRainDocumentation.title}`);
+    expect(registry).toContain(`[source](${bloodRainDocumentation.sourceHref})`);
+    expect(registry).toContain('`safeZoneWidth`');
+    expect(registry).toContain(`\`${bloodRainDocumentation.theming.color}\``);
+    expect(registry).toContain(`\`${bloodRainDocumentation.theming.depth}\``);
+    expect(registry).toContain(`\`\`\`bash\n${bloodRainDocumentation.installCommand}\n\`\`\``);
+    expect(registry).toContain(`\`\`\`tsx\n${bloodRainDocumentation.usage}\n\`\`\``);
   });
 
   it('serves /llms.txt and /llms-full.txt as UTF-8 plain text with complete absolute content', async () => {

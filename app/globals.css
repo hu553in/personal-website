@@ -61,6 +61,23 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Garrote Anton';
+  src: url('/fonts/Anton-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Garrote Anton Fallback';
+  src: local('Impact'), local('Haettenschweiler'), local('Arial Narrow Bold');
+  size-adjust: 98.9%;
+  ascent-override: 98%;
+  descent-override: 18%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
 
@@ -254,5 +271,241 @@ html[data-theme-transition]::after {
   main section :is(a, button, input, textarea, select, summary, [tabindex]),
   main + footer :is(a, button) {
     scroll-margin-block: 8px;
+  }
+}
+
+@layer components {
+  .garrote-plate {
+    --garrote-bg: #faf6f2;
+    --garrote-crimson: #bd1626;
+    --garrote-crimson-hi: #8f0d19;
+    --garrote-crimson-deep: #5e0912;
+    --garrote-wordmark: #bd1626;
+    --garrote-border: rgb(150 22 32 / 0.22);
+    --garrote-shadow:
+      0 1px 0 rgb(23 23 23 / 0.06), 0 12px 26px -22px rgb(40 8 12 / 0.34),
+      inset 0 1px 0 rgb(255 253 250 / 0.85);
+    --garrote-glow-bg:
+      radial-gradient(54% 82% at 100% 16%, rgb(155 18 28 / 0.06) 0%, transparent 70%),
+      radial-gradient(42% 76% at 0% 0%, rgb(155 18 28 / 0.065) 0%, transparent 60%),
+      radial-gradient(48% 68% at 90% 100%, rgb(95 14 20 / 0.045) 0%, transparent 68%);
+    --garrote-watermark-opacity: 0.085;
+    --garrote-watermark-opacity-hover: 0.14;
+    --garrote-watermark-blend: multiply;
+    --garrote-grain-blend: multiply;
+    --garrote-grain-opacity: 0.055;
+    --garrote-wire-opacity: 0;
+    --garrote-wire-opacity-hover: 0;
+    --garrote-code-bg: rgb(23 23 23 / 0.045);
+    --garrote-code-ring: rgb(150 22 32 / 0.2);
+    --garrote-code-color: #1c1516;
+    --foreground: #171717;
+    --muted-foreground: #6b6162;
+    --ring: var(--garrote-crimson);
+
+    background-color: var(--garrote-bg);
+    color: var(--foreground);
+    border: 1px solid var(--garrote-border);
+    border-radius: 3px;
+    box-shadow: var(--garrote-shadow);
+
+    @variant dark {
+      --garrote-bg: #090909;
+      --garrote-crimson: #dc1f3a;
+      --garrote-crimson-hi: #ff4258;
+      --garrote-crimson-deep: #6b0c1b;
+      --garrote-wordmark: #e62441;
+      --garrote-border: rgb(220 31 58 / 0.34);
+      --garrote-shadow:
+        0 0 0 1px rgb(220 31 58 / 0.14), 0 14px 32px -22px rgb(220 31 58 / 0.52),
+        inset 0 1px 0 rgb(255 66 88 / 0.24);
+      --garrote-glow-bg:
+        radial-gradient(64% 88% at 100% 18%, rgb(220 31 58 / 0.24) 0%, transparent 72%),
+        radial-gradient(46% 85% at 0% 0%, rgb(175 18 42 / 0.22) 0%, transparent 64%),
+        radial-gradient(56% 74% at 88% 100%, rgb(125 12 29 / 0.22) 0%, transparent 72%);
+      --garrote-watermark-opacity: 0.14;
+      --garrote-watermark-opacity-hover: 0.22;
+      --garrote-watermark-blend: normal;
+      --garrote-grain-blend: screen;
+      --garrote-grain-opacity: 0.05;
+      --garrote-wire-opacity: 0.78;
+      --garrote-wire-opacity-hover: 1;
+      --garrote-code-bg: rgb(38 18 22 / 0.82);
+      --garrote-code-ring: rgb(220 31 58 / 0.28);
+      --garrote-code-color: #f6ecee;
+      --foreground: #f6f0ee;
+      --muted-foreground: #b4a3a6;
+      --ring: var(--garrote-crimson-hi);
+    }
+  }
+
+  .garrote-plate::selection,
+  .garrote-plate *::selection {
+    background-color: var(--garrote-crimson);
+    color: #ffffff;
+  }
+
+  .garrote-glow {
+    background: var(--garrote-glow-bg);
+    opacity: 0.88;
+  }
+
+  .garrote-seep {
+    color: var(--garrote-crimson);
+    filter: url('#garrote-stamp');
+    opacity: 0.94;
+  }
+
+  .garrote-wire {
+    background: linear-gradient(
+      90deg,
+      var(--garrote-crimson) 0%,
+      var(--garrote-crimson-hi) 46%,
+      var(--garrote-crimson) 100%
+    );
+    opacity: var(--garrote-wire-opacity);
+  }
+
+  .garrote-spine {
+    background: linear-gradient(
+      180deg,
+      var(--garrote-crimson-hi) 0%,
+      var(--garrote-crimson) 42%,
+      var(--garrote-crimson-deep) 100%
+    );
+    filter: url('#garrote-stamp');
+  }
+
+  .garrote-watermark {
+    right: 25px;
+    top: 51%;
+    width: 142px;
+    height: 112px;
+    color: var(--garrote-crimson);
+    filter: url('#garrote-ink');
+    mix-blend-mode: var(--garrote-watermark-blend);
+    opacity: var(--garrote-watermark-opacity);
+    transform: translateY(-50%) rotate(-8deg);
+    mask-image: radial-gradient(92% 92% at 62% 50%, #000 44%, transparent 100%);
+  }
+
+  .garrote-grain {
+    mix-blend-mode: var(--garrote-grain-blend);
+    opacity: var(--garrote-grain-opacity);
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' seed='9'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='-3.5' intercept='2.3'/><feFuncG type='linear' slope='-3.5' intercept='2.3'/><feFuncB type='linear' slope='-3.5' intercept='2.3'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")
+      0 0 / 220px 220px;
+  }
+
+  .garrote-emblem {
+    color: var(--garrote-crimson);
+    filter: url('#garrote-ink');
+  }
+
+  .garrote-wordmark {
+    font-family: 'Garrote Anton', 'Garrote Anton Fallback', Impact, 'Arial Narrow Bold', sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--garrote-wordmark);
+    filter: url('#garrote-ink');
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes garrote-breath {
+      0%,
+      100% {
+        opacity: 0.76;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .garrote-glow {
+      animation: garrote-breath 7s ease-in-out infinite;
+    }
+
+    .garrote-emblem {
+      transition:
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 200ms ease;
+    }
+
+    .garrote-wordmark {
+      transition: color 200ms ease;
+    }
+
+    .garrote-watermark {
+      transition:
+        transform 550ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 400ms ease;
+    }
+
+    .garrote-wire {
+      transition: opacity 250ms ease;
+    }
+
+    .garrote-plate:is(:hover, :focus-within) .garrote-emblem {
+      color: var(--garrote-crimson-hi);
+      transform: scale(1.06) rotate(-4deg);
+    }
+
+    .garrote-plate:is(:hover, :focus-within) .garrote-wordmark {
+      color: var(--garrote-crimson-hi);
+    }
+
+    .garrote-plate:is(:hover, :focus-within) .garrote-watermark {
+      opacity: var(--garrote-watermark-opacity-hover);
+      transform: translateY(-50%) rotate(-12deg) scale(1.05);
+    }
+
+    .garrote-plate:is(:hover, :focus-within) .garrote-wire {
+      opacity: var(--garrote-wire-opacity-hover);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .garrote-plate {
+      background-color: Canvas;
+      color: CanvasText;
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .garrote-glow,
+    .garrote-seep,
+    .garrote-wire,
+    .garrote-spine,
+    .garrote-watermark,
+    .garrote-grain {
+      display: none;
+    }
+
+    .garrote-emblem,
+    .garrote-wordmark {
+      filter: none;
+      color: CanvasText;
+    }
+  }
+}
+
+.garrote-meta a:hover,
+.garrote-meta a:focus-visible {
+  color: var(--garrote-crimson-hi);
+}
+
+.garrote-plate code {
+  --tw-ring-color: var(--garrote-code-ring);
+  background-color: var(--garrote-code-bg);
+  color: var(--garrote-code-color);
+}
+
+@media (forced-colors: active) {
+  .garrote-plate code {
+    background-color: Canvas;
+    color: CanvasText;
+    --tw-ring-color: CanvasText;
   }
 }

@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { site } from '../site-data';
 import { asciiMediaDocumentation } from './ascii-media-documentation';
+import { bloodRainDocumentation } from './blood-rain-documentation';
 import { characterLimitIndicatorDocumentation } from './character-limit-indicator-documentation';
 import { cometProgressDocumentation } from './comet-progress-documentation';
 import { tagCloudDocumentation } from './tag-cloud-documentation';
@@ -30,6 +31,7 @@ const documentedItems = [
   tagCloudDocumentation,
   asciiMediaDocumentation,
   characterLimitIndicatorDocumentation,
+  bloodRainDocumentation,
 ] as const;
 
 const expectedFilesByItem: Readonly<
@@ -40,6 +42,11 @@ const expectedFilesByItem: Readonly<
     { path: 'lib/ascii-media-controller.ts', type: 'registry:lib' },
     { path: 'lib/ascii-media-runtime.ts', type: 'registry:lib' },
     { path: 'lib/ascii-media-renderer.ts', type: 'registry:lib' },
+    { path: 'hooks/use-reduced-motion.ts', type: 'registry:hook' },
+  ],
+  'blood-rain': [
+    { path: 'registry/default/ui/blood-rain.tsx', type: 'registry:ui' },
+    { path: 'lib/blood-rain-engine.ts', type: 'registry:lib' },
     { path: 'hooks/use-reduced-motion.ts', type: 'registry:hook' },
   ],
   'character-limit-indicator': [

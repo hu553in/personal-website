@@ -3,6 +3,7 @@
   "entry": [
     "cloudflare.config.ts",
     "registry/default/ui/ascii-media.tsx",
+    "registry/default/ui/blood-rain.tsx",
     "registry/default/ui/character-limit-indicator.tsx",
     "registry/default/ui/comet-progress.tsx",
     "registry/default/ui/tag-cloud.tsx"
