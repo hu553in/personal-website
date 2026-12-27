@@ -311,19 +311,19 @@ const featuredProjects: readonly FeaturedProject[] = [
   {
     description: [
       [
-        'A process and port killer for macOS and Linux written in Blood that reads ',
+        'A process and port killer written in Blood. It finds TCP listeners through ',
         { code: 'libproc' },
-        ' and ',
+        ' on macOS and ',
         { code: '/proc' },
-        ' directly\u00A0— roughly 3× faster than ',
+        ' on Linux without launching ',
         { code: 'lsof' },
-        '. It escalates from ',
+        '. By default, it escalates from ',
         { code: 'SIGINT' },
         ' to ',
         { code: 'SIGTERM' },
         ' to ',
         { code: 'SIGKILL' },
-        ', stops subtrees parent-first, refuses to touch its own ancestors, and has a strict JSON mode for scripts and coding agents.',
+        '. It protects its own ancestors, can stop process trees, and offers a JSON mode for scripts and coding agents.',
       ],
     ],
     links: [

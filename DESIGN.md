@@ -77,8 +77,8 @@ off-white ink on a cool near-black (`#0e0e11`). Tokens live in `app/globals.css`
 through Tailwind theme variables. In the interface chrome, the only chromatic colors are the emerald
 check after a successful copy and the red character-limit ring at capacity; code samples use Shiki's
 GitHub high-contrast syntax colors. The `Garrote` featured project entry (`app/garrote-project.tsx`)
-is an intentional risograph exception matching `garrote.hu553in.dev`: crimson ink (`#bd1626`) on
-warm paper (`#faf6f2`) in light mode, and `#dc1f3a` on obsidian (`#090909`) in dark mode.
+uses a risograph palette inspired by `garrote.hu553in.dev`. It pairs crimson ink (`#bd1626`) with
+warm paper (`#faf6f2`) in light mode and `#dc1f3a` with obsidian (`#090909`) in dark mode.
 
 Dividers, navigation borders, and preview frames use ink overlays, `black/10` in light and
 `white/10` in dark; code blocks, tab lists, and character-limit tooltips use `--border`, and text

@@ -107,7 +107,7 @@ describe('generated Markdown and llms text routes', () => {
       }
     }
     expect(projectsSection).toContain(
-      '`libproc` and `/proc` directly\u00A0— roughly 3× faster than `lsof`.'
+      '`libproc` on macOS and `/proc` on Linux without launching `lsof`.'
     );
     expect(projectsSection).toContain('from `SIGINT` to `SIGTERM` to `SIGKILL`');
 
