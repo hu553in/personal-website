@@ -29,9 +29,9 @@ navigation; ordinary scrolling preserves the current address.
 
 ## Requirements
 
-- Bun
-- Node.js in the range declared in `package.json`
-- `shfmt`, `shellcheck`, `actionlint`, and `cog` for local checks and commit hooks
+- Bun at the version declared in [package.json](package.json)
+- Node.js in the range declared in [package.json](package.json)
+- `actionlint`, `shfmt`, and `shellcheck` for local checks and `cog` for commit hooks
 - `uv`, only when rebuilding Open Graph fonts
 
 ## Setup
@@ -54,8 +54,8 @@ Styles and CSS theme tokens live in `app/globals.css`.
 bun check:all
 ```
 
-Use `bun check:fix` to apply supported fixes before the full check, or `bun check:static` for
-offline static checks.
+Run `bun check:fix` to apply supported fixes before the full check. For static checks only, use
+`bun check:static` or `bun check:static:fix`.
 
 `bun build:og-fonts` rebuilds the Open Graph fonts using `uv`.
 
@@ -69,12 +69,11 @@ browsers, run `bun playwright install firefox webkit` after
 
 ## Deployment
 
-The `personal-website` Worker uses Cloudflare Workers Builds with the GitHub `main` branch.
+Cloudflare Workers Builds deploys `personal-website` from the GitHub `main` branch. Leave the build
+command empty. The deploy command `bun run deploy` generates the shadcn registry, then builds and
+deploys the site with `vinext-cloudflare`.
 
-- Build command `bun run build`. This generates the shadcn registry before `cf build`.
-- Deploy command `bun cf deploy --prebuilt`.
-
-For a manual deployment from an authenticated checkout, run `bun ci` and then `bun run deploy`.
+For a manual deployment, run `bun ci` and then `bun run deploy` from an authenticated checkout.
 
 ## Tech stack
 

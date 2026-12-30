@@ -42,7 +42,7 @@ jobs:
           key:
             playwright|${{ runner.os }}|${{ hashFiles('node_modules/playwright-core/browsers.json')
             || hashFiles('bun.lock') }}
-      - run: bun playwright install --with-deps --only-shell chromium
+      - run: bun playwright install-deps chromium
       - run: bun check:all
       - if: failure()
         uses: actions/upload-artifact@v7

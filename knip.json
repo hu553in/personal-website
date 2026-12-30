@@ -1,7 +1,6 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "entry": [
-    "cloudflare.config.ts",
     "registry/default/ui/ascii-media.tsx",
     "registry/default/ui/blood-rain.tsx",
     "registry/default/ui/character-limit-indicator.tsx",
