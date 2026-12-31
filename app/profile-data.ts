@@ -311,7 +311,7 @@ const featuredProjects: readonly FeaturedProject[] = [
   {
     description: [
       [
-        'A process and port killer written in Blood. It finds TCP listeners through ',
+        'A process and port killer written in Blood. It finds TCP and UDP port owners through ',
         { code: 'libproc' },
         ' on macOS and ',
         { code: '/proc' },

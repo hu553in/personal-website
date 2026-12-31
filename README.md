@@ -31,7 +31,7 @@ navigation; ordinary scrolling preserves the current address.
 
 - Bun at the version declared in [package.json](package.json)
 - Node.js in the range declared in [package.json](package.json)
-- `actionlint`, `shfmt`, and `shellcheck` for local checks and `cog` for commit hooks
+- `actionlint` and `shellcheck` for local checks and `cog` for commit hooks
 - `uv`, only when rebuilding Open Graph fonts
 
 ## Setup
@@ -49,6 +49,9 @@ live in `lib/markdown.ts`; content negotiation lives in `lib/content-negotiation
 Styles and CSS theme tokens live in `app/globals.css`.
 
 ## Development
+
+On Linux, run `bun playwright install-deps chromium` once if Chromium lacks system libraries. Use
+`bun playwright install-deps` for all three browsers.
 
 ```bash
 bun check:all

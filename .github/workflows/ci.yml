@@ -27,8 +27,6 @@ jobs:
         with:
           node-version-file: package.json
       - uses: hu553in/repo-ops/.github/actions/setup-tools@main
-        with:
-          shfmt: 'true'
       - uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
