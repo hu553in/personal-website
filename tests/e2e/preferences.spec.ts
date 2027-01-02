@@ -17,6 +17,14 @@ test('theme and sound follow changes in another tab without intercepting text in
   await page.goto('/open-graph-image');
   const other = await context.newPage();
   await other.goto('/');
+  await expect(page.locator('meta[name="theme-color"]').last()).toHaveAttribute(
+    'content',
+    '#fffdfa'
+  );
+  await expect(other.locator('meta[name="theme-color"]').last()).toHaveAttribute(
+    'content',
+    '#fffdfa'
+  );
   const root = page.locator('html');
   const sound = page.getByRole('button', { name: 'interface sounds' });
   await expect(root).toHaveCSS('background-color', 'rgb(255, 253, 250)');
@@ -44,6 +52,11 @@ test('reduced motion disables color transitions on theme switches', async ({ pag
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
+  // Wait for ThemeToggle's hydration effect to sync both media theme-color meta tags to light.
+  await expect(page.locator('meta[name="theme-color"]').last()).toHaveAttribute(
+    'content',
+    '#fffdfa'
+  );
   await page.evaluate(() => {
     document.documentElement.dataset['transitionRuns'] = '';
     document.addEventListener(

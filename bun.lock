@@ -23,7 +23,7 @@
         "vinext": "^1.4.9",
       },
       "devDependencies": {
-        "@cloudflare/vite-plugin": "2.2.3",
+        "@cloudflare/vite-plugin": "^2.2.3",
         "@playwright/test": "^1.66.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@testing-library/dom": "^10.4.2",
@@ -34,7 +34,7 @@
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.4.0",
         "@vitejs/plugin-rsc": "^0.5.41",
-        "cf": "1.4.0",
+        "cf": "^1.4.0",
         "happy-dom": "^21.0.4",
         "knip": "^6.59.0",
         "lefthook": "^2.3.3",
@@ -46,9 +46,7 @@
       },
     },
   },
-  "trustedDependencies": [
-    "sharp",
-  ],
+  "trustedDependencies": [],
   "overrides": {
     "satori": {
       "fflate": "^0.8.4",

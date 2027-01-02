@@ -14,18 +14,10 @@ Live at [hu553in.dev](https://hu553in.dev).
 - Includes an editable LinkedIn cover image with 1x and 2x PNG downloads
 - Includes an Open Graph image editor using the site's OG template, with 1200 x 630 PNG downloads
 - Offers optional interaction sounds, off by default, with a saved preference
-- Keeps rendered content in shared data and generates Markdown twins for content pages
-- Serves the design rules as-is at `/DESIGN.md`
 - Supports light and dark themes with a system default, a manual toggle, a `d` shortcut, and a
   GIF-masked View Transitions animation on switch
-- Ships SEO and agent-readiness surfaces: Open Graph banner, profile-scoped JSON-LD, `robots.txt`
-  with `Content-Signal`, `sitemap.xml`, generated `/llms.txt` and `/llms-full.txt`, generated
-  `/index.md` and `/registry.md` routes, and RFC 9110 `Accept: text/markdown` content negotiation in
-  `proxy.ts`
-
-Page navigation highlights the current section and reveals "back to top" after the header. Short
-trailing sections remain selectable in both scroll directions. URL fragments change only on explicit
-navigation; ordinary scrolling preserves the current address.
+- Serves Open Graph images, JSON-LD, `robots.txt`, `sitemap.xml`, `/llms.txt`, and Markdown versions
+  of content pages through `Accept: text/markdown`
 
 ## Requirements
 
@@ -41,6 +33,8 @@ bun ci
 bun dev
 ```
 
+Open <http://localhost:3000>.
+
 ## Configuration
 
 Shared site identity and metadata live in `app/site-data.ts`; profile content lives in
@@ -50,25 +44,20 @@ Styles and CSS theme tokens live in `app/globals.css`.
 
 ## Development
 
-On Linux, run `bun playwright install-deps chromium` once if Chromium lacks system libraries. Use
-`bun playwright install-deps` for all three browsers.
-
 ```bash
 bun check:all
 ```
 
-Run `bun check:fix` to apply supported fixes before the full check. For static checks only, use
-`bun check:static` or `bun check:static:fix`.
-
-`bun build:og-fonts` rebuilds the Open Graph fonts using `uv`.
+Run `bun check:static` to skip vulnerability, unit, and E2E checks. Use `bun check:fix` or
+`bun check:static:fix` to apply fixes first. `bun run test` runs the unit tests
+(`bun run test --coverage` checks coverage thresholds). `bun build:og-fonts` rebuilds the Open Graph
+fonts using `uv`.
 
 `bun check:e2e` installs Chromium, builds the production app, and runs the browser tests on an
-isolated server at port 3028. It is included in the full check. Failure screenshots and traces are
-saved in `test-results/` and uploaded by CI.
-
-To test an existing production build, run `bun playwright test --project chromium`. For all three
-browsers, run `bun playwright install firefox webkit` after
-`bun playwright install --only-shell chromium`, then `bun playwright test`.
+isolated server at port 3028 (failure screenshots and traces go to `test-results/`). On Linux, run
+`bun playwright install-deps chromium` once (or `bun playwright install-deps` for all three
+browsers). Against an existing build, run `bun playwright test --project chromium`; for Firefox and
+WebKit too, install them with `bun playwright install firefox webkit` and run `bun playwright test`.
 
 ## Deployment
 

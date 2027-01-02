@@ -274,7 +274,7 @@ test.describe('initial HTML without JavaScript', () => {
       'https://hu553in.dev/index.md'
     );
     const homeJsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
-    expect(homeJsonLd.filter(isPersonJsonLd)).toHaveLength(1);
+    expect(homeJsonLd.filter(text => isPersonJsonLd(text))).toHaveLength(1);
     await expect(page.locator('main').getByText('I’m a backend-heavy engineer')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
 
@@ -286,7 +286,7 @@ test.describe('initial HTML without JavaScript', () => {
     const registryJsonLd = await page
       .locator('script[type="application/ld+json"]')
       .allTextContents();
-    expect(registryJsonLd.filter(isPersonJsonLd)).toHaveLength(0);
+    expect(registryJsonLd.filter(text => isPersonJsonLd(text))).toHaveLength(0);
     await expect(
       page
         .locator('main')

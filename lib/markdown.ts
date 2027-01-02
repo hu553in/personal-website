@@ -81,7 +81,7 @@ const renderTextRun = (run: TextRun) => {
   return `*${run.emphasis}*`;
 };
 
-const renderRichText = (runs: RichText) => runs.map(renderTextRun).join('');
+const renderRichText = (runs: RichText) => runs.map(run => renderTextRun(run)).join('');
 
 const renderListPreviewBullets = (runs: RichText, indent: string) =>
   runs.flatMap(run => {

@@ -153,6 +153,9 @@ test.describe('Blood rain preview on touch devices', () => {
     await stage.scrollIntoViewIfNeeded();
     await expect(stage.getByText('tap me')).toBeVisible();
     await expect(stage.getByText('hover me')).toBeHidden();
+    await expect(
+      bloodSection.locator('canvas[data-slot="blood-rain"][data-blood-rain-placement="contained"]')
+    ).toBeVisible();
 
     await viewportPreset.tap();
     const viewportCanvas = page.locator(

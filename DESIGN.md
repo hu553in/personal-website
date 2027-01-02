@@ -1,6 +1,6 @@
 # Design
 
-Design rules for this site. Each rule names where it lives in code.
+Design rules for this site.
 
 ## Casing
 
@@ -224,13 +224,11 @@ depend on the browser font size. Exports at 1x and 2x.
 
 Content pages (`/` and `/registry`) have generated Markdown twins (`/index.md` and `/registry.md`)
 built from shared data in `app/profile-data.ts`, `app/site-data.ts`, and
-`app/registry/*-documentation.ts` through `lib/markdown.ts`. Interactive design tools
-(`/linkedin-cover-image` and `/open-graph-image`) are HTML-only. `proxy.ts` and
-`lib/content-negotiation.ts` negotiate `Accept: text/markdown` per RFC 9110, emit `Vary: Accept` and
-single `Link` alternate headers on negotiated HTML responses, return `406` for unacceptable `Accept`
-headers, and serve Markdown 404 responses for unknown `.md` paths and Markdown-preferring requests.
-`/llms.txt` indexes all content and tool URLs, `/llms-full.txt` combines the profile, registry, and
-design rules into one text document, and `/DESIGN.md` serves this file.
+`app/registry/*-documentation.ts` through `lib/markdown.ts`, negotiated through
+`Accept: text/markdown` in `proxy.ts` and `lib/content-negotiation.ts`. Interactive design tools
+(`/linkedin-cover-image` and `/open-graph-image`) are HTML-only. `/llms.txt` indexes all content and
+tool URLs, `/llms-full.txt` combines the profile, registry, and design rules into one text document,
+and `/DESIGN.md` serves this file.
 
 Code samples use Shiki with the GitHub high-contrast themes and a copy button that announces the
 result to assistive technology.

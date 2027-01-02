@@ -8,10 +8,8 @@ const visibleNavigation = (page: Page) =>
   page.getByRole('navigation', { name: 'page sections' }).filter({ visible: true });
 const tabToLink = (page: Page, browserName: string) =>
   page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
-const openPage = async (page: Page, path = '/') => {
-  await page.goto(path);
-  await page.evaluate(() => document.fonts.ready);
-  await page.setViewportSize({ height: 660, width: 390 });
+const waitForNavigationHydration = async (page: Page) => {
+  const initialTop = await page.evaluate(() => window.scrollY);
   // Wait for the scrollspy to respond before interacting with the page.
   await page.evaluate(() =>
     scrollTo({
@@ -20,8 +18,17 @@ const openPage = async (page: Page, path = '/') => {
     })
   );
   await expect(toggle(page)).not.toHaveText('on this page');
-  await page.evaluate(() => scrollTo({ behavior: 'instant', top: 0 }));
-  await expect(toggle(page)).toHaveText('on this page');
+  await page.evaluate(top => scrollTo({ behavior: 'instant', top }), initialTop);
+  if (initialTop === 0) {
+    await expect(toggle(page)).toHaveText('on this page');
+  }
+};
+const defaultMobileViewport = { height: 660, width: 390 };
+const openPage = async (page: Page, path = '/', viewport = defaultMobileViewport) => {
+  await page.setViewportSize(viewport);
+  await page.goto(path);
+  await page.evaluate(() => document.fonts.ready);
+  await waitForNavigationHydration(page);
 };
 const expectInsideViewport = async (locator: Locator) => {
   await expect(locator).toBeInViewport({ ratio: 1 });
@@ -214,6 +221,7 @@ test('resizing across the sidebar breakpoint preserves navigation focus', async 
   await page.setViewportSize({ height: 720, width: 1080 });
   await page.goto('/#projects');
   await page.evaluate(() => document.fonts.ready);
+  await waitForNavigationHydration(page);
 
   await toggle(page).click();
   await mobilePanel(page).getByRole('link', { exact: true, name: 'work' }).focus();
@@ -293,6 +301,7 @@ test('falls back to mobile navigation at 1280px when root font size is 32px', as
   await expect(visibleNavigation(page)).toHaveCount(1);
   await expect(visibleNavigation(page)).toHaveAttribute('id', 'mobile-navigation');
   await expect(toggle(page)).toBeVisible();
+  await waitForNavigationHydration(page);
   await toggle(page).click();
   await expectInsideViewport(mobilePanel(page));
   await page.keyboard.press('Escape');
@@ -447,6 +456,7 @@ test('Shift+Tab keeps focused section controls clear of sticky mobile navigation
   await page.setViewportSize({ height: 844, width: 390 });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
+  await waitForNavigationHydration(page);
   await assertFocusBelowNav();
 
   const skillsAll = page.locator('#skills').getByRole('button', { exact: true, name: 'all' });
@@ -641,6 +651,7 @@ test('Shift+Tab keeps focused section controls clear of sticky mobile navigation
   await page.setViewportSize({ height: 844, width: 390 });
   await page.goto('/registry');
   await page.evaluate(() => document.fonts.ready);
+  await waitForNavigationHydration(page);
   const firstSection = page.locator('#comet-progress');
   const activePanel = firstSection.locator('[role="tabpanel"][data-selected]');
   const firstCopy = activePanel.getByRole('button', { name: 'copy code' });
@@ -665,7 +676,9 @@ test('Shift+Tab keeps focused section controls clear of sticky mobile navigation
   });
   expect(firstPreClearance.preTop).toBeGreaterThanOrEqual(firstPreClearance.navBottom);
 
-  await firstSection.getByRole('tab', { name: 'use' }).click();
+  const useTab = firstSection.getByRole('tab', { name: 'use' });
+  await useTab.click();
+  await expect(useTab).toHaveAttribute('aria-selected', 'true');
   const tallCopy = activePanel.getByRole('button', { name: 'copy code' });
   const tallPre = activePanel.locator("pre[tabindex='0']");
   await tallCopy.focus();
@@ -914,8 +927,7 @@ for (const width of [375, 768]) {
   test(`mobile navigation toggles full-bleed sticky backdrop without horizontal overflow at ${String(width)}px`, async ({
     page,
   }) => {
-    await page.setViewportSize({ height: 812, width });
-    await openPage(page, '/registry');
+    await openPage(page, '/registry', { height: 812, width });
 
     const nav = page.locator('#mobile-navigation');
     await expect(nav).not.toHaveAttribute('data-stuck', '');

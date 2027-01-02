@@ -2,7 +2,7 @@
 Thumbs.db
 node_modules/
 .next/
-/dist/
+dist/
 .vinext/
 .cloudflare/
 public/r/
